@@ -1,8 +1,10 @@
 'use client';
-import { Collection, WordCloud } from "@prisma/client"
-import Link from "next/link"
-import { Card, Col, Container, Nav, Row, TabContainer, TabContent, TabPane } from "react-bootstrap"
+
+import { Collection, WordCloud } from "@prisma/client";
+import Link from "next/link";
+import { Card, Col, Container, Nav, Row, TabContainer, TabContent, TabPane } from "react-bootstrap";
 import { truncateString } from "./WordcloudViewingLink";
+import WordCloudCard from "@/components/WordCloudCard";
 
 const UserDashboard = ({
     ownedwc, 
@@ -11,7 +13,7 @@ const UserDashboard = ({
     ownedcoll,
     }: {
     ownedwc: WordCloud[], 
-    bookmarkedwc: WordCloud[], 
+    bookmarkedwc: WordCloud[],
     recentwc: WordCloud[],
     ownedcoll: Collection[],
   }) => {
@@ -26,8 +28,15 @@ const UserDashboard = ({
                     <h2>My Dashboard</h2>
                 </Container>
                 <Container className='d-flex justify-content-center'>
-                    <Link href='/add' className="btn btn-primary btn-lg my-2">
-                    <h6>Embark on New Voyage</h6>
+                    <Link
+                        href='/add'
+                        className="btn btn-primary btn-lg my-2"
+                        style={{
+                            backgroundColor: 'rgba(0, 65, 130, 0.9)',
+                            border: '1px solid #004182',
+                        }}
+                    >
+                    Embark on New Voyage
                     </Link>
                 </Container>
                 {(ownedwc.length > 1) && (<Container className='d-flex justify-content-center'>
@@ -59,17 +68,14 @@ const UserDashboard = ({
                 <Row>
                 {ownedwc.map((wordcloud) => (
                     <Col md={6} lg={4} key={wordcloud.id} className="mb-3">
-                    <Link
-                        href={`/examine/${wordcloud.id}`}
-                        className='text-decoration-none text-reset'
-                    >
-                    <Card className="h-100">
-                        <div className="card-body">
-                        <h5 className="card-title">{truncateString(wordcloud.title, 32)}</h5>
-                        <p className="card-text">{truncateString(wordcloud.description, 32)}</p>
-                        </div>
-                    </Card>
-                    </Link>
+                    <WordCloudCard
+                        id={wordcloud.id}
+                        title={truncateString(wordcloud.title, 32)}
+                        description={truncateString(wordcloud.description, 32)}
+                        owner={wordcloud.owner}
+                        views={wordcloud.views}
+                        tags={wordcloud.tags}
+                    />
                     </Col>
                 ))}
                 </Row>
@@ -78,17 +84,14 @@ const UserDashboard = ({
                 <Row>
                 {bookmarkedwc.map((wordcloud) => (
                     <Col md={6} lg={4} key={wordcloud.id} className="mb-3">
-                    <Link
-                        href={`/examine/${wordcloud.id}`}
-                        className='text-decoration-none text-reset'
-                    >
-                    <Card className="h-100">
-                        <div className="card-body">
-                        <h5 className="card-title">{truncateString(wordcloud.title, 32)}</h5>
-                        <p className="card-text">{truncateString(wordcloud.description, 32)}</p>
-                        </div>
-                    </Card>
-                    </Link>
+                    <WordCloudCard
+                        id={wordcloud.id}
+                        title={truncateString(wordcloud.title, 32)}
+                        description={truncateString(wordcloud.description, 32)}
+                        owner={wordcloud.owner}
+                        views={wordcloud.views}
+                        tags={wordcloud.tags}
+                    />
                     </Col>
                 ))}
                 </Row>
@@ -97,17 +100,14 @@ const UserDashboard = ({
                 <Row>
                 {recentwc.map((wordcloud) => (
                     <Col md={6} lg={4} key={wordcloud.id} className="mb-3">
-                    <Link
-                        href={`/examine/${wordcloud.id}`}
-                        className='text-decoration-none text-reset'
-                    >
-                    <Card className="h-100">
-                        <div className="card-body">
-                        <h5 className="card-title">{truncateString(wordcloud.title, 32)}</h5>
-                        <p className="card-text">{truncateString(wordcloud.description, 32)}</p>
-                        </div>
-                    </Card>
-                    </Link>
+                    <WordCloudCard
+                        id={wordcloud.id}
+                        title={truncateString(wordcloud.title, 32)}
+                        description={truncateString(wordcloud.description, 32)}
+                        owner={wordcloud.owner}
+                        views={wordcloud.views}
+                        tags={wordcloud.tags}
+                    />
                     </Col>
                 ))}
                 </Row>
