@@ -27,12 +27,12 @@ const UserDashboard = ({
                 </Container>
                 <Container className='d-flex justify-content-center'>
                     <Link href='/add' className="btn btn-primary btn-lg my-2">
-                    Embark on New Voyage
+                    <h6>Embark on New Voyage</h6>
                     </Link>
                 </Container>
-                {(ownedwc.length > 1) && (<Container>
-                    <Link href='/addCollection' className="btn btn-primary btn-lg my-2">
-                    Organize a New Cluster
+                {(ownedwc.length > 1) && (<Container className='d-flex justify-content-center'>
+                    <Link href='/addCollection' className="btn btn-success btn-lg my-2">
+                    <h6>Organize a New Cluster</h6>
                     </Link>
                 </Container>)}
                 
