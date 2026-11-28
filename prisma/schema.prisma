@@ -135,17 +135,12 @@ model Collection {
   views         Int      @default(0)
   visibility    VisibilityType  @default(PUBLIC)
 
-  leftdisplayColorHue      Int @default(0)
-  leftdisplayColorSat      Int @default(100)
-  leftdisplayColorLit      Int @default(50)
-  rightdisplayColorHue      Int @default(180)
-  rightdisplayColorSat      Int @default(100)
-  rightdisplayColorLit      Int @default(50)
+  displayColorHue      Int @default(0)
+  displayColorSat      Int @default(100)
+  displayColorLit      Int @default(50)
   displayIcon         String @default("cloudy")
 
   trendingWords     String[]
-  dataSortOrder     Int[]
-  leftSplit         Int[]
 
   editors       String[]  @default([])
   comments      Comment[]

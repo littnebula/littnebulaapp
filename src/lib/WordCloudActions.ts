@@ -121,4 +121,20 @@ export function getFormattedData(wordcloud?: Word[], visiblewords?: number): Wor
   return formattedData;
 }
 
+export function stringToHslColor(
+  seed: string,
+  saturation: number = 70,
+  lightness: number = 50
+): string {
+  // 1. Create a numeric hash from the string
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = seed.charCodeAt(i) + ((hash << 5) - hash);
+  }
+
+  // 2. Map the hash to a Hue value between 0 and 359
+  const hue = Math.abs(hash) % 360;
+
+  return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+}
 

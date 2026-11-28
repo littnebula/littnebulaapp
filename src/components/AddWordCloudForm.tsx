@@ -36,9 +36,15 @@ const onSubmit = async (data: {
 };
 
 const AddWordCloudForm: React.FC = () => {
-  const [hue, setHue] = useState(50);
-  const [sat, setSat] = useState(80);
-  const [lit, setLit] = useState(80);
+  const [hue, setHue] = useState(() => {
+    return Math.floor(Math.random() * (359 - 0 + 1));
+  });
+  const [sat, setSat] = useState(() => {
+    return Math.floor(Math.random() * (100 - 80 + 1) + 80);
+  });
+  const [lit, setLit] = useState(() => {
+    return Math.floor(Math.random() * (70 - 50 + 1) + 50);
+  });
   const [selectedIcon, setSelectedIcon] = useState('cloud');
 
   const { data: session, status } = useSession();
@@ -70,7 +76,6 @@ const AddWordCloudForm: React.FC = () => {
       <option key={tag} value={tag}>{languageSet[tag]}</option>
     )
   })
-
 
   return (
     <Container className="py-3">

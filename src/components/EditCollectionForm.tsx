@@ -18,12 +18,9 @@ const onSubmit = async (data: {
   description: string;
   visibility: string;
   trendingWords: string;
-  leftdisplayColorHue: number;
-  leftdisplayColorSat: number;
-  leftdisplayColorLit: number;
-  rightdisplayColorHue: number;
-  rightdisplayColorSat: number;
-  rightdisplayColorLit: number;
+  displayColorHue: number;
+  displayColorSat: number;
+  displayColorLit: number;
   displayIcon: string;
   }) => {
   console.log(`onSubmit data: ${JSON.stringify(data, null, 2)}`);
@@ -34,12 +31,9 @@ const onSubmit = async (data: {
 };
 
 const EditCollectionForm = ({ coll }: { coll: Collection }) => {
-  const [lhue, setlHue] = useState(coll.leftdisplayColorHue);
-  const [lsat, setlSat] = useState(coll.leftdisplayColorSat);
-  const [llit, setlLit] = useState(coll.leftdisplayColorLit);
-  const [rhue, setrHue] = useState(coll.rightdisplayColorHue);
-  const [rsat, setrSat] = useState(coll.rightdisplayColorSat);
-  const [rlit, setrLit] = useState(coll.rightdisplayColorLit);
+  const [lhue, setlHue] = useState(coll.displayColorHue);
+  const [lsat, setlSat] = useState(coll.displayColorSat);
+  const [llit, setlLit] = useState(coll.displayColorLit);
   const [selectedIcon, setSelectedIcon] = useState(coll.displayIcon);
   const {
     register,
@@ -51,12 +45,9 @@ const EditCollectionForm = ({ coll }: { coll: Collection }) => {
     resolver: yupResolver(EditCollectionSchema),
     defaultValues: {
       displayIcon: coll.displayIcon,
-      leftdisplayColorHue: coll.leftdisplayColorHue,
-      leftdisplayColorSat: coll.leftdisplayColorSat,
-      leftdisplayColorLit: coll.leftdisplayColorLit,
-      rightdisplayColorHue: coll.rightdisplayColorHue,
-      rightdisplayColorSat: coll.rightdisplayColorSat,
-      rightdisplayColorLit: coll.rightdisplayColorLit,
+      displayColorHue: coll.displayColorHue,
+      displayColorSat: coll.displayColorSat,
+      displayColorLit: coll.displayColorLit,
     }
   });
   // console.log(coll);
@@ -167,8 +158,8 @@ const EditCollectionForm = ({ coll }: { coll: Collection }) => {
                         type="range"
                         className="form-range"
                         id="numberRange"
-                        defaultValue={coll.leftdisplayColorHue}
-                        {...register('leftdisplayColorHue')}
+                        defaultValue={coll.displayColorHue}
+                        {...register('displayColorHue')}
                         min={0}
                         max={360}
                         step={1}
@@ -186,8 +177,8 @@ const EditCollectionForm = ({ coll }: { coll: Collection }) => {
                         type="range"
                         className="form-range"
                         id="numberRange"
-                        defaultValue={coll.leftdisplayColorSat}
-                        {...register('leftdisplayColorSat')}
+                        defaultValue={coll.displayColorSat}
+                        {...register('displayColorSat')}
                         min={0}
                         max={100}
                         step={1}
@@ -205,88 +196,13 @@ const EditCollectionForm = ({ coll }: { coll: Collection }) => {
                         type="range"
                         className="form-range"
                         id="numberRange"
-                        defaultValue={coll.leftdisplayColorLit}
-                        {...register('leftdisplayColorLit')}
+                        defaultValue={coll.displayColorLit}
+                        {...register('displayColorLit')}
                         min={50}
                         max={100}
                         step={1}
                         value={llit}
                         onChange={(e) => setlLit(Number(e.target.value))}
-                      />
-                    </Form.Group>
-                  </Col>
-                </Row>
-                <Row>
-                  <Col className='col-3'>
-                    <h5>Secondary Display Color</h5>
-                  </Col>
-                  <Col>
-                    <Container className='p-1'>
-                      <div 
-                        className="rounded w-auto " 
-                        style={{ 
-                          height: '12px',
-                          background: `hsla(${rhue}, ${rsat}%, ${rlit}%)`
-                        }}
-                      />
-                    </Container>
-                  </Col>
-                </Row>
-                <Row className='p-2'>
-                  <Col>
-                    <Form.Group>
-                      <Form.Label className='d-block text-center'>
-                        Hue: {rhue}
-                      </Form.Label>
-                      <input
-                        type="range"
-                        className="form-range"
-                        id="numberRange"
-                        defaultValue={coll.rightdisplayColorHue}
-                        {...register('rightdisplayColorHue')}
-                        min={0}
-                        max={360}
-                        step={1}
-                        value={rhue}
-                        onChange={(e) => setrHue(Number(e.target.value))}
-                      />
-                    </Form.Group>
-                  </Col>
-                  <Col>
-                    <Form.Group>
-                      <Form.Label className='d-block text-center'>
-                        Saturation: {rsat}
-                      </Form.Label>
-                      <input
-                        type="range"
-                        className="form-range"
-                        id="numberRange"
-                        defaultValue={coll.rightdisplayColorSat}
-                        {...register('rightdisplayColorSat')}
-                        min={0}
-                        max={100}
-                        step={1}
-                        value={rsat}
-                        onChange={(e) => setrSat(Number(e.target.value))}
-                      />
-                    </Form.Group>
-                  </Col>
-                  <Col>
-                    <Form.Group>
-                      <Form.Label className='d-block text-center'>
-                        Lightness: {rlit}
-                      </Form.Label>
-                      <input
-                        type="range"
-                        className="form-range"
-                        id="numberRange"
-                        defaultValue={coll.rightdisplayColorLit}
-                        {...register('rightdisplayColorLit')}
-                        min={50}
-                        max={100}
-                        step={1}
-                        value={rlit}
-                        onChange={(e) => setrLit(Number(e.target.value))}
                       />
                     </Form.Group>
                   </Col>

@@ -39,9 +39,9 @@ const UserDashboard = ({
                     Embark on New Voyage
                     </Link>
                 </Container>
-                {(ownedwc.length > 1) && (<Container>
-                    <Link href='/addCollection' className="btn btn-primary btn-lg my-2">
-                    Organize a New Cluster
+                {(ownedwc.length > 1) && (<Container className='d-flex justify-content-center'>
+                    <Link href='/addCollection' className="btn btn-success btn-lg my-2">
+                    <h6>Organize a New Cluster</h6>
                     </Link>
                 </Container>)}
                 
@@ -115,7 +115,7 @@ const UserDashboard = ({
             <TabPane eventKey="ownedcollections">
                 <Row>
                 {ownedcoll.map((collection) => (
-                    <Col md={6} lg={4} key={collection.id} className="mb-3">
+                  <Col md={6} lg={4} key={collection.id} className="mb-3">
                     <Link
                         href={`/analyze/${collection.id}`}
                         className='text-decoration-none text-reset'
@@ -127,7 +127,7 @@ const UserDashboard = ({
                         </div>
                     </Card>
                     </Link>
-                    </Col>
+                  </Col>
                 ))}
                 </Row>
             </TabPane>
