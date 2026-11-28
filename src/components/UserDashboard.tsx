@@ -1,9 +1,6 @@
 'use client';
-import { Collection, WordCloud } from "@prisma/client"
-import Link from "next/link"
-import { Card, Col, Container, Nav, Row, TabContainer, TabContent, TabPane } from "react-bootstrap"
 
-import { WordCloud } from "@prisma/client";
+import { Collection, WordCloud } from "@prisma/client";
 import Link from "next/link";
 import { Card, Col, Container, Nav, Row, TabContainer, TabContent, TabPane } from "react-bootstrap";
 import { truncateString } from "./WordcloudViewingLink";
@@ -16,7 +13,7 @@ const UserDashboard = ({
     ownedcoll,
     }: {
     ownedwc: WordCloud[], 
-    bookmarkedwc: WordCloud[], 
+    bookmarkedwc: WordCloud[],
     recentwc: WordCloud[],
     ownedcoll: Collection[],
   }) => {
