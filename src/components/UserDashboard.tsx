@@ -1,4 +1,7 @@
 'use client';
+import { Collection, WordCloud } from "@prisma/client"
+import Link from "next/link"
+import { Card, Col, Container, Nav, Row, TabContainer, TabContent, TabPane } from "react-bootstrap"
 
 import { WordCloud } from "@prisma/client";
 import Link from "next/link";
@@ -6,7 +9,17 @@ import { Card, Col, Container, Nav, Row, TabContainer, TabContent, TabPane } fro
 import { truncateString } from "./WordcloudViewingLink";
 import WordCloudCard from "@/components/WordCloudCard";
 
-const UserDashboard = ({ownedwc, bookmarkedwc, recentwc}: {ownedwc: WordCloud[], bookmarkedwc: WordCloud[], recentwc: WordCloud[]}) => {
+const UserDashboard = ({
+    ownedwc, 
+    bookmarkedwc, 
+    recentwc,
+    ownedcoll,
+    }: {
+    ownedwc: WordCloud[], 
+    bookmarkedwc: WordCloud[], 
+    recentwc: WordCloud[],
+    ownedcoll: Collection[],
+  }) => {
   return (
     <TabContainer defaultActiveKey="owned">
     <Container fluid>
@@ -29,6 +42,12 @@ const UserDashboard = ({ownedwc, bookmarkedwc, recentwc}: {ownedwc: WordCloud[],
                     Embark on New Voyage
                     </Link>
                 </Container>
+                {(ownedwc.length > 1) && (<Container>
+                    <Link href='/addCollection' className="btn btn-primary btn-lg my-2">
+                    Organize a New Cluster
+                    </Link>
+                </Container>)}
+                
                 <Container>
                     <Nav.Link eventKey="owned">Owned Territories</Nav.Link>
                 </Container>
@@ -38,6 +57,9 @@ const UserDashboard = ({ownedwc, bookmarkedwc, recentwc}: {ownedwc: WordCloud[],
                 {/* <Nav.Link eventKey="shared">Shard Territories</Nav.Link> */}
                 <Container>
                     <Nav.Link eventKey="recent">Recent Territories</Nav.Link>
+                </Container>
+                <Container>
+                    <Nav.Link eventKey="ownedcollections">Owned Clusters</Nav.Link>
                 </Container>
                 </Nav>
             </Card>
@@ -89,6 +111,25 @@ const UserDashboard = ({ownedwc, bookmarkedwc, recentwc}: {ownedwc: WordCloud[],
                         views={wordcloud.views}
                         tags={wordcloud.tags}
                     />
+                    </Col>
+                ))}
+                </Row>
+            </TabPane>
+            <TabPane eventKey="ownedcollections">
+                <Row>
+                {ownedcoll.map((collection) => (
+                    <Col md={6} lg={4} key={collection.id} className="mb-3">
+                    <Link
+                        href={`/analyze/${collection.id}`}
+                        className='text-decoration-none text-reset'
+                    >
+                    <Card className="h-100">
+                        <div className="card-body">
+                        <h5 className="card-title">{truncateString(collection.title, 32)}</h5>
+                        <p className="card-text">{truncateString(collection.description, 32)}</p>
+                        </div>
+                    </Card>
+                    </Link>
                     </Col>
                 ))}
                 </Row>
