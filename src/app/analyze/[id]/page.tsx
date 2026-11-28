@@ -2,11 +2,12 @@ import { notFound } from 'next/navigation';
 import { VisibilityType, Word, } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/lib/auth';
-import { Col, Container, Row } from 'react-bootstrap';
+import { Card, Col, Container, Row } from 'react-bootstrap';
 import NotAuthorized from '@/app/not-authorized/page';
 import AnalyzerMainComponent from '@/components/AnalyzerMainComp';
 import Link from 'next/link';
 import { PencilSquare } from 'react-bootstrap-icons';
+import { stringToHslColor } from '@/lib/WordCloudActions';
 
 export default async function AnalyzeCollection({ params }: { params: { id: string | string[] } }) {
   const { id } = await params;
@@ -30,34 +31,17 @@ export default async function AnalyzeCollection({ params }: { params: { id: stri
       comments: true
     }
   });
-  console.log(collectionResult)
   if (!collectionResult) {
     return notFound();
   }
-  // console.log(collectionResult)
   const { dataset, comments, ...collection } = collectionResult;
   const wordclouds = dataset.map((item) => item.wordcloud);
   const words: Word[][] = dataset.map((item) => item.wordcloud.wordData)
-  console.log(collection)
+  // console.log(collection)
   const isOwner: boolean = collection.owner === currentUser;
   if (collection.visibility == VisibilityType.PRIVATE && !isOwner) {
     return NotAuthorized();
   }
-
-  // const wordClouds: WordCloud[] = await prisma.wordCloud.findMany({
-  // where: {
-  //   datasetLinks: {
-  //     some: {
-  //       collectionId: collectionId,
-  //     },
-  //   },
-  // },
-  // include: {
-  //   wordData: true,
-  // }
-  // });
-  console.log(wordclouds)
-  console.log(comments)
   
   const alltags: string[] = [];
   wordclouds.forEach(wc => {
@@ -68,23 +52,34 @@ export default async function AnalyzeCollection({ params }: { params: { id: stri
     <main>
       <Container>
         <Container style={{height: '40px'}}/>
-        <Row>
-          <Col>
-            <h2>{collection.title}</h2>
-            <h5>[{[...new Set(alltags)].join('] [')}]</h5>
-          </Col>
-          <Col>
-            {(isOwner) && (
-              <Link 
-                key={collection.title} 
-                href={`/editCollection/${collectionId}`}
-                className='btn btn-solid-grn py-2'
-              >
-              <PencilSquare/> Edit
-              </Link>
-            )}
-          </Col>
-        </Row>
+        <Card id='darkcard1' className='p-3 my-2'>
+          <Row>
+            <Col>
+              <h2>{collection.title}</h2>
+              {/* <h5>[{[...new Set(alltags)].join('] [')}]</h5> */}
+              {[...new Set(alltags)].map((tag) => (
+                <span 
+                key={tag} 
+                className="badge fs-6"
+                style={{ backgroundColor: stringToHslColor(tag, 70, 40), color: '#ffffff' }}
+                >
+                  {tag}
+                </span>
+              ))}
+            </Col>
+            <Col className='d-flex justify-content-end align-items-center col-md-2'>
+              {(isOwner) && (
+                <Link 
+                  key={collection.title} 
+                  href={`/editCollection/${collectionId}`}
+                  className='btn btn-solid-grn py-2'
+                >
+                <PencilSquare/> Edit
+                </Link>
+              )}
+            </Col>
+          </Row>
+        </Card>
         <AnalyzerMainComponent 
         collData={collection}
         wordclouds={wordclouds}

@@ -60,12 +60,12 @@ const AnalyzerMainComponent = ({
             <TabContent>
               <TabPane eventKey="merge">
                 <WordCloudVisualizer 
-                FormattedWordCloudData={getFormattedData(allwordSet, avgDisplayCount)}
+                FormattedWordCloudData={getFormattedData(allwordSet, avgDisplayCount + wordclouds.length)}
                 sizing={1.0}
                 seed={0}
                 viewWidth={400}
                 viewHeight={400}
-                color={`hsl(${collData.leftdisplayColorHue}, ${collData.leftdisplayColorSat}%, ${collData.leftdisplayColorLit}%)`}
+                color={`hsl(${collData.displayColorHue}, ${collData.displayColorSat}%, ${collData.displayColorLit}%)`}
                 />
               </TabPane>
               <TabPane eventKey="split">

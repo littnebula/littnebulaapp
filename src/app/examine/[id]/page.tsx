@@ -3,12 +3,13 @@ import { Comment, VisibilityType, Word, WordCloud } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/lib/auth';
 import WordCloudExaminer from '@/components/ViewWordCloudComp';
-import { Col, Container, Row } from 'react-bootstrap';
+import { Card, Col, Container, Row } from 'react-bootstrap';
 import NotAuthorized from '@/app/not-authorized/page';
 import { incrementWordCloudViews } from '@/lib/dbActions';
 import Link from "next/link";
 import { PencilSquare } from 'react-bootstrap-icons';
 import { BookmarkToggleButton } from '@/components/BookmarkToggleButton';
+import { stringToHslColor } from '@/lib/WordCloudActions';
 
 
 export default async function ExamineWordCloud({ params }: { params: { id: string | string[] } }) {
@@ -59,40 +60,54 @@ export default async function ExamineWordCloud({ params }: { params: { id: strin
   return (
     <main>
       <Container>
-        <Row>
-          <Col>
-            <h1 className="text-wrap text-break">{wordcloud.title}</h1>
-            <h4>Created by {wordcloud.owner}</h4>
-          </Col>
-        </Row>
-        <Row>
-          <Col>
-            <h6>({wordcloud.createdAt.toLocaleDateString('en-US')})</h6>
-          </Col>
-          <Col className="d-flex justify-content-end align-items-center">
-            {(currentUser == wordcloud.owner || isEditor) && (
-              <Link 
-                key={wordcloud.title} 
-                href={`/edit/${wordcloud.id}`}
-                className='btn btn-solid-grn py-2'
-              >
-                <PencilSquare/> Edit
-              </Link>
-            )}
-            {(session?.user) && (
-              <BookmarkToggleButton 
-              userId={currentUserId}
-              wordcloudId={wcID}
-              initialIsBookmarked={bookmarkFound? true : false}
-              />
-            )}
-          </Col>
-        </Row>
-        <Row>
-          <Col>
-            <h6 className="text-wrap text-break">[{wordcloud.tags.join('] [')}]</h6>
-          </Col>
-        </Row>
+        <Card id='darkcard1' className='p-3 my-2'>
+          <Row>
+            <Col>
+              <h1 className="text-wrap text-break">{wordcloud.title}</h1>
+              <h4>Created by {wordcloud.owner}</h4>
+            </Col>
+          </Row>
+          <Row>
+            <Col>
+              <h6>({wordcloud.createdAt.toLocaleDateString('en-US')})</h6>
+            </Col>
+            <Col className="d-flex justify-content-end align-items-center">
+              {(currentUser == wordcloud.owner || isEditor) && (
+                <Link 
+                  key={wordcloud.title} 
+                  href={`/edit/${wordcloud.id}`}
+                  className='btn btn-solid-grn py-2'
+                >
+                  <PencilSquare/> Edit
+                </Link>
+              )}
+              {(session?.user) && (
+                <BookmarkToggleButton 
+                userId={currentUserId}
+                wordcloudId={wcID}
+                initialIsBookmarked={bookmarkFound? true : false}
+                />
+              )}
+            </Col>
+          </Row>
+          <Row>
+            <Col>
+              {/* <h6 className="text-wrap text-break">[{wordcloud.tags.join('] [')}]</h6> */}
+              <h5>
+                {[...new Set(wordcloud.tags)].map((tag) => (
+                  <span 
+                  key={tag} 
+                  className="badge fs-6"
+                  style={{ backgroundColor: stringToHslColor(tag, 70, 40), color: '#ffffff' }}
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </h5>
+              
+            </Col>
+          </Row>
+        </Card>
         <WordCloudExaminer 
         wordclouddata={wordcloud}
         words={words}

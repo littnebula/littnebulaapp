@@ -12,7 +12,7 @@ import { revalidatePath } from 'next/cache';
  * @param stuff, an object with the following properties: name, quantity, owner, condition.
  */
 export async function addStuff(stuff: { name: string; quantity: number; owner: string; condition: string }) {
-  console.log(`addStuff data: ${JSON.stringify(stuff, null, 2)}`);
+  // console.log(`addStuff data: ${JSON.stringify(stuff, null, 2)}`);
   let condition: Condition = 'good';
   if (stuff.condition === 'poor') {
     condition = 'poor';
@@ -110,7 +110,7 @@ export async function addNewWordCloud(wc: {
   owner: string;
   creatorId: number;
   }) {
-  console.log(`new cloud data: ${JSON.stringify(wc, null, 2)}`);
+  // console.log(`new cloud data: ${JSON.stringify(wc, null, 2)}`);
   const wordCloudGenResult: WCGenData = generateWordCloudData(wc.sourceText, wc.language)
   // console.log(wordCloudGenResult);
   const wordsToBeAdded: Prisma.WordCreateWithoutWordcloudInput[] = []
@@ -221,7 +221,7 @@ export async function onIgnoreText({words, wcid, path}: {words: string, wcid: nu
       value: { multiply: -1.0 }
     },
   });
-  console.log(path)
+  // console.log(path)
   if (path !== undefined) {
     revalidatePath(path);
   }
@@ -411,7 +411,7 @@ export async function createCollection(coll: {
   }
   const trendwords: string[] = coll.trendingWords.trim().toUpperCase().split(' ').filter((str) => str.trim().length > 0)
 
-  await prisma.collection.create({
+  const collection = await prisma.collection.create({
     data: {
       title: coll.title,
       description: coll.description,
@@ -424,10 +424,17 @@ export async function createCollection(coll: {
         }))
       },
       trendingWords: trendwords,
+      
+      displayColorHue: Math.floor(Math.random() * (359 - 0 + 1)),
+      displayColorSat: Math.floor(Math.random() * (100 - 80 + 1) + 80),
+      displayColorLit: Math.floor(Math.random() * (70 - 50 + 1) + 50),
+
       owner: coll.owner,
       userId: coll.userId,
     }
   });
+
+  redirect(`/analyze/${collection.id}`)
 }
 
 export async function editCollection(coll: {
@@ -437,13 +444,10 @@ export async function editCollection(coll: {
   visibility: string;
 
   trendingWords: string;
-  leftdisplayColorHue: number;
-  leftdisplayColorSat: number;
-  leftdisplayColorLit: number;
+  displayColorHue: number;
+  displayColorSat: number;
+  displayColorLit: number;
 
-  rightdisplayColorHue: number;
-  rightdisplayColorSat: number;
-  rightdisplayColorLit: number;
   displayIcon: string;
   }) {
   // console.log(`given cloud data: ${JSON.stringify(coll, null, 2)}`);
@@ -463,13 +467,9 @@ export async function editCollection(coll: {
       visibility: vis,
       trendingWords: trendwords,
 
-      leftdisplayColorHue: coll.leftdisplayColorHue,
-      leftdisplayColorSat: coll.leftdisplayColorSat,
-      leftdisplayColorLit: coll.leftdisplayColorLit,
-      
-      rightdisplayColorHue: coll.rightdisplayColorHue,
-      rightdisplayColorSat: coll.rightdisplayColorSat,
-      rightdisplayColorLit: coll.rightdisplayColorLit,
+      displayColorHue: coll.displayColorHue,
+      displayColorSat: coll.displayColorSat,
+      displayColorLit: coll.displayColorLit,
 
       displayIcon: coll.displayIcon,
     }

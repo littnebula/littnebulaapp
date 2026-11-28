@@ -66,7 +66,7 @@ export default function LineChartComp({
     labels: data.map((row) => row.title),
     datasets: [],
   };
-  console.log(data);
+  // console.log(data);
   searchWords.forEach((key, idx) => {
     chartData.datasets.push({
         label: key,
@@ -79,7 +79,7 @@ export default function LineChartComp({
         fill: true,
       })
   })
-  console.log(chartData.datasets);
+  // console.log(chartData.datasets);
 
   const chartOptions: ChartOptions<"line"> = {
     responsive: true,

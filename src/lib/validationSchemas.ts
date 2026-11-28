@@ -73,7 +73,7 @@ export const CreateCollectionSchema = Yup.object({
   description: Yup.string().required(),
   wordcloudIds: Yup.array()
   .of(Yup.number().integer("Must be a whole number").required())
-  .min(1, "Select at least one Territories") // Ensures the array isn't empty
+  .min(1, "Select at least one Territories")
   .max(10, "Select no more than 10 Territories")
   .required("Word cloud IDs are required"),
   visibility: Yup.string().oneOf(['PUBLIC', 'RESTRICTED', 'PRIVATE']).required(),
@@ -91,13 +91,9 @@ export const EditCollectionSchema = Yup.object({
   visibility: Yup.string().oneOf(['PUBLIC', 'RESTRICTED', 'PRIVATE']).required(),
   trendingWords: Yup.string().trim().required(),
 
-  leftdisplayColorHue: Yup.number().required(),
-  leftdisplayColorSat: Yup.number().required(),
-  leftdisplayColorLit: Yup.number().required(),
-  
-  rightdisplayColorHue: Yup.number().required(),
-  rightdisplayColorSat: Yup.number().required(),
-  rightdisplayColorLit: Yup.number().required(),
+  displayColorHue: Yup.number().required(),
+  displayColorSat: Yup.number().required(),
+  displayColorLit: Yup.number().required(),
 
   displayIcon: Yup.string().required(),
 })

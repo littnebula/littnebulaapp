@@ -115,7 +115,7 @@ const UserDashboard = ({
             <TabPane eventKey="ownedcollections">
                 <Row>
                 {ownedcoll.map((collection) => (
-                    <Col md={6} lg={4} key={collection.id} className="mb-3">
+                  <Col md={6} lg={4} key={collection.id} className="mb-3">
                     <Link
                         href={`/analyze/${collection.id}`}
                         className='text-decoration-none text-reset'
@@ -127,7 +127,7 @@ const UserDashboard = ({
                         </div>
                     </Card>
                     </Link>
-                    </Col>
+                  </Col>
                 ))}
                 </Row>
             </TabPane>

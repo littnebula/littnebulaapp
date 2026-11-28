@@ -89,7 +89,7 @@ const WordCloudVisualizer = ({
               fontSize={(datum) => fontScale(Math.max(1, datum.value))}
               fontWeight="normal"
               font="Arial"
-              padding={6}
+              padding={4}
               spiral="archimedean"
               rotate={fixedRotate}
               random={randomGenerator}
