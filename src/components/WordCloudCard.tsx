@@ -46,15 +46,16 @@ const WordCloudCard = ({
   displayColorLit,
   displayIcon,
 }: Props) => {
-  const iconColor = `hsl(${displayColorHue}, ${displayColorSat}%, ${displayColorLit}%)`;
+  // const iconColor = `hsl(${displayColorHue}, ${displayColorSat}%, ${displayColorLit}%)`;
 
   return (
     <Card
       className="h-100 text-light"
       style={{
         maxWidth: '400px',
-        backgroundColor: 'rgba(20, 20, 20, 0.65)',
+        background: `linear-gradient(210deg, hsl(${displayColorHue}, ${displayColorSat * 0.6}%, 10%), #00000067)`,
         border: '1px solid #6c757d',
+        borderColor: `hsl(${displayColorHue}, ${(displayColorSat * 0.5)}%, ${(displayColorLit *0.8)}%)`,
         borderRadius: '0.375rem',
       }}
     >
@@ -68,8 +69,8 @@ const WordCloudCard = ({
               {title}
             </h5>
 
-            <span style={{ color: iconColor, flexShrink: 0, marginLeft: '8px' }}>
-              <DynamicIcon name={displayIcon} size={24} />
+            <span style={{ color: "white", flexShrink: 0, marginLeft: '8px' }}>
+              <DynamicIcon name={displayIcon} size={38} strokeWidth={1.6}/>
             </span>
           </div>
 
