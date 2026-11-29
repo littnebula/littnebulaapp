@@ -31,7 +31,8 @@ const IgnoreOperationbyText = ({ wordcloudId }: { wordcloudId: number }) => {
       </Form.Group>
       <Form.Group className="form-group">
         <Col>
-          <Button type="submit" variant="warning">
+          <Button type="submit" 
+          className="ignorebutton1">
             Ignore
           </Button>
         </Col>
@@ -65,7 +66,8 @@ const IgnoreOperationbyValue = ({ wordcloudId }: { wordcloudId: number }) => {
         <div className="invalid-feedback">{errors.threshold?.message}</div>
       </Form.Group><Form.Group className="form-group">
         <Col>
-          <Button type="submit" variant="warning">
+          <Button type="submit" 
+          className="ignorebutton1">
             Ignore
           </Button>
         </Col>
@@ -217,12 +219,30 @@ const OperateWordCloudForm = ({ wc }: { wc: WordCloud }) => {
               <h2>Word Operations</h2>
             </Card.Header>
             <Card.Body>
-              <IgnoreOperationbyText wordcloudId={wc.id} />
-              <IgnoreOperationbyValue wordcloudId={wc.id} />
-              <EnableOperationbyText wordcloudId={wc.id} />
-              <EnableOperationbyValue wordcloudId={wc.id} />
-              <DeleteOperationbyText wordcloudId={wc.id} />
-              <DeleteOperationbyValue wordcloudId={wc.id} />
+              <Row>
+                <Col>
+                  <IgnoreOperationbyText wordcloudId={wc.id} />
+                </Col>
+                <Col className="col-sm-4">
+                  <IgnoreOperationbyValue wordcloudId={wc.id} />
+                </Col>
+              </Row>
+              <Row>
+                <Col>
+                  <EnableOperationbyText wordcloudId={wc.id} />
+                </Col>
+                <Col className="col-sm-4">
+                  <EnableOperationbyValue wordcloudId={wc.id} />
+                </Col>
+              </Row>
+              <Row>
+                <Col>
+                  <DeleteOperationbyText wordcloudId={wc.id} />
+                </Col>
+                <Col className="col-sm-4">
+                  <DeleteOperationbyValue wordcloudId={wc.id} />
+                </Col>
+              </Row>
             </Card.Body>
           </Card>
         </Col>

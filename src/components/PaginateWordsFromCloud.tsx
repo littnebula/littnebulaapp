@@ -27,21 +27,40 @@ const WordPaginate = ({words, sourceTotal}: {words: Word[], sourceTotal: number}
       }
     }
   };
+  const reachPageEnds = (start: boolean) => {
+    if (start) {
+      setStartIndex(0);
+      setEndIndex(perpagelimit)
+    } else {
+      setStartIndex(words.length -perpagelimit);
+      setEndIndex(words.length)
+    }
+  }
 
   const updatePerPageLimit = (value: string | null) => {
     if (value) {
       setPPL(+value);
-      setStartIndex(0);
-      setEndIndex(+value)
+      setStartIndex(startIndex);
+      setEndIndex(startIndex +(+value))
     }
   };
 
   const traversalCtrls = (
       <Row>
+        <Col className="col-auto">
+          <Button
+            type="button"
+            onClick={() => reachPageEnds(true)}
+            className="darkbutton1"
+          >
+          {"<<"}
+          </Button>
+        </Col>
         <Col>
           <Button
             type="button"
             onClick={() => incrementPage(startIndex, endIndex, false)}
+            className="darkbutton1"
           >
           Prev ({startIndex +1})
           </Button>
@@ -52,8 +71,10 @@ const WordPaginate = ({words, sourceTotal}: {words: Word[], sourceTotal: number}
             title={`${perpagelimit} per page`}
             onSelect={updatePerPageLimit}
             defaultValue='25'
+            variant="dark"
+            menuVariant="dark"
           >
-            <Dropdown.Item eventKey="10">10</Dropdown.Item>
+            <Dropdown.Item eventKey="10" className="bg-dark">10</Dropdown.Item>
             <Dropdown.Item eventKey="25">25</Dropdown.Item>
             <Dropdown.Item eventKey="50">50</Dropdown.Item>
             <Dropdown.Item eventKey="100">100</Dropdown.Item>
@@ -64,8 +85,18 @@ const WordPaginate = ({words, sourceTotal}: {words: Word[], sourceTotal: number}
           <Button
             type="button"
             onClick={() => incrementPage(startIndex, endIndex, true)}
+            className="darkbutton1"
           >
-          Next ({Math.min(endIndex, words.length +1)})
+          Next ({Math.min(endIndex, words.length)})
+          </Button>
+        </Col>
+        <Col className="col-auto">
+          <Button
+            type="button"
+            onClick={() => reachPageEnds(false)}
+            className="darkbutton1"
+          >
+          {">>"}
           </Button>
         </Col>
       </Row>
@@ -80,21 +111,23 @@ const WordPaginate = ({words, sourceTotal}: {words: Word[], sourceTotal: number}
         <Table striped bordered hover className="table-dark">
           <thead>
             <tr>
-            <th>Unique Word</th>
-            <th className="text-start">Count</th>
-            {(sourceTotal > 0) && (
-              <th className="text-start">Frequency</th>
-            )}
+              <th style={{ width: "1%" }}></th>
+              <th>Unique Word</th>
+              <th className="text-start">Count</th>
+              {(sourceTotal > 0) && (
+                <th className="text-start">Frequency</th>
+              )}
             </tr>
           </thead>
           <tbody>
-            {slicedArray.map((w) => (
+            {slicedArray.map((w, idx) => (
               <tr key={w.text}>
-              <td>{w.text}</td>
-              <td className="text-start">{w.value}</td>
-              {(sourceTotal > 0) && (
-                <td className="text-start">{(w.value /sourceTotal * 100).toFixed(3)} %</td>
-              )}
+                <td>{startIndex +idx +1}</td>
+                <td>{w.text}</td>
+                <td className="text-start">{w.value}</td>
+                {(sourceTotal > 0) && (
+                  <td className="text-start">{(w.value /sourceTotal * 100).toFixed(3)} %</td>
+                )}
               </tr>
             ))}
           </tbody>
