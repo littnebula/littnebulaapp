@@ -1,5 +1,6 @@
 import { Card } from 'react-bootstrap';
 import Link from 'next/link';
+import DynamicIcon from '@/components/DynamicIconDisplay';
 
 type Props = {
   id: number;
@@ -8,6 +9,10 @@ type Props = {
   owner: string;
   views: number;
   tags: string[];
+  displayColorHue: number;
+  displayColorSat: number;
+  displayColorLit: number;
+  displayIcon: string;
 };
 
 const WordCloudCard = ({
@@ -17,13 +22,21 @@ const WordCloudCard = ({
   owner,
   views,
   tags,
+  displayColorHue,
+  displayColorSat,
+  displayColorLit,
+  displayIcon,
 }: Props) => {
+  const borderColor = `hsl(${displayColorHue}, ${displayColorSat}%, ${displayColorLit}%)`;
+
   return (
     <Card
-      className="h-100 text-light border-secondary"
+      className="h-100 text-light"
       style={{
         maxWidth: '400px',
         backgroundColor: 'rgba(20, 20, 20, 0.65)',
+        border: '1px solid #6c757d',
+        borderRadius: '0.375rem',
       }}
     >
       <Link
@@ -31,9 +44,15 @@ const WordCloudCard = ({
         className="text-decoration-none text-reset"
       >
         <div className="card-body">
-          <h5 className="card-title">
-            {title}
-          </h5>
+          <div className="d-flex justify-content-between align-items-start mb-2">
+            <h5 className="card-title mb-0">
+              {title}
+            </h5>
+
+            <span style={{ color: borderColor, flexShrink: 0, marginLeft: '8px' }}>
+              <DynamicIcon name={displayIcon} size={24} />
+            </span>
+          </div>
 
           <p className="card-text text-secondary">
             {description}
