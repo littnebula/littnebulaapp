@@ -24,6 +24,10 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
   await expect(
     customUserPage.getByRole('heading', { name: 'My Dashboard' })
   ).toBeVisible({ timeout: 5000 });
+  await customUserPage.getByRole('link', { name: 'Embark on New Voyage' }).click();
+  await expect(
+    customUserPage.getByRole('heading', { name: 'Embark on Voyage, Start a new Territory' })
+  ).toBeVisible({ timeout: 5000 });
 
   
   await customUserPage.getByRole('link', { name: 'Search' }).click();
