@@ -8,5 +8,29 @@
     { "name": "Bicycle", "quantity": 2, "owner": "john@foo.com", "condition": "poor" },
     { "name": "Banana", "quantity": 2, "owner": "admin@foo.com", "condition": "good" },
     { "name": "Boogie Board", "quantity": 2, "owner": "admin@foo.com", "condition": "excellent" }
+  ],
+  "WordcloudData": [
+    { 
+      "owner": "john@foo.com",
+      "title": "Story 1", 
+      "Description": "Some Short Story on the Internet",
+      "bibliography": "Insert Link to read story here",
+      "tags": ["Story", "SampleData"],
+      "sourceTotal": 1000,
+      "displayCount": 9,
+      "visibility": "PUBLIC",
+      "language": "en",
+      "wordData": [
+        { "text": "BIGGER", "value": 100 },
+        { "text": "BIG", "value": 80 },
+        { "text": "MEDIUM", "value": 50 },
+        { "text": "SOMETHING", "value": 50 },
+        { "text": "SMALL", "value": 40 },
+        { "text": "4", "value": 30 },
+        { "text": "3", "value": 20 },
+        { "text": "2", "value": 10 },
+        { "text": "1", "value": 10 }
+      ]
+    }
   ]
 }

@@ -59,7 +59,11 @@ const EditWordCloudForm = ({ wc }: { wc: WordCloud }) => {
   const langOptions: JSX.Element[] | null | undefined = [];
   getSupportedLocales().forEach((tag) => {
     langOptions.push(
-      <option key={tag} value={tag}>{languageSet[tag]}</option>
+      <option 
+      key={tag} 
+      value={tag}
+      className='custom-select-dark'
+      >{languageSet[tag]}</option>
     )
   })
   return (
@@ -122,8 +126,8 @@ const EditWordCloudForm = ({ wc }: { wc: WordCloud }) => {
                 <Form.Group>
                   <Form.Label>Language</Form.Label>
                   <select 
-                    {...register('language')} 
-                    className={`form-control ${errors.language ? 'is-invalid' : ''} bg-dark text-light`}
+                    {...register('language')}
+                    className={`form-control ${errors.language ? 'is-invalid' : ''} bg-dark text-light custom-select-dark`}
                     defaultValue={wc.language}
                   >
                     {langOptions}

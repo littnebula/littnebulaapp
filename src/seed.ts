@@ -21,6 +21,10 @@ async function main() {
       },
     });
   }
+
+  for (const wordcloud of config.WordcloudData) {
+    
+  }
 }
 
 main()

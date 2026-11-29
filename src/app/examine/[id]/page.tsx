@@ -31,7 +31,7 @@ export default async function ExamineWordCloud({ params }: { params: { id: strin
   const creatorData = await prisma.user.findUnique({
     where: { id: wordcloud.creatorId }
   })
-  console.log(wordcloud.creatorId)
+  // console.log(wordcloud.creatorId)
   const { displayColorHue: h = 0, displayColorSat: s = 0, displayColorLit: l = 0 } = creatorData ?? {};
   const creatorColor = `hsla(${h} ${s}% ${l *0.7}% /${30}%)`;
   const isEditor: boolean = wordcloud.editors.includes(currentUser);
