@@ -17,6 +17,21 @@ type Props = {
   displayIcon: string;
 };
 
+function stringToHslColor(
+  seed: string,
+  saturation: number = 70,
+  lightness: number = 50
+): string {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = seed.charCodeAt(i) + ((hash << 5) - hash);
+  }
+
+  const hue = Math.abs(hash) % 360;
+
+  return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+}
+
 const WordCloudCard = ({
   id,
   title,
@@ -78,10 +93,14 @@ const WordCloudCard = ({
           </div>
 
           <div>
-            {tags.map((tag) => (
+            {[...new Set(tags)].map((tag) => (
               <span
                 key={tag}
-                className="badge bg-secondary me-1 mb-1"
+                className="badge me-1 mb-1"
+                style={{
+                  backgroundColor: stringToHslColor(tag, 70, 40),
+                  color: '#ffffff',
+                }}
               >
                 {tag}
               </span>
