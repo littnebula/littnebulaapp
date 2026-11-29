@@ -121,6 +121,7 @@ const Search = async ({
             tags: true,
             views: true,
             bookmarks: true,
+            language: true,
             createdAt: true,
             displayColorHue: true,
             displayColorSat: true,
@@ -327,6 +328,8 @@ const Search = async ({
                         description={wordcloud.description}
                         owner={wordcloud.creator.email}
                         views={wordcloud.views}
+                        bookmarks={wordcloud.bookmarks}
+                        language={wordcloud.language}
                         tags={wordcloud.tags}
                         displayColorHue={wordcloud.displayColorHue}
                         displayColorSat={wordcloud.displayColorSat}

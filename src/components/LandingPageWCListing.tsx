@@ -58,6 +58,8 @@ const LandingPageListing = async () => {
                 description={truncateString(wordcloud.description, 32)}
                 owner={wordcloud.creator.email}
                 views={wordcloud.views}
+                bookmarks={wordcloud.bookmarks}
+                language={wordcloud.language}
                 tags={wordcloud.tags}
                 displayColorHue={wordcloud.displayColorHue}
                 displayColorSat={wordcloud.displayColorSat}
@@ -78,6 +80,8 @@ const LandingPageListing = async () => {
                 description={truncateString(wordcloud.description, 32)}
                 owner={wordcloud.creator.email}
                 views={wordcloud.views}
+                bookmarks={wordcloud.bookmarks}
+                language={wordcloud.language}
                 tags={wordcloud.tags}
                 displayColorHue={wordcloud.displayColorHue}
                 displayColorSat={wordcloud.displayColorSat}
