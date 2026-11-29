@@ -90,6 +90,29 @@ footer, footer a {
   --bs-nav-pills-link-active-color: #ffffff;
 }
 
+.darkbutton1 {
+  background-color: #232323;
+  border-color: #797979;
+}
+
+.darkbutton1:hover {
+  background-color: #505050;
+  border-color: #ffffff;
+}
+
+.ignorebutton1 {
+  background-color: #b07600;
+  color: #ffffff;
+  border-color: #b07600;
+}
+
+.ignorebutton1:hover {
+  background-color: #916101;
+  color: #ffffff;
+  border-color: #916101;
+}
+
+
 .clear-navbar {
   background-color: transparent;
   border-bottom: 2px solid #e0e0e0; /* width | style | color */

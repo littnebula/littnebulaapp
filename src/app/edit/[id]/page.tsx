@@ -5,11 +5,11 @@ import { prisma } from '@/lib/prisma';
 import { auth } from '@/lib/auth';
 // import EditStuffForm from '@/components/EditStuffForm';
 import EditWordCloudForm from '@/components/EditWordCloudForm';
-import { Col, Container, Row } from 'react-bootstrap';
+import { Container, Row } from 'react-bootstrap';
 import OperateWordCloudForm from '@/components/OperateWordCloudForm';
 import DeleteWordCloudButton from '@/components/DeleteWordCloudButton';
-import WordListing from '@/components/ListWordsFromCloud';
 import Link from 'next/link';
+import WordPaginate from '@/components/PaginateWordsFromCloud';
 
 
 export default async function EditWordCloudPage({ params }: { params: { id: string | string[] } }) {
@@ -54,18 +54,18 @@ export default async function EditWordCloudPage({ params }: { params: { id: stri
           </Container>
         </Row>
         <Row>
-          <Col>
-            <OperateWordCloudForm wc={wordcloud} />
-            <WordListing words={words}/>
-          </Col>
-          <Col>
-            <EditWordCloudForm wc={wordcloud} />
-            {(usermail === wordcloud.owner) && (
-              <Container className='p-4 justify-content-end d-flex'>
-              <DeleteWordCloudButton wordcloudId={wordcloud.id}/>
-              </Container>
-            )}
-          </Col>
+          <EditWordCloudForm wc={wordcloud} />
+        </Row>
+        <Row>
+          <OperateWordCloudForm wc={wordcloud} />
+          <WordPaginate words={words} sourceTotal={0}/>
+        </Row>
+        <Row>
+          {(usermail === wordcloud.owner) && (
+            <Container className='p-4 justify-content-end d-flex'>
+            <DeleteWordCloudButton wordcloudId={wordcloud.id}/>
+            </Container>
+          )}
         </Row>
       </Container>
     </main>

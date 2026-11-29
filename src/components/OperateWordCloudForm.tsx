@@ -5,10 +5,9 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { WordCloud } from "@prisma/client";
 import { Button, Card, Col, Container, Form, Row } from "react-bootstrap";
 import { useForm } from 'react-hook-form';
-import { usePathname } from "next/navigation";
 
 // negates all words found in words for the current 
-const IgnoreOperationbyText = ({ wordcloudId, pagepath }: { wordcloudId: number, pagepath: string }) => {
+const IgnoreOperationbyText = ({ wordcloudId }: { wordcloudId: number }) => {
   const {
     register,
     handleSubmit,
@@ -19,7 +18,6 @@ const IgnoreOperationbyText = ({ wordcloudId, pagepath }: { wordcloudId: number,
   return (
     <Form onSubmit={handleSubmit(onIgnoreText)}>
       <input type="hidden" {...register('wcid')} value={wordcloudId} />
-      <input type="hidden" {...register('pagepath')} value={pagepath} />
       <Form.Group>
         <Form.Label>Words to be Ignored</Form.Label>
         <input
@@ -33,7 +31,8 @@ const IgnoreOperationbyText = ({ wordcloudId, pagepath }: { wordcloudId: number,
       </Form.Group>
       <Form.Group className="form-group">
         <Col>
-          <Button type="submit" variant="warning">
+          <Button type="submit" 
+          className="ignorebutton1">
             Ignore
           </Button>
         </Col>
@@ -44,7 +43,7 @@ const IgnoreOperationbyText = ({ wordcloudId, pagepath }: { wordcloudId: number,
   
 
 // negates all words with a value equal to or less than value
-const IgnoreOperationbyValue = ({ wordcloudId, pagepath }: { wordcloudId: number, pagepath: string }) => {
+const IgnoreOperationbyValue = ({ wordcloudId }: { wordcloudId: number }) => {
   const {
     register,
     handleSubmit,
@@ -55,7 +54,6 @@ const IgnoreOperationbyValue = ({ wordcloudId, pagepath }: { wordcloudId: number
   return (
     <Form onSubmit={handleSubmit(onIgnoreValue)}>
       <input type="hidden" {...register('wcid')} value={wordcloudId} />
-      <input type="hidden" {...register('pagepath')} value={pagepath} />
       <Form.Group>
         <Form.Label>Ignore Words below Value</Form.Label>
         <input
@@ -68,7 +66,8 @@ const IgnoreOperationbyValue = ({ wordcloudId, pagepath }: { wordcloudId: number
         <div className="invalid-feedback">{errors.threshold?.message}</div>
       </Form.Group><Form.Group className="form-group">
         <Col>
-          <Button type="submit" variant="warning">
+          <Button type="submit" 
+          className="ignorebutton1">
             Ignore
           </Button>
         </Col>
@@ -78,7 +77,7 @@ const IgnoreOperationbyValue = ({ wordcloudId, pagepath }: { wordcloudId: number
 }
 
 // negates all words found in words for the current 
-const EnableOperationbyText = ({ wordcloudId, pagepath }: { wordcloudId: number, pagepath: string }) => {
+const EnableOperationbyText = ({ wordcloudId }: { wordcloudId: number }) => {
   const {
     register,
     handleSubmit,
@@ -89,7 +88,6 @@ const EnableOperationbyText = ({ wordcloudId, pagepath }: { wordcloudId: number,
   return (
     <Form onSubmit={handleSubmit(reEnableText)}>
       <input type="hidden" {...register('wcid')} value={wordcloudId} />
-      <input type="hidden" {...register('pagepath')} value={pagepath} />
       <Form.Group>
         <Form.Label>Words to be Enabled</Form.Label>
         <input
@@ -113,7 +111,7 @@ const EnableOperationbyText = ({ wordcloudId, pagepath }: { wordcloudId: number,
 }
 
 // negates all words with a value equal to or less than value
-const EnableOperationbyValue = ({ wordcloudId, pagepath }: { wordcloudId: number, pagepath: string }) => {
+const EnableOperationbyValue = ({ wordcloudId }: { wordcloudId: number }) => {
   const {
     register,
     handleSubmit,
@@ -124,7 +122,6 @@ const EnableOperationbyValue = ({ wordcloudId, pagepath }: { wordcloudId: number
   return (
     <Form onSubmit={handleSubmit(reEnableValue)}>
       <input type="hidden" {...register('wcid')} value={wordcloudId} />
-      <input type="hidden" {...register('pagepath')} value={pagepath} />
       <Form.Group>
         <Form.Label>Enable Words below Value</Form.Label>
         <input
@@ -147,7 +144,7 @@ const EnableOperationbyValue = ({ wordcloudId, pagepath }: { wordcloudId: number
 }
 
 // removes all words found 
-const DeleteOperationbyText = ({ wordcloudId, pagepath }: { wordcloudId: number, pagepath: string }) => {
+const DeleteOperationbyText = ({ wordcloudId }: { wordcloudId: number }) => {
   const {
     register,
     handleSubmit,
@@ -158,7 +155,6 @@ const DeleteOperationbyText = ({ wordcloudId, pagepath }: { wordcloudId: number,
   return (
     <Form onSubmit={handleSubmit(deleteText)}>
       <input type="hidden" {...register('wcid')} value={wordcloudId} />
-      <input type="hidden" {...register('pagepath')} value={pagepath} />
       <Form.Group>
         <Form.Label>Words to be Deleted</Form.Label>
         <input
@@ -181,7 +177,7 @@ const DeleteOperationbyText = ({ wordcloudId, pagepath }: { wordcloudId: number,
 }
 
 // removes all words with a value equal or less than
-const DeleteOperationbyValue = ({ wordcloudId, pagepath }: { wordcloudId: number, pagepath: string }) => {
+const DeleteOperationbyValue = ({ wordcloudId }: { wordcloudId: number }) => {
   const {
     register,
     handleSubmit,
@@ -192,7 +188,6 @@ const DeleteOperationbyValue = ({ wordcloudId, pagepath }: { wordcloudId: number
   return (
     <Form onSubmit={handleSubmit(deleteLowValue)}>
       <input type="hidden" {...register('wcid')} value={wordcloudId} />
-      <input type="hidden" {...register('pagepath')} value={pagepath} />
       <Form.Group>
         <Form.Label>Delete Words below Value</Form.Label>
         <input
@@ -215,7 +210,6 @@ const DeleteOperationbyValue = ({ wordcloudId, pagepath }: { wordcloudId: number
 }
 
 const OperateWordCloudForm = ({ wc }: { wc: WordCloud }) => {
-  const pagepath: string = usePathname();
   return (
     <Container className="py-3">
       <Row className="justify-content-center">
@@ -225,12 +219,30 @@ const OperateWordCloudForm = ({ wc }: { wc: WordCloud }) => {
               <h2>Word Operations</h2>
             </Card.Header>
             <Card.Body>
-              <IgnoreOperationbyText wordcloudId={wc.id} pagepath={pagepath}/>
-              <IgnoreOperationbyValue wordcloudId={wc.id} pagepath={pagepath}/>
-              <EnableOperationbyText wordcloudId={wc.id} pagepath={pagepath}/>
-              <EnableOperationbyValue wordcloudId={wc.id} pagepath={pagepath}/>
-              <DeleteOperationbyText wordcloudId={wc.id} pagepath={pagepath}/>
-              <DeleteOperationbyValue wordcloudId={wc.id} pagepath={pagepath}/>
+              <Row>
+                <Col>
+                  <IgnoreOperationbyText wordcloudId={wc.id} />
+                </Col>
+                <Col className="col-sm-4">
+                  <IgnoreOperationbyValue wordcloudId={wc.id} />
+                </Col>
+              </Row>
+              <Row>
+                <Col>
+                  <EnableOperationbyText wordcloudId={wc.id} />
+                </Col>
+                <Col className="col-sm-4">
+                  <EnableOperationbyValue wordcloudId={wc.id} />
+                </Col>
+              </Row>
+              <Row>
+                <Col>
+                  <DeleteOperationbyText wordcloudId={wc.id} />
+                </Col>
+                <Col className="col-sm-4">
+                  <DeleteOperationbyValue wordcloudId={wc.id} />
+                </Col>
+              </Row>
             </Card.Body>
           </Card>
         </Col>

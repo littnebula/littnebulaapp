@@ -210,7 +210,6 @@ const EditWordCloudForm = ({ wc }: { wc: WordCloud }) => {
                         min={0}
                         max={360}
                         step={1}
-                        value={hue}
                         onChange={(e) => setHue(Number(e.target.value))}
                       />
                     </Form.Group>
@@ -229,7 +228,6 @@ const EditWordCloudForm = ({ wc }: { wc: WordCloud }) => {
                         min={0}
                         max={100}
                         step={1}
-                        value={sat}
                         onChange={(e) => setSat(Number(e.target.value))}
                       />
                     </Form.Group>
@@ -248,7 +246,6 @@ const EditWordCloudForm = ({ wc }: { wc: WordCloud }) => {
                         min={50}
                         max={100}
                         step={1}
-                        value={lit}
                         onChange={(e) => setLit(Number(e.target.value))}
                       />
                     </Form.Group>

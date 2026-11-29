@@ -209,7 +209,7 @@ export async function incrementWordCloudViews(id: number) {
   });
 }
 
-export async function onIgnoreText({words, wcid, path}: {words: string, wcid: number, path?: string}) {
+export async function onIgnoreText({words, wcid}: {words: string, wcid: number, path?: string}) {
   const wordset: string[] = words.toUpperCase().split(' ').filter((str) => str.trim().length > 0);
   await prisma.word.updateMany({
     where: {
@@ -221,13 +221,10 @@ export async function onIgnoreText({words, wcid, path}: {words: string, wcid: nu
       value: { multiply: -1.0 }
     },
   });
-  // console.log(path)
-  if (path !== undefined) {
-    revalidatePath(path);
-  }
+  revalidatePath(`/edit/${wcid}`);
 }
 
-export async function onIgnoreValue({threshold, wcid, path}: {threshold: number, wcid: number, path?: string}) {
+export async function onIgnoreValue({threshold, wcid}: {threshold: number, wcid: number, path?: string}) {
   await prisma.word.updateMany({
     where: {
       wordcloudId: wcid,
@@ -237,12 +234,10 @@ export async function onIgnoreValue({threshold, wcid, path}: {threshold: number,
       value: { multiply: -1.0 }
     },
   });
-  if (path) {
-    revalidatePath(path);
-  }
+  revalidatePath(`/edit/${wcid}`);
 }
 
-export async function reEnableText({words, wcid, path}: {words: string, wcid: number, path?: string}) {
+export async function reEnableText({words, wcid}: {words: string, wcid: number, path?: string}) {
   const wordset: string[] = words.toUpperCase().split(' ').filter((str) => str.trim().length > 0);
   await prisma.word.updateMany({
     where: {
@@ -254,12 +249,10 @@ export async function reEnableText({words, wcid, path}: {words: string, wcid: nu
       value: { multiply: -1.0 }
     },
   });
-  if (path) {
-    revalidatePath(path);
-  }
+  revalidatePath(`/edit/${wcid}`);
 }
 
-export async function reEnableValue({threshold, wcid, path}: {threshold: number, wcid: number, path?: string}) {
+export async function reEnableValue({threshold, wcid}: {threshold: number, wcid: number, path?: string}) {
   await prisma.word.updateMany({
     where: {
       wordcloudId: wcid,
@@ -269,12 +262,10 @@ export async function reEnableValue({threshold, wcid, path}: {threshold: number,
       value: { multiply: -1.0 }
     },
   });
-  if (path) {
-    revalidatePath(path);
-  }
+  revalidatePath(`/edit/${wcid}`);
 }
 
-export async function deleteText({words, wcid, path}: {words: string, wcid: number, path?: string}) {
+export async function deleteText({words, wcid}: {words: string, wcid: number, path?: string}) {
   const wordset: string[] = words.toUpperCase().split(' ').filter((str) => str.trim().length > 0);
   await prisma.word.deleteMany({
     where: {
@@ -282,21 +273,17 @@ export async function deleteText({words, wcid, path}: {words: string, wcid: numb
       text: { in: wordset },
     }
   });
-  if (path) {
-    revalidatePath(path);
-  }
+  revalidatePath(`/edit/${wcid}`);
 }
 
-export async function deleteLowValue({threshold, wcid, path}: {threshold: number, wcid: number, path?: string}) {
+export async function deleteLowValue({threshold, wcid}: {threshold: number, wcid: number, path?: string}) {
   await prisma.word.deleteMany({
       where: {
       wordcloudId: wcid,
       value: {lt: threshold},
     }
   });
-  if (path) {
-    revalidatePath(path);
-  }
+  revalidatePath(`/edit/${wcid}`);
 }
 
 export async function increaseWord(id: number, add: number) {
@@ -308,12 +295,12 @@ export async function increaseWord(id: number, add: number) {
   });
 }
 
-export async function annotateWord(id: number, annotation: string) {
-  await prisma.word.update({
-    where: { id },
-    data: { annotation: annotation },
-  });
-}
+// export async function annotateWord(id: number, annotation: string) {
+//   await prisma.word.update({
+//     where: { id },
+//     data: { annotation: annotation },
+//   });
+// }
 
 export async function deleteWordCloud(id: number) {
   // console.log(`deleteWordCloud id: ${id}`);
@@ -485,4 +472,38 @@ export async function deleteCollection(id: number) {
 
 export async function revalidatepage(pagepath: string) {
   revalidatePath(pagepath);
+}
+
+export async function recordWordCloudView(userId: number, wordcloudId: number) {
+  await prisma.$transaction(async (tx) => {
+    // 1. Insert or bump timestamp (@updatedAt refreshes viewedAt automatically)
+    await tx.viewedWC.upsert({
+      where: {
+        userId_wordcloudId: { userId, wordcloudId },
+      },
+      update: { viewedAt: new Date() }, // @updatedAt still updates viewedAt on an empty update
+      create: {
+        userId,
+        wordcloudId,
+      },
+    });
+
+    // 2. Get the top 10 most recent wordcloudIds for this user
+    const recentViews = await tx.viewedWC.findMany({
+      where: { userId },
+      orderBy: { viewedAt: 'desc' },
+      take: 10,
+      select: { wordcloudId: true },
+    });
+
+    // 3. Delete any older entries for this user
+    await tx.viewedWC.deleteMany({
+      where: {
+        userId,
+        wordcloudId: {
+          notIn: recentViews.map((v) => v.wordcloudId),
+        },
+      },
+    });
+  });
 }
