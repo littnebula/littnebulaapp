@@ -9,11 +9,12 @@
     { "name": "Banana", "quantity": 2, "owner": "admin@foo.com", "condition": "good" },
     { "name": "Boogie Board", "quantity": 2, "owner": "admin@foo.com", "condition": "excellent" }
   ],
-  "WordcloudData": [
+  "JohnWordcloudData": [
     { 
+      "id": 100,
       "owner": "john@foo.com",
       "title": "Story 1", 
-      "Description": "Some Short Story on the Internet",
+      "description": "Some Short Story on the Internet",
       "bibliography": "Insert Link to read story here",
       "tags": ["Story", "SampleData"],
       "sourceTotal": 1000,

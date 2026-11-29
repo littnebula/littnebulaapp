@@ -1,5 +1,5 @@
 import { prisma } from './lib/prisma';
-import { Role } from '@prisma/client';
+import { Role, VisibilityType } from '@prisma/client';
 import { hash } from 'bcrypt';
 import * as config from '../config/settings.development.json';
 
@@ -22,8 +22,30 @@ async function main() {
     });
   }
 
-  for (const wordcloud of config.WordcloudData) {
-    
+  for (const wordcloud of config.JohnWordcloudData) {
+    console.log(`  Creating WordCloud: ${wordcloud.title} owned by: ${wordcloud.owner}`);
+    let visib: VisibilityType = "PRIVATE";
+    if (wordcloud.visibility === "RESTRICTED") {visib = "RESTRICTED"}
+    else if (wordcloud.visibility === "PUBLIC") (visib = "PUBLIC") 
+    await prisma.wordCloud.upsert({
+      where: { id: wordcloud.id },
+      update: {},
+      create: {
+        title: wordcloud.title,
+        description: wordcloud.description,
+        bibliography: wordcloud.bibliography,
+        visibility: visib,
+        tags: wordcloud.tags,
+        owner: wordcloud.owner,
+        language: wordcloud.language,
+        creatorId: 2,
+        wordData:{
+          createMany: {
+            data: wordcloud.wordData
+          }
+        }
+      },
+    });
   }
 }
 
