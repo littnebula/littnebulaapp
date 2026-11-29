@@ -8,6 +8,8 @@ type Props = {
   description: string;
   owner: string;
   views: number;
+  bookmarks: number;
+  language: string;
   tags: string[];
   displayColorHue: number;
   displayColorSat: number;
@@ -21,13 +23,15 @@ const WordCloudCard = ({
   description,
   owner,
   views,
+  bookmarks,
+  language,
   tags,
   displayColorHue,
   displayColorSat,
   displayColorLit,
   displayIcon,
 }: Props) => {
-  const borderColor = `hsl(${displayColorHue}, ${displayColorSat}%, ${displayColorLit}%)`;
+  const iconColor = `hsl(${displayColorHue}, ${displayColorSat}%, ${displayColorLit}%)`;
 
   return (
     <Card
@@ -44,29 +48,34 @@ const WordCloudCard = ({
         className="text-decoration-none text-reset"
       >
         <div className="card-body">
-          <div className="d-flex justify-content-between align-items-start mb-2">
+          <div className="d-flex justify-content-between align-items-start mb-1">
             <h5 className="card-title mb-0">
               {title}
             </h5>
 
-            <span style={{ color: borderColor, flexShrink: 0, marginLeft: '8px' }}>
+            <span style={{ color: iconColor, flexShrink: 0, marginLeft: '8px' }}>
               <DynamicIcon name={displayIcon} size={24} />
             </span>
           </div>
+
+          <p className="text-secondary mb-2">
+            <small>
+              {new Intl.DisplayNames(['en'], { type: 'language' }).of(language) ?? language}
+            </small>
+          </p>
 
           <p className="card-text text-secondary">
             {description}
           </p>
 
           <p className="mb-2">
-            <small>
-              Owner: {owner}
-            </small>
+            <small>Owner: {owner}</small>
           </p>
 
-          <p className="mb-2">
+          <div className="d-flex justify-content-between mb-2">
             <small>Views: {views}</small>
-          </p>
+            <small>Bookmarks: {bookmarks}</small>
+          </div>
 
           <div>
             {tags.map((tag) => (
