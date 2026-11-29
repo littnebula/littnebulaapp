@@ -40,7 +40,14 @@ const UserDashboard = ({
                     </Link>
                 </Container>
                 {(ownedwc.length > 1) && (<Container className='d-flex justify-content-center'>
-                    <Link href='/addCollection' className="btn btn-success btn-lg my-2">
+                    <Link 
+                        href='/addCollection' 
+                        className="btn btn-success btn-lg my-2"
+                        style={{
+                            backgroundColor: 'rgba(130, 65, 0, 0.9)',
+                            border: '1px solid #ff9100',
+                        }}
+                        >
                     <h6>Organize a New Cluster</h6>
                     </Link>
                 </Container>)}

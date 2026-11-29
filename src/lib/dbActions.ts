@@ -486,3 +486,37 @@ export async function deleteCollection(id: number) {
 export async function revalidatepage(pagepath: string) {
   revalidatePath(pagepath);
 }
+
+export async function recordWordCloudView(userId: number, wordcloudId: number) {
+  await prisma.$transaction(async (tx) => {
+    // 1. Insert or bump timestamp (@updatedAt refreshes viewedAt automatically)
+    await tx.viewedWC.upsert({
+      where: {
+        userId_wordcloudId: { userId, wordcloudId },
+      },
+      update: { viewedAt: new Date() }, // @updatedAt still updates viewedAt on an empty update
+      create: {
+        userId,
+        wordcloudId,
+      },
+    });
+
+    // 2. Get the top 10 most recent wordcloudIds for this user
+    const recentViews = await tx.viewedWC.findMany({
+      where: { userId },
+      orderBy: { viewedAt: 'desc' },
+      take: 10,
+      select: { wordcloudId: true },
+    });
+
+    // 3. Delete any older entries for this user
+    await tx.viewedWC.deleteMany({
+      where: {
+        userId,
+        wordcloudId: {
+          notIn: recentViews.map((v) => v.wordcloudId),
+        },
+      },
+    });
+  });
+}

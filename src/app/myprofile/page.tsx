@@ -24,14 +24,18 @@ const ListPage = async () => {
     where: {
       userId: ownerId
     },
-    include: {
-      wordcloud: true
-    }
+    include: { wordcloud: true }
   })
   const ownedcoll = await prisma.collection.findMany({
     where: {
       userId: ownerId
     }
+  })
+  const recentwc = await prisma.viewedWC.findMany({
+    where: { userId: ownerId },
+      orderBy: { viewedAt: 'desc' },
+      take: 10,
+      include: { wordcloud: true },
   })
   return (
     <main>
@@ -39,7 +43,7 @@ const ListPage = async () => {
         <UserDashboard 
         ownedwc={ownedwc}
         bookmarkedwc={markedwc.map((bkm) => bkm.wordcloud)}
-        recentwc={ownedwc}
+        recentwc={recentwc.map((rwc) => rwc.wordcloud)}
         ownedcoll={ownedcoll}/>
       </Container>
     </main>

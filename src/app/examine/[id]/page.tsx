@@ -5,7 +5,7 @@ import { auth } from '@/lib/auth';
 import WordCloudExaminer from '@/components/ViewWordCloudComp';
 import { Card, Col, Container, Row } from 'react-bootstrap';
 import NotAuthorized from '@/app/not-authorized/page';
-import { incrementWordCloudViews } from '@/lib/dbActions';
+import { incrementWordCloudViews, recordWordCloudView } from '@/lib/dbActions';
 import Link from "next/link";
 import { PencilSquare } from 'react-bootstrap-icons';
 import { BookmarkToggleButton } from '@/components/BookmarkToggleButton';
@@ -55,6 +55,9 @@ export default async function ExamineWordCloud({ params }: { params: { id: strin
   // console.log(bookmarkFound);
   if (!(currentUser == wordcloud.owner || isEditor)) {
     incrementWordCloudViews(wordcloud.id);
+  }
+  if (currentUser !== ' ') {
+    recordWordCloudView(currentUserId, wordcloud.id);
   }
 
   return (
