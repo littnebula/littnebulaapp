@@ -25,9 +25,13 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
     customUserPage.getByRole('heading', { name: 'My Dashboard' })
   ).toBeVisible({ timeout: 5000 });
 
-  // await customUserPage.getByRole('link', { name: 'List Stuff' }).click();
-  // await expect(
-  //   customUserPage.getByRole('heading', { name: 'Stuff' })
-  // ).toBeVisible({ timeout: 5000 });
+  
+  await customUserPage.getByRole('link', { name: 'Search' }).click();
+  await expect(
+    customUserPage.getByText('Search for users and public word clouds.')
+  ).toBeVisible({ timeout: 5000 });
+  await expect(
+    customUserPage.getByRole('button', { name: 'Search' })
+  ).toBeVisible({ timeout: 3000})
 
 });
