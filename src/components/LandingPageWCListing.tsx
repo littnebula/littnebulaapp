@@ -3,7 +3,6 @@ import { VisibilityType } from "@prisma/client";
 import { Col, Container, Row } from "react-bootstrap";
 import WordCloudCard from "@/components/WordCloudCard";
 
-
 function truncateString(str: string, limit: number) {
   if (str.length > limit) {
     return str.slice(0, limit-2) +"...";
@@ -60,6 +59,10 @@ const LandingPageListing = async () => {
                 owner={wordcloud.creator.email}
                 views={wordcloud.views}
                 tags={wordcloud.tags}
+                displayColorHue={wordcloud.displayColorHue}
+                displayColorSat={wordcloud.displayColorSat}
+                displayColorLit={wordcloud.displayColorLit}
+                displayIcon={wordcloud.displayIcon}
               />
             </div>
           ))}
@@ -76,6 +79,10 @@ const LandingPageListing = async () => {
                 owner={wordcloud.creator.email}
                 views={wordcloud.views}
                 tags={wordcloud.tags}
+                displayColorHue={wordcloud.displayColorHue}
+                displayColorSat={wordcloud.displayColorSat}
+                displayColorLit={wordcloud.displayColorLit}
+                displayIcon={wordcloud.displayIcon}
               />
             </div>
           ))}

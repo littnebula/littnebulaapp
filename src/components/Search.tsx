@@ -122,6 +122,10 @@ const Search = async ({
             views: true,
             bookmarks: true,
             createdAt: true,
+            displayColorHue: true,
+            displayColorSat: true,
+            displayColorLit: true,
+            displayIcon: true,
             creator: {
               select: {
                 email: true,
@@ -324,6 +328,10 @@ const Search = async ({
                         owner={wordcloud.creator.email}
                         views={wordcloud.views}
                         tags={wordcloud.tags}
+                        displayColorHue={wordcloud.displayColorHue}
+                        displayColorSat={wordcloud.displayColorSat}
+                        displayColorLit={wordcloud.displayColorLit}
+                        displayIcon={wordcloud.displayIcon}
                       />
                     </Col>
                   ))}

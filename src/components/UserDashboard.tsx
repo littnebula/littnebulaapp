@@ -75,6 +75,10 @@ const UserDashboard = ({
                         owner={wordcloud.owner}
                         views={wordcloud.views}
                         tags={wordcloud.tags}
+                        displayColorHue={wordcloud.displayColorHue}
+                        displayColorSat={wordcloud.displayColorSat}
+                        displayColorLit={wordcloud.displayColorLit}
+                        displayIcon={wordcloud.displayIcon}
                     />
                     </Col>
                 ))}
@@ -91,6 +95,10 @@ const UserDashboard = ({
                         owner={wordcloud.owner}
                         views={wordcloud.views}
                         tags={wordcloud.tags}
+                        displayColorHue={wordcloud.displayColorHue}
+                        displayColorSat={wordcloud.displayColorSat}
+                        displayColorLit={wordcloud.displayColorLit}
+                        displayIcon={wordcloud.displayIcon}
                     />
                     </Col>
                 ))}
@@ -107,6 +115,10 @@ const UserDashboard = ({
                         owner={wordcloud.owner}
                         views={wordcloud.views}
                         tags={wordcloud.tags}
+                        displayColorHue={wordcloud.displayColorHue}
+                        displayColorSat={wordcloud.displayColorSat}
+                        displayColorLit={wordcloud.displayColorLit}
+                        displayIcon={wordcloud.displayIcon}
                     />
                     </Col>
                 ))}
