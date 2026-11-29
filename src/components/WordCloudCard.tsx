@@ -1,5 +1,6 @@
 import { Card } from 'react-bootstrap';
 import Link from 'next/link';
+import DynamicIcon from '@/components/DynamicIconDisplay';
 
 type Props = {
   id: number;
@@ -7,8 +8,29 @@ type Props = {
   description: string;
   owner: string;
   views: number;
+  bookmarks: number;
+  language: string;
   tags: string[];
+  displayColorHue: number;
+  displayColorSat: number;
+  displayColorLit: number;
+  displayIcon: string;
 };
+
+function stringToHslColor(
+  seed: string,
+  saturation: number = 70,
+  lightness: number = 50
+): string {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = seed.charCodeAt(i) + ((hash << 5) - hash);
+  }
+
+  const hue = Math.abs(hash) % 360;
+
+  return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+}
 
 const WordCloudCard = ({
   id,
@@ -16,14 +38,24 @@ const WordCloudCard = ({
   description,
   owner,
   views,
+  bookmarks,
+  language,
   tags,
+  displayColorHue,
+  displayColorSat,
+  displayColorLit,
+  displayIcon,
 }: Props) => {
+  const iconColor = `hsl(${displayColorHue}, ${displayColorSat}%, ${displayColorLit}%)`;
+
   return (
     <Card
-      className="h-100 text-light border-secondary"
+      className="h-100 text-light"
       style={{
         maxWidth: '400px',
         backgroundColor: 'rgba(20, 20, 20, 0.65)',
+        border: '1px solid #6c757d',
+        borderRadius: '0.375rem',
       }}
     >
       <Link
@@ -31,29 +63,44 @@ const WordCloudCard = ({
         className="text-decoration-none text-reset"
       >
         <div className="card-body">
-          <h5 className="card-title">
-            {title}
-          </h5>
+          <div className="d-flex justify-content-between align-items-start mb-1">
+            <h5 className="card-title mb-0">
+              {title}
+            </h5>
+
+            <span style={{ color: iconColor, flexShrink: 0, marginLeft: '8px' }}>
+              <DynamicIcon name={displayIcon} size={24} />
+            </span>
+          </div>
+
+          <p className="text-secondary mb-2">
+            <small>
+              {new Intl.DisplayNames(['en'], { type: 'language' }).of(language) ?? language}
+            </small>
+          </p>
 
           <p className="card-text text-secondary">
             {description}
           </p>
 
           <p className="mb-2">
-            <small>
-              Owner: {owner}
-            </small>
+            <small>Owner: {owner}</small>
           </p>
 
-          <p className="mb-2">
+          <div className="d-flex justify-content-between mb-2">
             <small>Views: {views}</small>
-          </p>
+            <small>Bookmarks: {bookmarks}</small>
+          </div>
 
           <div>
-            {tags.map((tag) => (
+            {[...new Set(tags)].map((tag) => (
               <span
                 key={tag}
-                className="badge bg-secondary me-1 mb-1"
+                className="badge me-1 mb-1"
+                style={{
+                  backgroundColor: stringToHslColor(tag, 70, 40),
+                  color: '#ffffff',
+                }}
               >
                 {tag}
               </span>

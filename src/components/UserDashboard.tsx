@@ -81,7 +81,13 @@ const UserDashboard = ({
                         description={truncateString(wordcloud.description, 32)}
                         owner={wordcloud.owner}
                         views={wordcloud.views}
+                        bookmarks={wordcloud.bookmarks}
+                        language={wordcloud.language}
                         tags={wordcloud.tags}
+                        displayColorHue={wordcloud.displayColorHue}
+                        displayColorSat={wordcloud.displayColorSat}
+                        displayColorLit={wordcloud.displayColorLit}
+                        displayIcon={wordcloud.displayIcon}
                     />
                     </Col>
                 ))}
@@ -97,7 +103,13 @@ const UserDashboard = ({
                         description={truncateString(wordcloud.description, 32)}
                         owner={wordcloud.owner}
                         views={wordcloud.views}
+                        bookmarks={wordcloud.bookmarks}
+                        language={wordcloud.language}
                         tags={wordcloud.tags}
+                        displayColorHue={wordcloud.displayColorHue}
+                        displayColorSat={wordcloud.displayColorSat}
+                        displayColorLit={wordcloud.displayColorLit}
+                        displayIcon={wordcloud.displayIcon}
                     />
                     </Col>
                 ))}
@@ -113,7 +125,13 @@ const UserDashboard = ({
                         description={truncateString(wordcloud.description, 32)}
                         owner={wordcloud.owner}
                         views={wordcloud.views}
+                        bookmarks={wordcloud.bookmarks}
+                        language={wordcloud.language}
                         tags={wordcloud.tags}
+                        displayColorHue={wordcloud.displayColorHue}
+                        displayColorSat={wordcloud.displayColorSat}
+                        displayColorLit={wordcloud.displayColorLit}
+                        displayIcon={wordcloud.displayIcon}
                     />
                     </Col>
                 ))}
