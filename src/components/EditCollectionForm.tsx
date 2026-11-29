@@ -163,7 +163,6 @@ const EditCollectionForm = ({ coll }: { coll: Collection }) => {
                         min={0}
                         max={360}
                         step={1}
-                        value={lhue}
                         onChange={(e) => setlHue(Number(e.target.value))}
                       />
                     </Form.Group>
@@ -182,7 +181,6 @@ const EditCollectionForm = ({ coll }: { coll: Collection }) => {
                         min={0}
                         max={100}
                         step={1}
-                        value={lsat}
                         onChange={(e) => setlSat(Number(e.target.value))}
                       />
                     </Form.Group>
@@ -201,7 +199,6 @@ const EditCollectionForm = ({ coll }: { coll: Collection }) => {
                         min={50}
                         max={100}
                         step={1}
-                        value={llit}
                         onChange={(e) => setlLit(Number(e.target.value))}
                       />
                     </Form.Group>

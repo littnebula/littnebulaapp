@@ -5,7 +5,7 @@ import WordCloudVisualizer from "./WordCloudVisualizer";
 import { getFormattedData } from "@/lib/WordCloudActions";
 import AddCommentForm from "./AddCommentForm";
 import CommentItem from "./CommentItem";
-import WordListing from "./ListWordsFromCloud";
+import WordPaginate from "./PaginateWordsFromCloud";
 
 const WordCloudExaminer = ({wordclouddata, words, comments}: {wordclouddata: WordCloud, words: Word[], comments: Comment[]}) => {
   return (
@@ -64,7 +64,11 @@ const WordCloudExaminer = ({wordclouddata, words, comments}: {wordclouddata: Wor
                   </Container>
                 </TabPane>
                 <TabPane eventKey="wordlist">
-                  <WordListing words={words} />
+                  {/* <WordListing words={words} /> */}
+                  <WordPaginate 
+                  words={words}
+                  sourceTotal={wordclouddata.sourceTotal}
+                  />
                 </TabPane>
                 <TabPane eventKey="comments">
                   <AddCommentForm wcid={wordclouddata.id}/>
