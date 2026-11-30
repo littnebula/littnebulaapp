@@ -45,7 +45,7 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
     has: customUserPage.getByRole('heading', { name: 'Recent Territories' })
   });
   const targetCard = recentColumn.locator('div.py-1', {
-    hasText: 'Your WordCloud Title'
+    hasText: 'Story 1'
   });
 
   await expect(targetCard).toBeVisible();
