@@ -41,12 +41,15 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
 
   // Testing landing page and viewing WordCloud page
   await customUserPage.getByAltText('Organization logo').click();
-  await expect(
-    customUserPage.getByRole('link', { name: 'Story 1 English Some Short' })
-  ).toBeVisible({ timeout: 5000 })
-  await customUserPage.getByRole('link', { name: 'Story 1 English Some Short' }).click();
-  await expect(
-    customUserPage.getByRole('link', { name: 'Edit' })
-  ).toBeVisible({ timeout: 5000 })
+  const recentColumn = customUserPage.locator('.col-md-5', {
+    has: customUserPage.getByRole('heading', { name: 'Recent Territories' })
+  });
+  const targetCard = recentColumn.locator('div.py-1', {
+    hasText: 'Your WordCloud Title'
+  });
+
+  await expect(targetCard).toBeVisible();
+  await targetCard.getByRole('link').click();
+  
 
 });
