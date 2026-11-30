@@ -28,12 +28,21 @@ test('test access to admin page', async ({ getUserPage }) => {
   await expect(
     adminPage.getByRole('link', { name: 'My Profile' })
   ).toBeVisible({ timeout: 5000 });
-  // await expect(
-  //   adminPage.getByRole('link', { name: 'List Stuff' })
-  // ).toBeVisible({ timeout: 5000 });
-  // await expect(
-  //   adminPage.getByRole('link', { name: 'Admin' })
-  // ).toBeVisible({ timeout: 5000 });
+  
+  await adminPage.getByAltText('Organization logo').click();
+  const recentColumn = adminPage.locator('.col-md-5', {
+    has: adminPage.getByRole('heading', { name: 'Recent Territories' })
+  });
+  const targetCard = recentColumn.locator('div.py-1', {
+    hasText: 'Story 1'
+  });
+
+  await expect(targetCard).toBeVisible();
+  await targetCard.getByRole('link').click();
+  
+  await expect(
+    adminPage.getByRole('link', { name: 'Edit' })
+  ).toBeHidden({ timeout: 5000 })
 
   // Test Add Stuff adminPage
   // await adminPage.getByRole('link', { name: 'Add Stuff' }).click();

@@ -51,5 +51,7 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
   await expect(targetCard).toBeVisible();
   await targetCard.getByRole('link').click();
   
-
+  await expect(
+    customUserPage.getByRole('link', { name: 'Edit' })
+  ).toBeVisible({ timeout: 5000 })
 });
