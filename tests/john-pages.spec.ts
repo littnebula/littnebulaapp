@@ -42,11 +42,11 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
   // Testing landing page and viewing WordCloud page
   await customUserPage.getByAltText('Organization logo').click();
   await expect(
-    customUserPage.locator('a[href="/examine/100"]')
+    customUserPage.getByRole('link', { name: 'Story 1 English Some Short' })
   ).toBeVisible({ timeout: 5000 })
-  await customUserPage.locator('a[href="/examine/100"]').click();
+  await customUserPage.getByRole('link', { name: 'Story 1 English Some Short' }).click();
   await expect(
-    customUserPage.locator('a[href="/edit/100"]')
+    customUserPage.getByRole('link', { name: 'Edit' })
   ).toBeVisible({ timeout: 5000 })
 
 });

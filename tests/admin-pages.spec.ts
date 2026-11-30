@@ -15,6 +15,16 @@ test('test access to admin page', async ({ getUserPage }) => {
   await expect(
     adminPage.getByAltText('Organization logo')
   ).toBeVisible({timeout: 5000})
+
+  // Search Menu
+  await adminPage.getByRole('link', { name: 'Search' }).click();
+  await expect(
+    adminPage.getByText('Search for users and public word clouds.')
+  ).toBeVisible({ timeout: 5000 });
+  await expect(
+    adminPage.getByRole('button', { name: 'Search' })
+  ).toBeVisible({ timeout: 3000})
+
   await expect(
     adminPage.getByRole('link', { name: 'My Profile' })
   ).toBeVisible({ timeout: 5000 });
