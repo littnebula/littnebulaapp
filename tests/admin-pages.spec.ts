@@ -12,18 +12,37 @@ test('test access to admin page', async ({ getUserPage }) => {
   ).toBeVisible({ timeout: 10000 });
 
   // Check for navigation elements
-  // await expect(
-  //   adminPage.getByRole('link', { name: 'Next.js Application Template' })
-  // ).toBeVisible({ timeout: 5000 });
-  // await expect(
-  //   adminPage.getByRole('link', { name: 'Add Stuff' })
-  // ).toBeVisible({ timeout: 5000 });
-  // await expect(
-  //   adminPage.getByRole('link', { name: 'List Stuff' })
-  // ).toBeVisible({ timeout: 5000 });
-  // await expect(
-  //   adminPage.getByRole('link', { name: 'Admin' })
-  // ).toBeVisible({ timeout: 5000 });
+  await expect(
+    adminPage.getByAltText('Organization logo')
+  ).toBeVisible({timeout: 5000})
+
+  // Search Menu
+  await adminPage.getByRole('link', { name: 'Search' }).click();
+  await expect(
+    adminPage.getByText('Search for users and public word clouds.')
+  ).toBeVisible({ timeout: 5000 });
+  await expect(
+    adminPage.getByRole('button', { name: 'Search' })
+  ).toBeVisible({ timeout: 3000})
+
+  await expect(
+    adminPage.getByRole('link', { name: 'My Profile' })
+  ).toBeVisible({ timeout: 5000 });
+  
+  await adminPage.getByAltText('Organization logo').click();
+  const recentColumn = adminPage.locator('.col-md-5', {
+    has: adminPage.getByRole('heading', { name: 'Recent Territories' })
+  });
+  const targetCard = recentColumn.locator('div.py-1', {
+    hasText: 'Story 1'
+  });
+
+  await expect(targetCard).toBeVisible();
+  await targetCard.getByRole('link').click();
+  
+  await expect(
+    adminPage.getByRole('link', { name: 'Edit' })
+  ).toBeHidden({ timeout: 5000 })
 
   // Test Add Stuff adminPage
   // await adminPage.getByRole('link', { name: 'Add Stuff' }).click();

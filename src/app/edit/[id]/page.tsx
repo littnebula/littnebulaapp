@@ -44,26 +44,29 @@ export default async function EditWordCloudPage({ params }: { params: { id: stri
     <main>
       <Container className='p-2'>
         <Row>
-          <Container>
+          <Container className='mx-5'>
             <Link
             href={`/examine/${wordcloud.id}`}
             className='btn btn-gradient-grn'
+            style={{background: `linear-gradient(170deg, 
+              hsl(${wordcloud.displayColorHue} ${wordcloud.displayColorSat}% ${wordcloud.displayColorLit}%), 
+              #00102916)`}}
             >
               Return to Territory View
             </Link>
           </Container>
         </Row>
-        <Row>
+        <Row className='mx-5'>
           <EditWordCloudForm wc={wordcloud} />
         </Row>
-        <Row>
+        <Row className='mx-5'>
           <OperateWordCloudForm wc={wordcloud} />
           <WordPaginate words={words} sourceTotal={0}/>
         </Row>
-        <Row>
+        <Row className='mx-5'>
           {(usermail === wordcloud.owner) && (
-            <Container className='p-4 justify-content-end d-flex'>
-            <DeleteWordCloudButton wordcloudId={wordcloud.id}/>
+            <Container className=''>
+              <DeleteWordCloudButton wordcloudId={wordcloud.id}/>
             </Container>
           )}
         </Row>

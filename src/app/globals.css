@@ -112,7 +112,10 @@ footer, footer a {
   border-color: #916101;
 }
 
-
+select.custom-select-dark option {
+  background-color: #1a1a1a !important;
+  color: #ffffff !important;
+}
 .clear-navbar {
   background-color: transparent;
   border-bottom: 2px solid #e0e0e0; /* width | style | color */

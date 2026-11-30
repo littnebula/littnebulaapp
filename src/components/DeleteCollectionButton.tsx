@@ -8,7 +8,7 @@ export default function DeleteCollectionButton({ collectionId }: { collectionId:
   const [isPending, startTransition] = useTransition();
 
   const handleDelete = () => {
-    const confirmed = window.confirm('Abandon This Territory?');
+    const confirmed = window.confirm('Dissolve This Cluster?');
     if (!confirmed) return;
 
     startTransition(async () => {
