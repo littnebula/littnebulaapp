@@ -1,18 +1,27 @@
-import { Col, Container } from 'react-bootstrap';
+import { Col, Container, Row } from 'react-bootstrap';
 
 /** The Footer appears at the bottom of every page. Rendered by the App Layout component. */
 const Footer = () => (
   <footer className="mt-auto py-3 bg-dark gradient-footer">
     <Container>
-      <Col className="text-center">
-        Department of Information and Computer Sciences
-        <br />
-        University of Hawaii
-        <br />
-        Honolulu, HI 96822
-        <br />
-        <a href="https://littnebula.github.io/">LittNebula Organization</a>
-      </Col>
+      <Row>
+        <Col className="text-center">
+          Department of Information and Computer Sciences
+          <br />
+          University of Hawaii
+          <br />
+          Honolulu, HI 96822
+          <br />
+          <a href="https://littnebula.github.io/">LittNebula Organization</a>
+        </Col>
+        <Col className="text-center">
+          Contact us: 
+          <br />
+          LitteraNebulaTeam@gmail.com
+          <hr/>
+          <a href='/legalNotice'>Legal Disclaimer</a>
+        </Col>
+      </Row>
     </Container>
   </footer>
 );
