@@ -51,7 +51,17 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
   await expect(targetCard).toBeVisible();
   await targetCard.getByRole('link').click();
   
+  // Testing Edit option
   await expect(
     customUserPage.getByRole('link', { name: 'Edit' })
   ).toBeVisible({ timeout: 5000 })
+
+  await customUserPage.getByRole('link', { name: 'Edit' }).click();
+  await expect(
+    customUserPage.getByRole('heading', { name: "Edit Territory Aspects"})
+  ).toBeVisible({timeout: 5000})
+  await expect(
+    customUserPage.getByRole('button', { name: "Delete This Territory"})
+  ).toBeVisible({timeout: 5000})
+  
 });
