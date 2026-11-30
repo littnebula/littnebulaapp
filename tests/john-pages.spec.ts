@@ -44,6 +44,9 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
   await expect(
     customUserPage.locator('a[href="/examine/100"]')
   ).toBeVisible({ timeout: 5000 })
-  
+  await customUserPage.locator('a[href="/examine/100"]').click();
+  await expect(
+    customUserPage.locator('a[href="/edit/100"]')
+  ).toBeVisible({ timeout: 5000 })
 
 });
