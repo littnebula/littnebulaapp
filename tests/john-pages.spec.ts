@@ -19,7 +19,17 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
   // await expect(
   //   customUserPage.getByRole('link', { name: 'List Stuff' })
   // ).toBeVisible({ timeout: 5000 });
+  
+  // Testing Search Page
+  await customUserPage.getByRole('link', { name: 'Search' }).click();
+  await expect(
+    customUserPage.getByText('Search for users and public word clouds.')
+  ).toBeVisible({ timeout: 5000 });
+  await expect(
+    customUserPage.getByRole('button', { name: 'Search' })
+  ).toBeVisible({ timeout: 3000})
 
+  // Testing My Profile and navigation to add wordcloud page
   await customUserPage.getByRole('link', { name: 'My Profile' }).click();
   await expect(
     customUserPage.getByRole('heading', { name: 'My Dashboard' })
@@ -29,13 +39,11 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
     customUserPage.getByRole('heading', { name: 'Embark on Voyage, Start a new Territory' })
   ).toBeVisible({ timeout: 5000 });
 
+  // Testing landing page and viewing WordCloud page
+  await customUserPage.getByAltText('Organization logo').click();
+  await expect(
+    customUserPage.getByRole('link', { name: 'Story 1'})
+  ).toBeVisible({ timeout: 5000 })
   
-  await customUserPage.getByRole('link', { name: 'Search' }).click();
-  await expect(
-    customUserPage.getByText('Search for users and public word clouds.')
-  ).toBeVisible({ timeout: 5000 });
-  await expect(
-    customUserPage.getByRole('button', { name: 'Search' })
-  ).toBeVisible({ timeout: 3000})
 
 });
