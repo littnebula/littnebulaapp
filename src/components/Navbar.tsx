@@ -29,7 +29,7 @@ const NavBar: React.FC = () => {
               Search
             </Nav.Link>
             {currentUser && role === 'ADMIN' && (
-              <Nav.Link id="admin-stuff-nav" href="/admin" active={pathName === '/admin'}>
+              <Nav.Link id="admin-nav" href="/admin" active={pathName === '/admin'}>
                 Admin
               </Nav.Link>
             )}

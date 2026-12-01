@@ -45,6 +45,7 @@ test('test access to admin page', async ({ getUserPage }) => {
   ).toBeHidden({ timeout: 5000 })
 
   // Test Admin page
+  await adminPage.getByAltText('Organization logo').click();
   await adminPage.getByRole('link', { name: 'Admin' }).click();
   await expect(
     adminPage.getByRole('heading', { name: 'All Word Clouds' })
