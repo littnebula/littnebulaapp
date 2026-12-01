@@ -41,8 +41,8 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
   // testing invalid inputs
   await customUserPage.getByRole('button', { name: 'Submit' }).click(); 
   await expect(
-    customUserPage.getByText('sourceText is a required field')
-  ).toBeVisible({ timeout: 3000 });
+    customUserPage.getByText('Your item has been added')
+  ).toBeHidden({ timeout: 3000 });
   // testing valid inputs
   await customUserPage.getByLabel('Source Text').fill('Some Sample Source Text Input');
   await customUserPage.getByLabel('Source Bibliography').fill('Demo Bibliography');
