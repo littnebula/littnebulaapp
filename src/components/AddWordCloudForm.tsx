@@ -30,7 +30,7 @@ const onSubmit = async (data: {
   }) => {
   console.log(`onSubmit data: ${JSON.stringify(data, null, 2)}`);
   await addNewWordCloud(data);
-  swal('Success', 'Your item has been added', 'success', {
+  swal('Success', 'Your Territory has been created', 'success', {
     timer: 2000,
   });
 };

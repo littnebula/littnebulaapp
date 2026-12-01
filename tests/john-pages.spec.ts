@@ -38,6 +38,22 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
   await expect(
     customUserPage.getByRole('heading', { name: 'Embark on Voyage, Start a new Territory' })
   ).toBeVisible({ timeout: 5000 });
+  // testing invalid inputs
+  await customUserPage.getByRole('button', { name: 'Submit' }).click(); 
+  await expect(
+    customUserPage.getByText('sourceText is a required field')
+  ).toBeVisible({ timeout: 3000 });
+  // testing valid inputs
+  await customUserPage.getByLabel('Source Text').fill('Some Sample Source Text Input');
+  await customUserPage.getByLabel('Source Bibliography').fill('Demo Bibliography');
+  await customUserPage.getByLabel('Title').fill('Production Cluster A');
+  await customUserPage.getByLabel('Tags').fill('Unit Testing');
+  await customUserPage.getByLabel('Description').fill('Sample Description');
+  await customUserPage.getByRole('button', { name: 'Submit' }).click(); 
+  await expect(
+    customUserPage.getByText('Your item has been added')
+  ).toBeVisible({ timeout: 6000 });
+
 
   // Testing landing page and viewing WordCloud page
   await customUserPage.getByAltText('Organization logo').click();
