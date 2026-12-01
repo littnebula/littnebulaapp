@@ -1,5 +1,11 @@
+# LittNebula
+
+[![ci-nextjs-application-template](https://github.com/littnebula/littnebulaapp/actions/workflows/ci.yml/badge.svg)](https://github.com/littnebula/littnebulaapp/actions/workflows/ci.yml)
+
 ## Overview
 A hub where users can upload text, to be generated into word cloud data (word frequency dictionaries) that can be displayed as a visual cluster of words or an organized list, with tools for sharing, collaboration, research, and analysis. Word cloud data provides an analysis of both individual and collective thoughts from authors of a specific time period or culture, comparing the frequency of words and ideas used in different bodies of text and showing how they may change over time. LittNebula is a name inspired by the power of language and paying homage to ancient latin, one of the origins of the most widely spoken language in the world, where “Litt” is a shorthand for littera, meaning Literature and “Nebula”, meaning cloud. The modern concept of nebulas relating to space and astronomy invokes the same feeling of grandeur and depth that the research enabled by word clouds. Reinforcing this connection, the LittNebula utilizes a theme reminiscent of cosmology and astrological bodies in its color scheme, symbols, and terminology. Our organization can be found [here](https://github.com/littnebula).
+
+Please visit our [LittNebula Homepage](https://littnebula.github.io/) for more information on the LittNebula App
 
 The is webpage utilizes software engineering frameworks and templates such as:
 * [React](https://reactjs.org/) for component-based UI implementation and routing.
