@@ -44,11 +44,11 @@ test('test access to admin page', async ({ getUserPage }) => {
     adminPage.getByRole('link', { name: 'Edit' })
   ).toBeHidden({ timeout: 5000 })
 
-  // Test Add Stuff adminPage
-  // await adminPage.getByRole('link', { name: 'Add Stuff' }).click();
-  // await expect(
-  //   adminPage.getByRole('heading', { name: 'Add Stuff' })
-  // ).toBeVisible({ timeout: 5000 });
+  // Test Admin page
+  await adminPage.getByRole('link', { name: 'Admin' }).click();
+  await expect(
+    adminPage.getByRole('heading', { name: 'All Word Clouds' })
+  ).toBeVisible({ timeout: 5000 });
 
   // Test List Stuff adminPage
   // await adminPage.getByRole('link', { name: 'List Stuff' }).click();

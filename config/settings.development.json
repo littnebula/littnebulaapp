@@ -33,5 +33,30 @@
         { "text": "1", "value": 10 }
       ]
     }
+  ],
+  "AdminWordcloudData": [
+    { 
+      "id": 110,
+      "owner": "admin@foo.com",
+      "title": "Admin's wordcloud", 
+      "description": "Some Short Story on the Internet",
+      "bibliography": "Insert Link to read story here",
+      "tags": ["AdminPost", "Story", "SampleData"],
+      "sourceTotal": 1000,
+      "displayCount": 9,
+      "visibility": "PUBLIC",
+      "language": "en",
+      "wordData": [
+        { "text": "BIGGER", "value": 50 },
+        { "text": "BIG", "value": 180 },
+        { "text": "MEDIUM", "value": 250 },
+        { "text": "SOMETHING", "value": 350 },
+        { "text": "SMALL", "value": 440 },
+        { "text": "4", "value": 30 },
+        { "text": "3", "value": 20 },
+        { "text": "2", "value": 10 },
+        { "text": "1", "value": 10 }
+      ]
+    }
   ]
 }

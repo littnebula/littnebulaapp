@@ -64,4 +64,15 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
     customUserPage.getByRole('button', { name: "Delete This Territory"})
   ).toBeVisible({timeout: 5000})
   
+  // Testing Cluster Creation page
+  await customUserPage.getByRole('link', { name: 'My Profile' }).click();
+  await expect(
+    customUserPage.getByRole('link', { name: "Organize a New Cluster"})
+  ).toBeVisible({timeout: 5000});
+  
+  await customUserPage.getByRole('link', { name: 'Organize a New Cluster' }).click();
+  await expect(
+    customUserPage.getByRole('heading', { name: "Create a New Cluster"})
+  ).toBeVisible({timeout: 5000});
+
 });
