@@ -236,7 +236,7 @@ const Search = async ({
             <Col md={3}>
               <select
                 name="tag"
-                className="form-select form-select-lg bg-dark text-light border-secondary"
+                className="form-select form-select-lg bg-dark text-light border-secondary custom-select-dark"
                 defaultValue={selectedTag}
               >
                 <option value="">All Tags</option>
@@ -251,7 +251,7 @@ const Search = async ({
             <Col md={3}>
               <select
                 name="sort"
-                className="form-select form-select-lg bg-dark text-light border-secondary"
+                className="form-select form-select-lg bg-dark text-light border-secondary custom-select-dark"
                 defaultValue={sortBy}
               >
                 <option value="recent">Recently Created</option>

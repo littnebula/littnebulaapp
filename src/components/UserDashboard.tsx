@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Card, Col, Container, Nav, Row, TabContainer, TabContent, TabPane } from "react-bootstrap";
 import { truncateString } from "./WordcloudViewingLink";
 import WordCloudCard from "@/components/WordCloudCard";
+import CollectionCard from "./CollectionCard";
 
 const UserDashboard = ({
     ownedwc, 
@@ -39,7 +40,7 @@ const UserDashboard = ({
                     Embark on New Voyage
                     </Link>
                 </Container>
-                {(ownedwc.length > 1) && (<Container className='d-flex justify-content-center'>
+                {((ownedwc.length + bookmarkedwc.length) > 1) && (<Container className='d-flex justify-content-center'>
                     <Link 
                         href='/addCollection' 
                         className="btn btn-success btn-lg my-2"
@@ -141,17 +142,16 @@ const UserDashboard = ({
                 <Row>
                 {ownedcoll.map((collection) => (
                   <Col md={6} lg={4} key={collection.id} className="mb-3">
-                    <Link
-                        href={`/analyze/${collection.id}`}
-                        className='text-decoration-none text-reset'
-                    >
-                    <Card className="h-100">
-                        <div className="card-body">
-                        <h5 className="card-title">{truncateString(collection.title, 32)}</h5>
-                        <p className="card-text">{truncateString(collection.description, 32)}</p>
-                        </div>
-                    </Card>
-                    </Link>
+                    <CollectionCard 
+                    id={collection.id}
+                    title={truncateString(collection.title, 32)}
+                    description={truncateString(collection.description, 32)}
+                    owner={collection.owner}
+                    displayColorHue={collection.displayColorHue}
+                    displayColorSat={collection.displayColorSat}
+                    displayColorLit={collection.displayColorLit}
+                    displayIcon={collection.displayIcon}
+                    />
                   </Col>
                 ))}
                 </Row>
