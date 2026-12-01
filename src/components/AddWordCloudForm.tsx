@@ -94,6 +94,7 @@ const AddWordCloudForm: React.FC = () => {
                       {...register('sourceText')}
                       className={`form-control ${errors.sourceText ? 'is-invalid' : ''} bg-dark text-light`}
                       rows={9}
+                      id='sourcetextinput'
                     />
                     <div className="invalid-feedback">{errors.sourceText?.message}</div>
                   </Form.Group>
@@ -113,6 +114,7 @@ const AddWordCloudForm: React.FC = () => {
                         {...register('bibliography')}
                         className={`form-control ${errors.bibliography ? 'is-invalid' : ''} bg-dark text-light`}
                         rows={5}
+                        id='biblioinput'
                       />
                       <div className="invalid-feedback">{errors.bibliography?.message}</div>
                     </Form.Group>
@@ -124,6 +126,7 @@ const AddWordCloudForm: React.FC = () => {
                         className={`form-control ${errors.tags ? 'is-invalid' : ''} bg-dark text-light`}
                         maxLength={300}
                         placeholder='Topics separated by spaces...'
+                        id='tagsinput'
                       />
                       <div className="invalid-feedback">{errors.tags?.message}</div>
                     </Form.Group>
@@ -136,6 +139,7 @@ const AddWordCloudForm: React.FC = () => {
                         {...register('title')}
                         className={`form-control ${errors.title ? 'is-invalid' : ''} bg-dark text-light`}
                         maxLength={300}
+                        id='titleinput'
                       />
                       <div className="invalid-feedback">{errors.title?.message}</div>
                     </Form.Group>
@@ -145,6 +149,7 @@ const AddWordCloudForm: React.FC = () => {
                         {...register('description')}
                         className={`form-control ${errors.description ? 'is-invalid' : ''} bg-dark text-light`}
                         rows={5}
+                        id='descriptinput'
                       />
                       <div className="invalid-feedback">{errors.description?.message}</div>
                     </Form.Group>

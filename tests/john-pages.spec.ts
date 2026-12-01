@@ -44,11 +44,11 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
     customUserPage.getByText('Your item has been added')
   ).toBeHidden({ timeout: 3000 });
   // testing valid inputs
-  await customUserPage.getByLabel('Source Text').fill('Some Sample Source Text Input');
-  await customUserPage.getByLabel('Source Bibliography').fill('Demo Bibliography');
-  await customUserPage.getByLabel('Title').fill('Production Cluster A');
-  await customUserPage.getByLabel('Tags').fill('Unit Testing');
-  await customUserPage.getByLabel('Description').fill('Sample Description');
+  await customUserPage.locator('#sourcetextinput').fill('Some Sample Source Text Input');
+  await customUserPage.locator('#biblioinput').fill('Demo Bibliography');
+  await customUserPage.locator('#titleinput').fill('Production Cluster A');
+  await customUserPage.locator('#tagsinput').fill('Unit Testing');
+  await customUserPage.locator('#descriptinput').fill('Sample Description');
   await customUserPage.getByRole('button', { name: 'Submit' }).click(); 
   await expect(
     customUserPage.getByText('Your item has been added')
