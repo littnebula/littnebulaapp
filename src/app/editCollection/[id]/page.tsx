@@ -46,7 +46,7 @@ export default async function EditCollectionPage({ params }: { params: { id: str
         </Row>
         <Row>
           <EditCollectionForm 
-          coll={collection}
+            coll={collection}
           />
           <DeleteCollectionButton collectionId={collection.id} />
         </Row>

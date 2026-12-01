@@ -1,70 +1,102 @@
 'use client';
 
-import { useSession } from 'next-auth/react'; // v5 compatible
+import { useEffect } from 'react';
+import { useSession } from 'next-auth/react';
 import { Button, Card, Col, Form, Row } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
+import { useForm, FieldErrors } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { addComment, revalidatepage } from '@/lib/dbActions';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { AddCommentSchema } from '@/lib/validationSchemas';
-import { usePathname } from "next/navigation";
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 
-const AddCommentForm = ({ wcid, collid }: {wcid?: number, collid?: number }) => {
+interface CommentFormValues {
+  comment: string;
+  wordcloudId?: number | null;
+  collectionId?: number | null;
+  owner: string;
+}
+
+const AddCommentForm = ({ wcid, collid }: { wcid?: number; collid?: number }) => {
   const { data: session, status } = useSession();
   const currentUser = session?.user?.email || '';
   const pathname = usePathname();
+
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm({
+  } = useForm<CommentFormValues>({
     resolver: yupResolver(AddCommentSchema),
+    defaultValues: {
+      comment: '',
+      owner: currentUser,
+      wordcloudId: wcid ?? null,
+      collectionId: collid ?? null,
+    },
   });
+
+  useEffect(() => {
+    reset({
+      comment: '',
+      owner: currentUser,
+      wordcloudId: wcid ?? null,
+      collectionId: collid ?? null,
+    });
+  }, [currentUser, wcid, collid, reset]);
+
   if (status === 'loading') {
     return <LoadingSpinner />;
   }
+
   if (status === 'unauthenticated') {
     return (
-      <Card id='darkcard1'>
-        <Card.Header>
-          To Add a Comment:
-        </Card.Header>
+      <Card id="darkcard1">
+        <Card.Header>To Add a Comment:</Card.Header>
         <Card.Body>
-          <Link href="/auth/signin">Sign In</Link>
-          /
-          <Link href="/auth/signup">Sign Up</Link>
+          <Link href="/auth/signin">Sign In</Link> / <Link href="/auth/signup">Sign Up</Link>
         </Card.Body>
       </Card>
     );
   }
-  const onSubmit = async (comment: { comment: string; wordcloudId?: number, collectionId?: number, owner: string }) => {
-    await addComment(comment);
+
+  const onSubmit = async (data: CommentFormValues) => {
+    console.log(data);
+    await addComment({
+      comment: data.comment,
+      owner: data.owner,
+      wordcloudId: data.wordcloudId ?? undefined,
+      collectionId: data.collectionId ?? undefined,
+    });
     await revalidatepage(pathname);
-    //   swal('Success', 'Your item has been added', 'success', {
-    //     timer: 2000,
-    //   });
+    reset({
+      comment: '',
+      owner: currentUser,
+      wordcloudId: wcid ?? null,
+      collectionId: collid ?? null,
+    });
   };
+
+  const onError = (formErrors: FieldErrors<CommentFormValues>) => {
+    console.log('Validation failed:', formErrors);
+  };
+
   return (
-    <Card id='darkcard1'>
-      <Card.Header>
-        Add a Comment
-      </Card.Header>
+    <Card id="darkcard1">
+      <Card.Header>Add a Comment</Card.Header>
       <Card.Body>
-        <Form onSubmit={handleSubmit(onSubmit)}>
+        <Form onSubmit={handleSubmit(onSubmit, onError)}>
           <Form.Group>
             <input
-              type='text'
+              type="text"
               {...register('comment')}
               className={`form-control ${errors.comment ? 'is-invalid' : ''} bg-dark text-light`}
-              placeholder='Your Thoughts...'
+              placeholder="Your Thoughts..."
             />
             <div className="invalid-feedback">{errors.comment?.message}</div>
           </Form.Group>
-          <input type="hidden" {...register('owner')} value={currentUser} />
-          <input type="hidden" {...register('wordcloudId')} value={wcid} />
-          <input type="hidden" {...register('collectionId')} value={collid} />
           <Form.Group className="form-group">
             <Row className="pt-3">
               <Col>
@@ -73,7 +105,12 @@ const AddCommentForm = ({ wcid, collid }: {wcid?: number, collid?: number }) => 
                 </Button>
               </Col>
               <Col>
-                <Button type="button" onClick={() => reset()} variant="warning" className="float-right">
+                <Button
+                  type="button"
+                  onClick={() => reset()}
+                  variant="warning"
+                  className="float-right"
+                >
                   Reset
                 </Button>
               </Col>

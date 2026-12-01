@@ -63,8 +63,14 @@ export const OperatingOnWordsbyValue= Yup.object({
 
 export const AddCommentSchema = Yup.object({
   comment: Yup.string().required(),
-  wordcloudId: Yup.number(),
-  collectionId: Yup.number(),
+  wordcloudId: Yup.number()
+    .transform((value, originalValue) => (originalValue === '' ? undefined : value))
+    .nullable()
+    .optional(),
+  collectionId: Yup.number()
+    .transform((value, originalValue) => (originalValue === '' ? undefined : value))
+    .nullable()
+    .optional(),
   owner: Yup.string().required(),
 })
 
