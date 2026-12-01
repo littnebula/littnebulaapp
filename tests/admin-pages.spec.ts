@@ -46,7 +46,7 @@ test('test access to admin page', async ({ getUserPage }) => {
 
   // Test Admin page
   await adminPage.getByAltText('Organization logo').click();
-  await adminPage.getByRole('link', { name: 'Admin' }).click();
+  await adminPage.locator('#admin-nav').click();
   await expect(
     adminPage.getByRole('heading', { name: 'All Word Clouds' })
   ).toBeVisible({ timeout: 5000 });
@@ -55,15 +55,6 @@ test('test access to admin page', async ({ getUserPage }) => {
   // await adminPage.getByRole('link', { name: 'List Stuff' }).click();
   // await expect(
   //   adminPage.getByRole('heading', { name: 'Stuff' })
-  // ).toBeVisible({ timeout: 5000 });
-
-  // Test Admin adminPage
-  // await adminPage.getByRole('link', { name: 'Admin' }).click();
-  // await expect(
-  //   adminPage.getByRole('heading', { name: 'List Stuff Admin' })
-  // ).toBeVisible({ timeout: 5000 });
-  // await expect(
-  //   adminPage.getByRole('heading', { name: 'List Users Admin' })
   // ).toBeVisible({ timeout: 5000 });
 
 });
