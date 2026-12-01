@@ -31,6 +31,7 @@ async function main() {
       where: { id: wordcloud.id },
       update: {},
       create: {
+        id: wordcloud.id,
         title: wordcloud.title,
         description: wordcloud.description,
         bibliography: wordcloud.bibliography,
@@ -47,6 +48,38 @@ async function main() {
       },
     });
   }
+  for (const cluster of config.JohnClusterData) {
+    console.log(`  Creating Cluster: ${cluster.title} owned by: ${cluster.owner}`);
+    let visib: VisibilityType = "PRIVATE";
+    if (cluster.visibility === "RESTRICTED") {visib = "RESTRICTED"}
+    else if (cluster.visibility === "PUBLIC") (visib = "PUBLIC") 
+    await prisma.collection.upsert({
+      where: { id: cluster.id },
+      update: {},
+      create: {
+        id: cluster.id,
+        title: cluster.title,
+        description: cluster.description,
+        visibility: visib,
+        dataset: {
+          create: cluster.wordcloudIds.map((id) => ({
+            wordcloud: {
+              connect: { id: id }
+            }
+          }))
+        },
+        trendingWords: cluster.trendingWords.trim().toUpperCase().split(' ').filter((str) => str.trim().length > 0),
+        
+        displayColorHue: Math.floor(Math.random() * (359 - 0 + 1)),
+        displayColorSat: Math.floor(Math.random() * (100 - 80 + 1) + 80),
+        displayColorLit: Math.floor(Math.random() * (70 - 50 + 1) + 50),
+
+        owner: cluster.owner,
+        userId: 2,
+      }
+    })
+  }
+
   for (const wordcloud of config.AdminWordcloudData) {
     console.log(`  Creating WordCloud: ${wordcloud.title} owned by: ${wordcloud.owner}`);
     let visib: VisibilityType = "PRIVATE";
@@ -56,6 +89,7 @@ async function main() {
       where: { id: wordcloud.id },
       update: {},
       create: {
+        id: wordcloud.id,
         title: wordcloud.title,
         description: wordcloud.description,
         bibliography: wordcloud.bibliography,

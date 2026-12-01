@@ -57,6 +57,22 @@
       ]
     }
   ],
+  "JohnClusterData": [
+    {
+        "id": 50,
+        "title": "Cluster 1",
+        "description": "Desc",
+        "visibility": "PUBLIC",
+        "wordcloudIds": [100, 101],
+        "trendingWords": "trending words",
+        
+        "displayColorHue": 0,
+        "displayColorSat": 0,
+        "displayColorLit": 100,
+
+        "owner": "john@foo.com"
+    }
+  ],
   "AdminWordcloudData": [
     { 
       "id": 110,
