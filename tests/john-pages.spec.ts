@@ -93,7 +93,7 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
 
   // testing Cluster view page
   await customUserPage.getByRole('link', { name: 'My Profile' }).click();
-  await customUserPage.locator('ownedcollectionnavlink').click()
+  await customUserPage.locator('#ownedcollectionnavlink').click()
   await customUserPage.locator('#ownedcollrow').getByText('Cluster 1').click();
   await expect(
     customUserPage.getByRole('heading', { name: 'Cluster 1'})
