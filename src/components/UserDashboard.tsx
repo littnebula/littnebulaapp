@@ -64,7 +64,7 @@ const UserDashboard = ({
                     <Nav.Link eventKey="recent">Recent Territories</Nav.Link>
                 </Container>
                 <Container>
-                    <Nav.Link eventKey="ownedcollections">Owned Clusters</Nav.Link>
+                    <Nav.Link id="ownedcollectionnavlink" eventKey="ownedcollections">Owned Clusters</Nav.Link>
                 </Container>
                 </Nav>
             </Card>
@@ -139,7 +139,7 @@ const UserDashboard = ({
                 </Row>
             </TabPane>
             <TabPane eventKey="ownedcollections">
-                <Row>
+                <Row id="ownedcollrow">
                 {ownedcoll.map((collection) => (
                   <Col md={6} lg={4} key={collection.id} className="mb-3">
                     <CollectionCard 

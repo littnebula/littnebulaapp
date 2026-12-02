@@ -91,4 +91,12 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
     customUserPage.getByRole('heading', { name: "Create a New Cluster"})
   ).toBeVisible({timeout: 5000});
 
+  // testing Cluster view page
+  await customUserPage.getByRole('link', { name: 'My Profile' }).click();
+  await customUserPage.locator('ownedcollectionnavlink').click()
+  await customUserPage.locator('#ownedcollrow').getByText('Cluster 1').click();
+  await expect(
+    customUserPage.getByRole('heading', { name: 'Cluster 1'})
+  ).toBeVisible({ timeout: 3000 })
+
 });
