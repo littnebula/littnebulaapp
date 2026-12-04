@@ -15,6 +15,7 @@
     "@hookform/resolvers": "^5.2.2",
     "@prisma/adapter-pg": "^7.4.2",
     "@prisma/client": "^7.4.2",
+    "@react-three/drei": "^10.7.9",
     "@visx/scale": "^4.0.1-alpha.0",
     "@visx/text": "^4.0.0",
     "@visx/wordcloud": "^4.0.0",
