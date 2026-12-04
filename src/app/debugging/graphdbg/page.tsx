@@ -1,9 +1,8 @@
-
-
-import ChartJsPie from '@/components/PieChartComponent';
+import PieChart from '@/components/PieChartComponent';
+import RadarChart from '@/components/RadarChartComponent';
 import WordWeb from '@/components/wordWebDisplay';
 import { ChartData } from 'chart.js';
-import { Card, Container, Row } from 'react-bootstrap';
+import { Card, Col, Container, Row } from 'react-bootstrap';
 import { GraphEdge, GraphNode } from 'reagraph';
 
 const nodes: GraphNode[] = [
@@ -49,6 +48,28 @@ const piedata: ChartData<"pie"> = {
   ],
 };
 
+const radardata: ChartData<"radar"> = {
+  labels: ["Frontend", "Backend", "DevOps", "Database", "Testing", "Security"],
+  datasets: [
+    {
+      label: "Candidate A",
+      data: [1, 3, 3, 5, 2, 3],
+      backgroundColor: "rgba(59, 130, 246, 0.25)",
+      borderColor: "rgb(59, 130, 246)",
+      pointBackgroundColor: "rgb(59, 130, 246)",
+      borderWidth: 2,
+    },
+    {
+      label: "Candidate B",
+      data: [2, 5, 3, 1, 1, 1],
+      backgroundColor: "rgba(34, 197, 94, 0.25)",
+      borderColor: "rgb(34, 197, 94)",
+      pointBackgroundColor: "rgb(34, 197, 94)",
+      borderWidth: 2,
+    },
+  ],
+};
+
 /** The Home page. */
 const GraphDebugging = async () => {
   return (
@@ -63,10 +84,24 @@ const GraphDebugging = async () => {
           />
         </Container>
       </Row>
+      <Row className="g-4 justify-content-center d-flex">
+        <Col className="">
+          <Card 
+            className='darkcard1 relative h-100 mx-auto'
+            style={{minHeight: '300px', maxHeight: '500px'}}
+          >
+            <h1 className="text-2xl font-bold mb-4">Pie Chart</h1>
+            <PieChart data={piedata}/>
+          </Card>
+        </Col>
+      </Row>
       <Row>
-        <Card className='darkcard1'>
-          <ChartJsPie data={piedata}/>
-        </Card>
+        <Container>
+          <h1 className="text-2xl font-bold mb-4">Radar Chart</h1>
+          <div className="flex-1 min-h-0 bg-dark">
+            <RadarChart data={radardata}/>
+          </div>
+        </Container>
       </Row>
     </Container>
   </main>

@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import {
   Chart as ChartJS,
   ArcElement,
@@ -32,9 +31,9 @@ const options: ChartOptions<"pie"> = {
   },
 };
 
-export default function ChartJsPie({data}: {data: ChartData<'pie'>}) {
+export default function PieChart({data}: {data: ChartData<'pie'>}) {
   return (
-    <div className="relative w-full h-80">
+    <div className="relative w-full">
       <Pie data={data} options={options} />
     </div>
   );
