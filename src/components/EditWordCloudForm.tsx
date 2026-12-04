@@ -70,7 +70,7 @@ const EditWordCloudForm = ({ wc }: { wc: WordCloud }) => {
     <Container className="py-3">
       <Row className="justify-content-center">
         <Col>
-          <Card id='darkcard1'>
+          <Card className='darkcard1'>
             <Card.Header className="text-center">
               <h2>Edit Territory Aspects</h2>
             </Card.Header>

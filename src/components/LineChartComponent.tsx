@@ -151,7 +151,7 @@ export default function LineChartComp({
     <Container className="my-4">
       <Row className="g-4 justify-content-center d-flex">
         <Col className="md">
-          <Card id="darkcard1" className="h-100">
+          <Card className="h-100 darkcard1">
             <Card.Header className="fw-bold text-center">Word Count Trends</Card.Header>
             <Card.Body style={{ minHeight: "400px" }}>
               <Line data={chartData} options={chartOptions} />

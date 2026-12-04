@@ -41,7 +41,7 @@ const AnalyzerMainComponent = ({
 
   return (
     <Container>
-      <Card id="darkcard1" className="p-2">
+      <Card className="p-2 darkcard1">
         <TabContainer defaultActiveKey="merge">
           <Nav variant="pills" className="gray-pills">
             <Row>
@@ -101,7 +101,7 @@ const AnalyzerMainComponent = ({
         </TabContainer>
       </Card>
       <hr/>
-      <Card id="darkcard1" className="p-2">
+      <Card className="p-2 darkcard1">
         <TabContainer defaultActiveKey="desc">
           <Nav variant="pills" className="gray-pills">
             <Row>

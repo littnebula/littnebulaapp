@@ -105,7 +105,7 @@ const AddCollectionForm = ({ wc }: { wc: WordCloud[] }) => {
           <Col className="text-center">
             <h2>Create a New Cluster</h2>
           </Col>
-          <Card id="darkcard1">
+          <Card className="darkcard1">
             <Card.Body>
               <Form onSubmit={handleSubmit(onSubmit)}>
                 <Form.Group className="mb-3" controlId="collectionTitle">

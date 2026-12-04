@@ -23,7 +23,7 @@ const UserDashboard = ({
       <Container fluid className="h-fit">
         <Row className="min-vh-100">
           <Col className="col-4 d-flex justify-content-center">
-            <Card id="darkcard1" className="p-4">
+            <Card className="p-4 darkcard1">
                 <Nav variant="pills" className="gray-pills">
                 <Container>
                     <h2>My Dashboard</h2>
@@ -70,7 +70,7 @@ const UserDashboard = ({
             </Card>
           </Col>
           <Col className="justify-content-center">
-            <Card id="darkcard1" className="p-4 w-100">
+            <Card className="p-4 w-100 darkcard1">
             <TabContent>
             <TabPane eventKey="owned">
                 <Row>

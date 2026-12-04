@@ -53,7 +53,7 @@ const AddCommentForm = ({ wcid, collid }: { wcid?: number; collid?: number }) =>
 
   if (status === 'unauthenticated') {
     return (
-      <Card id="darkcard1">
+      <Card className="darkcard1">
         <Card.Header>To Add a Comment:</Card.Header>
         <Card.Body>
           <Link href="/auth/signin">Sign In</Link> / <Link href="/auth/signup">Sign Up</Link>
@@ -84,7 +84,7 @@ const AddCommentForm = ({ wcid, collid }: { wcid?: number; collid?: number }) =>
   };
 
   return (
-    <Card id="darkcard1">
+    <Card className="darkcard1">
       <Card.Header>Add a Comment</Card.Header>
       <Card.Body>
         <Form onSubmit={handleSubmit(onSubmit, onError)}>

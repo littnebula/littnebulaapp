@@ -85,7 +85,7 @@ const AddWordCloudForm: React.FC = () => {
           <Col className="text-center">
             <h2>Embark on Voyage, Start a new Territory</h2>
           </Col>
-          <Card id="darkcard1">
+          <Card className="darkcard1">
             <Card.Body>
               <Form onSubmit={handleSubmit(onSubmit)}>
                 <Row>

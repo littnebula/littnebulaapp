@@ -70,7 +70,7 @@ export default async function ExamineWordCloud({ params }: { params: { id: strin
   return (
     <main>
       <Container>
-        <Card id='darkcard1' className='p-3 my-2'>
+        <Card className='p-3 my-2 darkcard2'>
           <Row>
             <Col>
               <h1 className="text-wrap text-break">{wordcloud.title}</h1>

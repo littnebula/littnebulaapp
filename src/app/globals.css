@@ -41,6 +41,11 @@ footer, footer a {
   color: var(--body-text-color);
 }
 
+.darkcard1 {
+  background-color: var(--card-bkg-color);
+  color: var(--body-text-color);
+}
+
 .darkcard2 {
   background-color: #000000d8;
   color: var(--body-text-color);
