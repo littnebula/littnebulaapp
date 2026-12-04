@@ -22,15 +22,15 @@ const WordCloudVisualizer = ({
   FormattedWordCloudData,
   sizing,
   seed,
-  viewWidth,
-  viewHeight,
+  viewWidth = 400,
+  viewHeight = 400,
   color,
 }: {
   FormattedWordCloudData: Word[];
   sizing: number;
   seed: number;
-  viewWidth: number;
-  viewHeight: number;
+  viewWidth?: number;
+  viewHeight?: number;
   color: string;
 }) => {
   const [viewseed, setViewseed] = useState<number>(seed);

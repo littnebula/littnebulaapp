@@ -1,5 +1,6 @@
 import PieChart from '@/components/PieChartComponent';
 import RadarChart from '@/components/RadarChartComponent';
+import { DataPoint, ScatterWithTrendline } from '@/components/ScatterPlotComponent';
 import WordWeb from '@/components/wordWebDisplay';
 import { ChartData } from 'chart.js';
 import { Card, Col, Container, Row } from 'react-bootstrap';
@@ -70,6 +71,14 @@ const radardata: ChartData<"radar"> = {
   ],
 };
 
+const scatterData: DataPoint[] = [
+    { x: 1, y: 2.1 },
+    { x: 2, y: 3.9 },
+    { x: 3, y: 6.2 },
+    { x: 4, y: 7.8 },
+    { x: 5, y: 3.5 },
+  ];
+
 /** The Home page. */
 const GraphDebugging = async () => {
   return (
@@ -103,6 +112,14 @@ const GraphDebugging = async () => {
           >
           <h1 className="text-2xl font-bold mb-4">Radar Chart</h1>
           <RadarChart data={radardata}/>
+        </Card>
+      </Row>
+      <Row>
+        <Card 
+            className='darkcard1 d-flex flex-column mx-auto p-3'
+            style={{height: '400px'}}
+          >
+          <ScatterWithTrendline dataset={scatterData}/>
         </Card>
       </Row>
     </Container>
