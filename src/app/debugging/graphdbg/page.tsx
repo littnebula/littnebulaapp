@@ -1,7 +1,9 @@
 
 
+import ChartJsPie from '@/components/PieChartComponent';
 import WordWeb from '@/components/wordWebDisplay';
-import { Container, Row } from 'react-bootstrap';
+import { ChartData } from 'chart.js';
+import { Card, Container, Row } from 'react-bootstrap';
 import { GraphEdge, GraphNode } from 'reagraph';
 
 const nodes: GraphNode[] = [
@@ -24,8 +26,31 @@ const edges: GraphEdge[] = [
   { id: 'e7', source: 'marine', target: 'whales', label: 'biomass' },
 ];
 
+const piedata: ChartData<"pie"> = {
+  labels: ["Direct", "Organic Search", "Social Media", "Referral"],
+  datasets: [
+    {
+      label: "Visitors",
+      data:[40, 19, 3, 5, 2, 3],
+      backgroundColor: [
+        "rgba(54, 162, 235, 0.8)",
+        "rgba(75, 192, 192, 0.8)",
+        "rgba(255, 206, 86, 0.8)",
+        "rgba(255, 99, 132, 0.8)",
+      ],
+      borderColor: [
+        "rgba(54, 162, 235, 1)",
+        "rgba(75, 192, 192, 1)",
+        "rgba(255, 206, 86, 1)",
+        "rgba(255, 99, 132, 1)",
+      ],
+      borderWidth: 2,
+    },
+  ],
+};
+
 /** The Home page. */
-const Home = async () => {
+const GraphDebugging = async () => {
   return (
   <main>
     <Container id="landing-page" fluid className="py-3">
@@ -38,8 +63,13 @@ const Home = async () => {
           />
         </Container>
       </Row>
+      <Row>
+        <Card className='darkcard1'>
+          <ChartJsPie data={piedata}/>
+        </Card>
+      </Row>
     </Container>
   </main>
 )};
 
-export default Home;
+export default GraphDebugging;
