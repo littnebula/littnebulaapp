@@ -33,7 +33,10 @@ const options: ChartOptions<"pie"> = {
 
 export default function PieChart({data}: {data: ChartData<'pie'>}) {
   return (
-    <div className="relative w-full">
+    <div
+      className="flex-grow-1 position-relative w-100 h-100"
+      style={{ minHeight: 0, minWidth: 0 }}
+    >
       <Pie data={data} options={options} />
     </div>
   );

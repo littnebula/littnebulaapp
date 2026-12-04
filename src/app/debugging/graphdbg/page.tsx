@@ -32,10 +32,10 @@ const piedata: ChartData<"pie"> = {
       label: "Visitors",
       data:[40, 19, 3, 5, 2, 3],
       backgroundColor: [
-        "rgba(54, 162, 235, 0.8)",
-        "rgba(75, 192, 192, 0.8)",
-        "rgba(255, 206, 86, 0.8)",
-        "rgba(255, 99, 132, 0.8)",
+        "rgba(54, 163, 235, 0.5)",
+        "rgba(75, 192, 192, 0.5)",
+        "rgba(255, 206, 86, 0.5)",
+        "rgba(255, 99, 132, 0.5)",
       ],
       borderColor: [
         "rgba(54, 162, 235, 1)",
@@ -87,21 +87,23 @@ const GraphDebugging = async () => {
       <Row className="g-4 justify-content-center d-flex">
         <Col className="">
           <Card 
-            className='darkcard1 relative h-100 mx-auto'
-            style={{minHeight: '300px', maxHeight: '500px'}}
+            className='darkcard1 d-flex flex-column mx-auto p-3'
+            style={{height: '400px'}}
           >
             <h1 className="text-2xl font-bold mb-4">Pie Chart</h1>
             <PieChart data={piedata}/>
+            
           </Card>
         </Col>
       </Row>
       <Row>
-        <Container>
+        <Card 
+            className='darkcard1 d-flex flex-column mx-auto p-3'
+            style={{height: '400px'}}
+          >
           <h1 className="text-2xl font-bold mb-4">Radar Chart</h1>
-          <div className="flex-1 min-h-0 bg-dark">
-            <RadarChart data={radardata}/>
-          </div>
-        </Container>
+          <RadarChart data={radardata}/>
+        </Card>
       </Row>
     </Container>
   </main>

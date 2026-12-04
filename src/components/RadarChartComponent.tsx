@@ -25,13 +25,39 @@ ChartJS.register(
 
 const options: ChartOptions<"radar"> = {
   responsive: true,
-  maintainAspectRatio: false, // Allows the chart to fill its parent container height
+  maintainAspectRatio: false,
+  plugins: {
+    legend: {
+      labels: {
+        color: "#e2e8f0", // Legend text color
+      },
+    },
+  },
   scales: {
     r: {
       beginAtZero: true,
-      max: 100,
+      max: 10,
+      // 1. Outer category labels (e.g., "Frontend", "Backend")
+      pointLabels: {
+        color: "#f8fafc",
+        font: {
+          size: 13,
+          weight: "bold",
+        },
+      },
+      // 2. Concentric web rings
+      grid: {
+        color: "rgba(255, 255, 255, 0.53)",
+      },
+      // 3. Radial spokes radiating from the center to each label
+      angleLines: {
+        color: "rgba(255, 255, 255, 0.63)",
+      },
+      // 4. Scale numbers (0, 1, 2... 10)
       ticks: {
-        stepSize: 20,
+        stepSize: 2,
+        color: "#dadada",
+        backdropColor: "transparent", // Removes the default white pill behind numbers
       },
     },
   },
@@ -39,9 +65,11 @@ const options: ChartOptions<"radar"> = {
 
 export default function RadarChart({data}: {data: ChartData<'radar'>}) {
   return (
-    // Explicit height is required when maintainAspectRatio is false
-    <div className="w-full">
-      <Radar data={data} options={options} />
+    <div
+      className="flex-grow-1 position-relative w-100 h-100"
+      style={{ minHeight: 0, minWidth: 0 }}
+    >
+        <Radar data={data} options={options} />
     </div>
   );
 }
