@@ -82,18 +82,26 @@ const WordCloudVisualizer = ({
             >
               {(cloudWords) =>
                 cloudWords.map((w) => (
-                  <Text
+                  <a
                     key={w.text}
-                    textAnchor="middle"
-                    verticalAnchor="middle"
-                    dominantBaseline="ideographic"
-                    transform={`translate(${w.x}, ${w.y}) rotate(${w.rotate ?? 0})`}
-                    fontSize={w.size}
-                    fontFamily={w.font}
-                    fill={colorScale(w.size ?? minSize)}
+                    href={`https://google.com/search?q=${encodeURIComponent(w.text?.toLowerCase() ?? '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ cursor: 'pointer', textDecoration: 'none' }}
                   >
-                    {w.text}
-                  </Text>
+                    <Text
+                      key={w.text}
+                      textAnchor="middle"
+                      verticalAnchor="middle"
+                      dominantBaseline="ideographic"
+                      transform={`translate(${w.x}, ${w.y}) rotate(${w.rotate ?? 0})`}
+                      fontSize={w.size}
+                      fontFamily={w.font}
+                      fill={colorScale(w.size ?? minSize)}
+                    >
+                      {w.text}
+                    </Text>
+                  </a>
                 ))
               }
             </Wordcloud>
