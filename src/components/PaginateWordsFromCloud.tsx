@@ -62,7 +62,7 @@ const WordPaginate = ({words, sourceTotal}: {words: Word[], sourceTotal: number}
             onClick={() => incrementPage(startIndex, endIndex, false)}
             className="darkbutton1"
           >
-          Prev ({startIndex +1})
+          {'<'}
           </Button>
         </Col>
         
@@ -87,7 +87,7 @@ const WordPaginate = ({words, sourceTotal}: {words: Word[], sourceTotal: number}
             onClick={() => incrementPage(startIndex, endIndex, true)}
             className="darkbutton1"
           >
-          Next ({Math.min(endIndex, words.length)})
+          {'>'}
           </Button>
         </Col>
         <Col className="col-auto">
