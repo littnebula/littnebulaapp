@@ -1,7 +1,7 @@
 'use client';
 
-import { useMemo } from 'react';
-import { Card, Container } from 'react-bootstrap';
+import { useState } from 'react';
+import { Card, Col, Container, Row } from 'react-bootstrap';
 import { Wordcloud } from '@visx/wordcloud';
 import { Text } from '@visx/text';
 import { scaleLinear, scaleLog } from '@visx/scale';
@@ -33,28 +33,14 @@ const WordCloudVisualizer = ({
   viewHeight: number;
   color: string;
 }) => {
-  // Forces @visx/wordcloud to re-run layout whenever words or values change
-  const cloudKey = useMemo(() => {
-    const signature = FormattedWordCloudData.map(
-      (w) => `${w.text}:${w.value}`
-    ).join('|');
-    return `${seed}-${sizing}-${viewWidth}x${viewHeight}-${signature}`;
-  }, [FormattedWordCloudData, seed, sizing, viewWidth, viewHeight]);
-
-  // Prevents d3-cloud from mutating original Word objects in state
-  const wordsCopy = useMemo(
-    () => FormattedWordCloudData.map((w) => ({ ...w })),
-    [FormattedWordCloudData]
-  );
-
-  const randomGenerator = useMemo(() => createSeededRandom(seed), [seed]);
-
-  const values = wordsCopy.map((w) => w.value);
+  const [viewseed, setViewseed] = useState<number>(seed);
+  const [viewsize, setViewsize] = useState<number>(sizing);
+  const values = FormattedWordCloudData.map((w) => w.value);
   const min = values.length ? Math.max(1, Math.min(...values)) : 1;
   const max = values.length ? Math.max(min, Math.max(...values)) : 1;
 
-  const minSize = 24 * sizing;
-  const maxSize = 72 * sizing;
+  const minSize = 24 * viewsize;
+  const maxSize = 72 * viewsize;
 
   const fontScale = scaleLog({
     domain: [min, max],
@@ -69,7 +55,7 @@ const WordCloudVisualizer = ({
 
   return (
     <Container>
-      <Card id="darkcard1">
+      <Card className='darkcard2'>
         <Container
           style={{
             width: `${viewWidth}px`,
@@ -80,10 +66,10 @@ const WordCloudVisualizer = ({
             justifyContent: 'center',
           }}
         >
-          {wordsCopy.length > 0 && (
+          {FormattedWordCloudData.length > 0 && (
             <Wordcloud
-              key={cloudKey}
-              words={wordsCopy}
+              //key={cloudKey}
+              words={FormattedWordCloudData}
               width={viewWidth * 0.9}
               height={viewHeight * 0.9}
               fontSize={(datum) => fontScale(Math.max(1, datum.value))}
@@ -92,7 +78,7 @@ const WordCloudVisualizer = ({
               padding={4}
               spiral="archimedean"
               rotate={fixedRotate}
-              random={randomGenerator}
+              random={createSeededRandom(viewseed)}
             >
               {(cloudWords) =>
                 cloudWords.map((w) => (
@@ -112,6 +98,42 @@ const WordCloudVisualizer = ({
               }
             </Wordcloud>
           )}
+        </Container>
+        <Container>
+          <Row className='justify-content-start'>
+            <Col xs="auto">
+              <label 
+                htmlFor="my-slider" 
+                style={{minWidth: '90px'}}
+                >Seed: {viewseed}</label>
+              <input
+                id="my-slider"
+                type="range"
+                min={0}
+                max={100}
+                step={1}
+                value={viewseed}
+                onChange={(e) => setViewseed(Number(e.target.value))}
+                style={{accentColor: color, backgroundColor: '#0000'}}
+              />
+            </Col>
+            <Col>
+              <label 
+                htmlFor="my-slider" 
+                style={{minWidth: '90px'}}
+                >Scale: {viewsize}</label>
+              <input
+                id="my-slider"
+                type="range"
+                min={0.1}
+                max={4.0}
+                step={0.1}
+                value={viewsize}
+                onChange={(e) => setViewsize(Number(e.target.value))}
+                style={{accentColor: color, backgroundColor: '#0000'}}
+              />
+            </Col>
+          </Row>
         </Container>
       </Card>
     </Container>

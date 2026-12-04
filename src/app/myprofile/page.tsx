@@ -39,7 +39,7 @@ const ListPage = async () => {
   })
   return (
     <main>
-      <Container id="list" fluid className="py-3">
+      <Container id="list" fluid className="py-3 h-fit">
         <UserDashboard 
         ownedwc={ownedwc}
         bookmarkedwc={markedwc.map((bkm) => bkm.wordcloud)}

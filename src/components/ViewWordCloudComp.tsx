@@ -15,8 +15,8 @@ const WordCloudExaminer = ({wordclouddata, words, comments}: {wordclouddata: Wor
         FormattedWordCloudData={getFormattedData(words, wordclouddata.displayCount)}
         sizing={1.0}
         seed={wordclouddata.randomseed}
-        viewWidth={400}
-        viewHeight={400}
+        viewWidth={600}
+        viewHeight={600}
         color={`hsl(${wordclouddata.displayColorHue}, ${wordclouddata.displayColorSat}%, ${wordclouddata.displayColorLit}%)`}
         />
       </Row>
