@@ -4,7 +4,7 @@ import { Stuff, VisibilityType, Prisma } from '@prisma/client';
 import { hash } from 'bcrypt';
 import { redirect } from 'next/navigation';
 import { prisma } from './prisma';
-import { generateWordCloudData, WCGenData  } from './WordCloudActions';
+import { FillerWordsRef, generateWordCloudData, WCGenData  } from './WordCloudActions';
 import { revalidatePath } from 'next/cache';
 
 /**
@@ -109,9 +109,10 @@ export async function addNewWordCloud(wc: {
   displayIcon: string;
   owner: string;
   creatorId: number;
+  filterstyle: string;
   }) {
   // console.log(`new cloud data: ${JSON.stringify(wc, null, 2)}`);
-  const wordCloudGenResult: WCGenData = generateWordCloudData(wc.sourceText, wc.language)
+  const wordCloudGenResult: WCGenData = generateWordCloudData(wc.sourceText, wc.language, wc.filterstyle)
   // console.log(wordCloudGenResult);
   const wordsToBeAdded: Prisma.WordCreateWithoutWordcloudInput[] = []
   wordCloudGenResult.wordcloud.forEach((word) => {
@@ -209,7 +210,7 @@ export async function incrementWordCloudViews(id: number) {
   });
 }
 
-export async function onIgnoreText({words, wcid}: {words: string, wcid: number, path?: string}) {
+export async function onIgnoreText({words, wcid}: {words: string, wcid: number }) {
   const wordset: string[] = words.toUpperCase().split(' ').filter((str) => str.trim().length > 0);
   await prisma.word.updateMany({
     where: {
@@ -224,7 +225,7 @@ export async function onIgnoreText({words, wcid}: {words: string, wcid: number, 
   revalidatePath(`/edit/${wcid}`);
 }
 
-export async function onIgnoreValue({threshold, wcid}: {threshold: number, wcid: number, path?: string}) {
+export async function onIgnoreValue({threshold, wcid}: {threshold: number, wcid: number }) {
   await prisma.word.updateMany({
     where: {
       wordcloudId: wcid,
@@ -237,7 +238,7 @@ export async function onIgnoreValue({threshold, wcid}: {threshold: number, wcid:
   revalidatePath(`/edit/${wcid}`);
 }
 
-export async function reEnableText({words, wcid}: {words: string, wcid: number, path?: string}) {
+export async function reEnableText({words, wcid}: {words: string, wcid: number }) {
   const wordset: string[] = words.toUpperCase().split(' ').filter((str) => str.trim().length > 0);
   await prisma.word.updateMany({
     where: {
@@ -252,7 +253,7 @@ export async function reEnableText({words, wcid}: {words: string, wcid: number, 
   revalidatePath(`/edit/${wcid}`);
 }
 
-export async function reEnableValue({threshold, wcid}: {threshold: number, wcid: number, path?: string}) {
+export async function reEnableValue({threshold, wcid}: {threshold: number, wcid: number }) {
   await prisma.word.updateMany({
     where: {
       wordcloudId: wcid,
@@ -265,7 +266,7 @@ export async function reEnableValue({threshold, wcid}: {threshold: number, wcid:
   revalidatePath(`/edit/${wcid}`);
 }
 
-export async function deleteText({words, wcid}: {words: string, wcid: number, path?: string}) {
+export async function deleteText({words, wcid}: {words: string, wcid: number }) {
   const wordset: string[] = words.toUpperCase().split(' ').filter((str) => str.trim().length > 0);
   await prisma.word.deleteMany({
     where: {
@@ -276,7 +277,7 @@ export async function deleteText({words, wcid}: {words: string, wcid: number, pa
   revalidatePath(`/edit/${wcid}`);
 }
 
-export async function deleteLowValue({threshold, wcid}: {threshold: number, wcid: number, path?: string}) {
+export async function deleteLowValue({threshold, wcid}: {threshold: number, wcid: number }) {
   await prisma.word.deleteMany({
       where: {
       wordcloudId: wcid,
@@ -285,6 +286,31 @@ export async function deleteLowValue({threshold, wcid}: {threshold: number, wcid
   });
   revalidatePath(`/edit/${wcid}`);
 }
+
+export async function filterFillerWords({wcid, language, filterstyle}: { wcid: number, language: string, filterstyle: string}) {
+  const fillerList: string[] = FillerWordsRef[language].map(str => str.toUpperCase());
+  if (filterstyle === 'RemoveFiller') {
+    await prisma.word.deleteMany({
+    where: {
+      wordcloudId: wcid,
+      text: { in: fillerList },
+    }
+  });
+  } else if (filterstyle === 'IgnoreFiller') {
+    await prisma.word.updateMany({
+      where: {
+        wordcloudId: wcid,
+        text: { in: fillerList }, 
+        value: { gt: 0},
+        },
+      data: {
+        value: { multiply: -1.0 }
+      },
+    });
+  }
+  revalidatePath(`/edit/${wcid}`);
+}
+
 
 export async function increaseWord(id: number, add: number) {
   await prisma.word.update({

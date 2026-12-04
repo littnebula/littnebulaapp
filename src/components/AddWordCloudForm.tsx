@@ -27,6 +27,7 @@ const onSubmit = async (data: {
   displayIcon: string;
   owner: string;
   creatorId: number;
+  filterstyle: string;
   }) => {
   console.log(`onSubmit data: ${JSON.stringify(data, null, 2)}`);
   await addNewWordCloud(data);
@@ -103,7 +104,7 @@ const AddWordCloudForm: React.FC = () => {
                   <Col>
                     <Form.Group>
                       <Form.Label>Language</Form.Label>
-                      <select {...register('language')} className={`form-control ${errors.language ? 'is-invalid' : ''} bg-dark text-light`}>
+                      <select {...register('language')} className={`form-control ${errors.language ? 'is-invalid' : ''} bg-dark text-light custom-select-dark`}>
                         {langOptions}
                       </select>
                       <div className="invalid-feedback">{errors.language?.message}</div>
@@ -254,6 +255,22 @@ const AddWordCloudForm: React.FC = () => {
                     </Form.Group>
                   </Col>
                 </Row>
+                <hr/>
+                <Row>
+                  <Form.Group>
+                    <Form.Label>Filtering Procedure</Form.Label>
+                    <select 
+                      {...register('filterstyle')} 
+                      className={`form-control ${errors.filterstyle ? 'is-invalid' : ''} bg-dark text-light custom-select-dark`}
+                      defaultValue='IgnoreFiller'
+                      >
+                      <option key='None' value='None'>No Filtering (All Words Considered)</option>
+                      <option key='IgnoreFiller' value='IgnoreFiller'>Ignore Function Words (Only Content Relevant Words are Focused, Reversible)</option>
+                      <option key='RemoveFiller' value='RemoveFiller'>Remove Function Words (Same as Ignore but Permanent)</option>
+                    </select>
+                    <div className="invalid-feedback">{errors.filterstyle?.message}</div>
+                  </Form.Group>
+                </Row>
                 <input type="hidden" {...register('owner')} value={currentUser} />
                 <input type="hidden" {...register('creatorId')} value={parseInt(currentUserId)} />
                 <input type="hidden" {...register('displayIcon')} value={selectedIcon} />
@@ -261,7 +278,7 @@ const AddWordCloudForm: React.FC = () => {
                   <Row className="pt-3">
                     <Col>
                       <Button type="submit" variant="primary">
-                        Submit
+                        Add Territory
                       </Button>
                     </Col>
                     <Col>

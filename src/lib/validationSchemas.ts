@@ -17,6 +17,7 @@ export const EditStuffSchema = Yup.object({
 
 export const GenerateWordCloudSchema = Yup.object({
   sourceText: Yup.string().required(),
+  filterstyle: Yup.string().required(),
   bibliography: Yup.string().required(),
   language: Yup.string().required(),
   title: Yup.string().required(),
@@ -58,7 +59,12 @@ export const OperatingOnWordsbyText = Yup.object({
 export const OperatingOnWordsbyValue= Yup.object({
   wcid: Yup.number().required(),
   threshold: Yup.number().required(),
-  pagepath: Yup.string()
+})
+
+export const OperatingOnWordsbyFilter= Yup.object({
+  wcid: Yup.number().required(),
+  language: Yup.string().required(),
+  filterstyle: Yup.string().required()
 })
 
 export const AddCommentSchema = Yup.object({

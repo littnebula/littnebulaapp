@@ -69,7 +69,7 @@ const UserDashboard = ({
                 </Nav>
             </Card>
         </Col>
-        <Col className="d-flex justify-content-center">
+        <Col className="justify-content-center">
             <Card id="darkcard1" className="p-4 w-100">
             <TabContent>
             <TabPane eventKey="owned">

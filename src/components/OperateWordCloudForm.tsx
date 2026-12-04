@@ -1,6 +1,6 @@
 'use client';
-import { deleteLowValue, deleteText, onIgnoreValue, onIgnoreText, reEnableText, reEnableValue } from "@/lib/dbActions";
-import { OperatingOnWordsbyText, OperatingOnWordsbyValue } from "@/lib/validationSchemas";
+import { deleteLowValue, deleteText, onIgnoreValue, onIgnoreText, reEnableText, reEnableValue, filterFillerWords } from "@/lib/dbActions";
+import { OperatingOnWordsbyFilter, OperatingOnWordsbyText, OperatingOnWordsbyValue } from "@/lib/validationSchemas";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { WordCloud } from "@prisma/client";
 import { Button, Card, Col, Container, Form, Row } from "react-bootstrap";
@@ -209,6 +209,38 @@ const DeleteOperationbyValue = ({ wordcloudId }: { wordcloudId: number }) => {
   )
 }
 
+// removes all words with a value equal or less than
+const FilterWordsinCloud = ({ wordcloudId, language }: { wordcloudId: number, language: string }) => {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: yupResolver(OperatingOnWordsbyFilter),
+  });
+  return (
+    <Form onSubmit={handleSubmit(filterFillerWords)}>
+      <input type="hidden" {...register('wcid')} value={wordcloudId} />
+      <input type="hidden" {...register('language')} value={language} />
+      <Form.Group>
+        <Form.Label>Filtering Operation</Form.Label>
+        <select {...register('filterstyle')} className={`form-control ${errors.filterstyle ? 'is-invalid' : ''} bg-dark text-light custom-select-dark`}>
+          <option key='IgnoreFiller' value='IgnoreFiller'>Ignore Function Words (Only Content Relevant Words are Focused, Reversible)</option>
+          <option key='RemoveFiller' value='RemoveFiller'>Remove Function Words (Same as Ignore but Permanent)</option>
+        </select>
+        <div className="invalid-feedback">{errors.filterstyle?.message}</div>
+      </Form.Group>
+      <Form.Group className="form-group">
+        <Col>
+          <Button type="submit" variant="danger">
+            Filter
+          </Button>
+        </Col>
+      </Form.Group>
+    </Form>
+  )
+}
+
 const OperateWordCloudForm = ({ wc }: { wc: WordCloud }) => {
   return (
     <Container className="py-3">
@@ -242,6 +274,9 @@ const OperateWordCloudForm = ({ wc }: { wc: WordCloud }) => {
                 <Col className="col-sm-4">
                   <DeleteOperationbyValue wordcloudId={wc.id} />
                 </Col>
+              </Row>
+              <Row>
+                <FilterWordsinCloud wordcloudId={wc.id} language={wc.language} />
               </Row>
             </Card.Body>
           </Card>
