@@ -24,7 +24,7 @@
     "chart.js": "^4.6.2",
     "dotenv": "^17.3.1",
     "lucide-react": "^1.80.0",
-    "next": "16.1.6",
+    "next": "^16.5.0",
     "next-auth": "^5.0.0-beta.30",
     "pg": "^8.19.0",
     "react": "19.2.3",
@@ -50,7 +50,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
     "eslint-config-prettier": "^10.1.8",
-    "prisma": "^7.4.2",
+    "prisma": "^6.12.0",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"
   },
