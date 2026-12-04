@@ -11,7 +11,7 @@ import swal from 'sweetalert';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { createCollection } from '@/lib/dbActions';
 import { CreateCollectionSchema } from '@/lib/validationSchemas';
-import CheckboxDropdown, { DropdownOption } from './CheckboxDropdown';
+import CheckboxWCForm, { CheckboxOption } from './CheckboxWCSelector';
 import IconSelect from './IconSelectForm';
 
 interface CollectionFormValues {
@@ -25,7 +25,7 @@ interface CollectionFormValues {
   userId: number;
 }
 
-const AddCollectionForm = ({ ownedwc }: { ownedwc: WordCloud[] }) => {
+const AddCollectionForm = ({ wc }: { wc: WordCloud[] }) => {
   const [wcIds, setWCIds] = useState<number[]>([]);
   const [selectedIcon, setSelectedIcon] = useState('cloud');
   const { data: session, status } = useSession();
@@ -70,9 +70,9 @@ const AddCollectionForm = ({ ownedwc }: { ownedwc: WordCloud[] }) => {
     redirect('/auth/signin');
   }
 
-  const datasetOptions: DropdownOption[] = ownedwc.map((wc) => ({
-    id: wc.id,
-    label: wc.title,
+  const datasetOptions: CheckboxOption[] = wc.map((cloud) => ({
+    id: cloud.id,
+    label: cloud.title,
   }));
 
   const onSubmit = async (data: CollectionFormValues) => {
@@ -154,17 +154,16 @@ const AddCollectionForm = ({ ownedwc }: { ownedwc: WordCloud[] }) => {
                   <div className="invalid-feedback">{errors.trendingWords?.message}</div>
                 </Form.Group>
                 <Row>
-                  <Col className='col-3'>
+                  <Col>
                     <Form.Group className="mb-3">
                       <Form.Label>Word Clouds</Form.Label>
-                      <CheckboxDropdown
+                      <CheckboxWCForm
                         options={datasetOptions}
                         selectedIds={wcIds}
                         onChange={(updatedIds) => {
                           setWCIds(updatedIds);
                           setValue('wordcloudIds', updatedIds, { shouldValidate: true });
                         }}
-                        placeholder="Select Data"
                       />
                       {errors.wordcloudIds && (
                         <div className="text-danger small mt-1">
@@ -173,6 +172,8 @@ const AddCollectionForm = ({ ownedwc }: { ownedwc: WordCloud[] }) => {
                       )}
                     </Form.Group>
                   </Col>
+                </Row>
+                <Row>
                   <Col>
                     <h5>Display Icon</h5>
                     <IconSelect
