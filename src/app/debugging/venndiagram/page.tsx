@@ -5,8 +5,8 @@ import { Container, Row } from 'react-bootstrap';
 import { GraphEdge, GraphNode } from 'reagraph';
 
 const nodes: GraphNode[] = [
-  { id: 'central', label: 'Ocean', size: 16, fill: '#0284c7', data: { cloud: `Title (0)`} },
-  { id: 'waves', label: 'Waves', size: 7, fill: '#38bdf8', data: { cloud: `Title (0)`} },
+  { id: 'central', label: 'Ocean', size: 20, fill: '#0284c7', data: { cloud: `Title \n(0)`} },
+  { id: 'waves', label: 'Waves', size: 7, fill: '#38bdf8', data: { cloud: `Title \n(0)`} },
   { id: 'coral', label: 'Coral Reef', size: 7, fill: '#38bdf8', data: { cloud: `Title (1)`} },
   { id: 'tides', label: 'Tides', size: 7, fill: '#38bdf8', data: { cloud: `Title (1)`} },
   { id: 'marine', label: 'Marine Life', size: 8, fill: '#0ea5e9', data: { cloud: `Title (2)`} },
