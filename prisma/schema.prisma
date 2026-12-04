@@ -36,6 +36,10 @@ model User {
   editAccessWC  WordCloud[]   @relation("EditAccessWC")
   bookmarkedWC  BookmarkedWC[] 
 	recentlyWC    ViewedWC[]
+
+  bookmarkedColl  BookmarkedColl[]
+  recentlyColl  ViewedColl[]
+
   collections   Collection[]
 }
 
@@ -118,8 +122,29 @@ model BookmarkedWC {
 
   user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   wordcloud WordCloud   @relation(fields: [wordcloudId], references: [id], onDelete: Cascade)
-
   @@id([userId, wordcloudId])
+}
+
+model ViewedColl {
+  userId      Int
+  collectionId Int
+  viewedAt    DateTime @updatedAt
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+
+  @@id([userId, collectionId])
+  @@index([userId, viewedAt(sort: Desc)])
+}
+
+model BookmarkedColl {
+  userId    Int
+  collectionId    Int
+  createdAt DateTime @default(now())
+
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  collection Collection   @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  @@id([userId, collectionId])
 }
 
 model Collection {
@@ -142,6 +167,9 @@ model Collection {
   displayIcon         String @default("cloudy")
 
   trendingWords     String[]
+
+  bookmarkedColl BookmarkedColl[]
+  viewedColl  ViewedColl[]
 
   editors       String[]  @default([])
   comments      Comment[]
@@ -168,6 +196,9 @@ model Comment {
   wordcloudId Int?
   collection    Collection? @relation(fields: [collectionId], references: [id], onDelete: Cascade)
   collectionId  Int? 
+  report    Report? @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  reportId  Int? 
+
 }
 
 model Report {
@@ -178,4 +209,6 @@ model Report {
   context     String
   reason      String
   resolution  String
+  comments    Comment[]
+
 }
