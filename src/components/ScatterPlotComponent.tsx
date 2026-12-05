@@ -93,7 +93,7 @@ const options: ChartOptions<'scatter'> = {
   },
 };
 
-function calculateBestFitLine(points: DataPoint[]): DataPoint[] {
+export function calculateBestFitLine(points: DataPoint[]): DataPoint[] {
   const n = points.length;
   if (n < 2) return [];
 
@@ -124,32 +124,7 @@ function calculateBestFitLine(points: DataPoint[]): DataPoint[] {
   ];
 }
 
-export const ScatterWithTrendline = ({dataset}: {dataset: DataPoint[]}) => {
-  const trendlineData = calculateBestFitLine(dataset);
-
-  // 3. Type the chart data to allow mixed 'scatter' and 'line' datasets
-  const data: ChartData<'scatter' | 'line', DataPoint[]> = {
-    datasets: [
-      {
-        type: 'scatter',
-        label: 'Observations',
-        data: dataset,
-        backgroundColor: 'rgba(54, 162, 235, 0.8)',
-        pointRadius: 5,
-      },
-      {
-        type: 'line',
-        label: 'Line of Best Fit',
-        data: trendlineData,
-        borderColor: 'rgba(255, 99, 132, 1)',
-        borderWidth: 2,
-        fill: false,
-        pointRadius: 0, // Hides the dots at the ends of the trendline
-        tension: 0,     // Keeps the line straight
-      },
-    ],
-  };
-
+export const ScatterWithTrendline = ({data}: {data: ChartData<'scatter' | 'line', DataPoint[]>}) => {
   // Cast data as ChartData<'scatter'> if TypeScript complains about mixed dataset types on <Scatter />
   return (
     <Scatter data={data as ChartData<'scatter'>} options={options} />

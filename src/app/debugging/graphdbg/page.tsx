@@ -1,7 +1,8 @@
+'use client';
 import { HorizBarChart } from '@/components/HorizBarChartComponent';
 import PieChart from '@/components/PieChartComponent';
 import RadarChart from '@/components/RadarChartComponent';
-import { DataPoint, ScatterWithTrendline } from '@/components/ScatterPlotComponent';
+import { calculateBestFitLine, DataPoint, ScatterWithTrendline } from '@/components/ScatterPlotComponent';
 import WordWeb from '@/components/WordWebDisplay';
 import { prisma } from '@/lib/prisma';
 import { Word, WordCloud } from '@prisma/client';
@@ -83,6 +84,29 @@ const scatterData: DataPoint[] = [
     { x: 5, y: 3.5 },
   ];
 
+// 3. Type the chart data to allow mixed 'scatter' and 'line' datasets
+  const trendedscatterdata: ChartData<'scatter' | 'line', DataPoint[]> = {
+    datasets: [
+      {
+        type: 'scatter',
+        label: 'Observations',
+        data: scatterData,
+        backgroundColor: 'rgba(54, 162, 235, 0.8)',
+        pointRadius: 5,
+      },
+      {
+        type: 'line',
+        label: 'Line of Best Fit',
+        data: calculateBestFitLine(scatterData),
+        borderColor: 'rgba(255, 99, 132, 1)',
+        borderWidth: 2,
+        fill: false,
+        pointRadius: 0, // Hides the dots at the ends of the trendline
+        tension: 0,     // Keeps the line straight
+      },
+    ],
+  };
+
 const bardata: ChartData<'bar'> = {
   labels: ['January', 'February', 'March', 'April', 'May'],
   datasets: [
@@ -104,29 +128,29 @@ const bardata: ChartData<'bar'> = {
 };
 
 /** The Home page. */
-const GraphDebugging = async () => {
-  const collectionId = 3;
-  const collectionResult = await prisma.collection.findUnique({
-    where: { id: collectionId},
-    include: {
-      dataset: {
-        include: {
-          wordcloud: {
-            include: {
-              wordData: true,
-            }
-          }
-        }
-      },
-      comments: true
-    }
-  });
-  if (!collectionResult) {
-    return notFound();
-  }
-  const { dataset, comments, ...collection } = collectionResult;
-  const wordclouds: WordCloud[] = dataset.map((item) => item.wordcloud);
-  const words: Word[][] = dataset.map((item) => item.wordcloud.wordData)
+const GraphDebugging = () => {
+  // const collectionId = 3;
+  // const collectionResult = await prisma.collection.findUnique({
+  //   where: { id: collectionId},
+  //   include: {
+  //     dataset: {
+  //       include: {
+  //         wordcloud: {
+  //           include: {
+  //             wordData: true,
+  //           }
+  //         }
+  //       }
+  //     },
+  //     comments: true
+  //   }
+  // });
+  // if (!collectionResult) {
+  //   return notFound();
+  // }
+  // const { dataset, comments, ...collection } = collectionResult;
+  // const wordclouds: WordCloud[] = dataset.map((item) => item.wordcloud);
+  // const words: Word[][] = dataset.map((item) => item.wordcloud.wordData)
   
   return (
   <main>
@@ -166,7 +190,7 @@ const GraphDebugging = async () => {
           className='darkcard1 d-flex mx-auto p-3 d-flex justify-content-center align-items-center flex-grow-1'
           style={{height: '400px'}}
         >
-          <ScatterWithTrendline dataset={scatterData}/>
+          <ScatterWithTrendline data={trendedscatterdata}/>
         </Card>
       </Row>
       <Row>

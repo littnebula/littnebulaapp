@@ -6,10 +6,11 @@ import { getFormattedData, getWordCloudAnalyticData, WCAnalytics } from "@/lib/W
 import AddCommentForm from "./AddCommentForm";
 import CommentItem from "./CommentItem";
 import WordPaginate from "./PaginateWordsFromCloud";
+import WordCloudAnalyticsPanel from "./WordCloudAnalyticsPanel";
 
 const WordCloudExaminer = ({wordclouddata, words, comments}: {wordclouddata: WordCloud, words: Word[], comments: Comment[]}) => {
   const anlytcs: WCAnalytics = getWordCloudAnalyticData(wordclouddata, words);
-  console.log(anlytcs)
+  // console.log(anlytcs)
   return (
     <Container fluid className="py-3">
       <Row>          
@@ -72,6 +73,13 @@ const WordCloudExaminer = ({wordclouddata, words, comments}: {wordclouddata: Wor
                   <WordPaginate 
                   words={words}
                   sourceTotal={wordclouddata.sourceTotal}
+                  />
+                </TabPane>
+                <TabPane eventKey="analytics">
+                  <WordCloudAnalyticsPanel 
+                  analytics={anlytcs}
+                  wcdata={wordclouddata}
+                  words={words}
                   />
                 </TabPane>
                 <TabPane eventKey="comments">
