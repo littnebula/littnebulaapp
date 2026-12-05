@@ -3,7 +3,6 @@ import { Word, WordCloud } from '@prisma/client';
 import { loggedInProtectedPage } from '@/lib/page-protection';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/lib/auth';
-// import EditStuffForm from '@/components/EditStuffForm';
 import EditWordCloudForm from '@/components/EditWordCloudForm';
 import { Container, Row } from 'react-bootstrap';
 import OperateWordCloudForm from '@/components/OperateWordCloudForm';

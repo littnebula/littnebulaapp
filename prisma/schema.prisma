@@ -17,6 +17,15 @@ enum Role {
   ADMIN
 }
 
+enum UserPrivileges {
+  FULL
+  NOCOMMENTS
+  NOCOLLECTIONS
+  NOCLOUDS
+  VIEWONLY
+  BANNED
+}
+
 enum VisibilityType {
   PUBLIC
   RESTRICTED
@@ -24,7 +33,7 @@ enum VisibilityType {
 }
 
 model User {
-  id            Int           @id @default(autoincrement())
+  id                   Int    @id @default(autoincrement())
   displayIcon          String @default("user")
   displayColorHue      Int @default(0)
   displayColorSat      Int @default(100)
@@ -32,7 +41,8 @@ model User {
   email         String        @unique
   password      String
   role          Role          @default(USER)
-  banned        Boolean       @default(false)
+  privilege     UserPrivileges  @default(FULL)
+  secretScore   Int           @default(5)
   ownedWC       WordCloud[]   @relation("OwnedWC")
   editAccessWC  WordCloud[]   @relation("EditAccessWC")
   bookmarkedWC  BookmarkedWC[] 
@@ -47,24 +57,10 @@ model User {
 model Word {
   id          Int       @id @default(autoincrement())
 	text        String
+  annotation  String?
 	value       Int
   wordcloud   WordCloud @relation(fields: [wordcloudId], references: [id], onDelete: Cascade)
   wordcloudId Int
-}
-
-enum Condition {
-  excellent
-  good
-  fair
-  poor
-}
-
-model Stuff {
-  id        Int       @id @default(autoincrement())
-  name      String
-  quantity  Int
-  condition Condition @default(good)
-  owner     String
 }
 
 model WordCloud {
@@ -160,6 +156,7 @@ model Collection {
   title         String
   description   String 
   views         Int      @default(0)
+  bookmarks     Int      @default(0)
   visibility    VisibilityType  @default(PUBLIC)
 
   displayColorHue      Int @default(0)
@@ -179,7 +176,6 @@ model Collection {
 model DatasetWordClouds {
   collectionId Int
   wordcloudId  Int
-  position     Int      @default(0)
   addedAt      DateTime @default(now())
 
   collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
@@ -211,5 +207,4 @@ model Report {
   reason      String
   resolution  String
   comments    Comment[]
-
 }
