@@ -19,13 +19,78 @@ export interface DataPoint {
 }
 
 const options: ChartOptions<'scatter'> = {
-    responsive: true,
-    scales: {
-      x: {
-        type: 'linear',
-        position: 'bottom',
+  responsive: true,
+  plugins: {
+    // 1. Dataset legend labels (e.g., "Observations", "Line of Best Fit")
+    legend: {
+      labels: {
+        color: '#e2e8f0',
+        font: {
+          family: "'Inter', sans-serif",
+          size: 14,
+          weight: 'bold',
+        },
       },
     },
+  },
+  scales: {
+    x: {
+      type: 'linear',
+      position: 'bottom',
+      // 2. Axis title (e.g., "Time (seconds)")
+      title: {
+        display: true,
+        text: 'X-Axis Label',
+        color: '#f8fafc',
+        font: {
+          family: "'Inter', sans-serif",
+          size: 16,
+          weight: 'bold',
+        },
+      },
+      // 3. Scale numbers/ticks along the axis
+      ticks: {
+        color: '#dedfe000',
+        font: {
+          family: "'Inter', sans-serif",
+          size: 12,
+        },
+      },
+      // Optional: Grid line and axis border colors
+      grid: {
+        color: 'rgba(255, 255, 255, 0.44)',
+      },
+      border: {
+        color: '#bec1c6',
+      },
+    },
+    y: {
+      type: 'linear',
+      title: {
+        display: true,
+        text: 'Y-Axis Label',
+        color: '#f8fafc',
+        font: {
+          family: "'Inter', sans-serif",
+          size: 16,
+          weight: 'bold',
+        },
+      },
+      ticks: {
+        color: '#94a3b8',
+        font: {
+          family: "'Inter', sans-serif",
+          size: 12,
+        },
+      },
+      grid: {
+        color: 'rgba(255, 255, 255, 0.46)',
+      },
+      border: {
+        color: '#64748b',
+      },
+    },
+  },
 };
 
 function calculateBestFitLine(points: DataPoint[]): DataPoint[] {
@@ -86,5 +151,7 @@ export const ScatterWithTrendline = ({dataset}: {dataset: DataPoint[]}) => {
   };
 
   // Cast data as ChartData<'scatter'> if TypeScript complains about mixed dataset types on <Scatter />
-  return <Scatter data={data as ChartData<'scatter'>} options={options} />;
+  return (
+    <Scatter data={data as ChartData<'scatter'>} options={options} />
+  );
 };

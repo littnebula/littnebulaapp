@@ -1,3 +1,4 @@
+import { HorizBarChart } from '@/components/HorizBarChartComponent';
 import PieChart from '@/components/PieChartComponent';
 import RadarChart from '@/components/RadarChartComponent';
 import { DataPoint, ScatterWithTrendline } from '@/components/ScatterPlotComponent';
@@ -79,6 +80,26 @@ const scatterData: DataPoint[] = [
     { x: 5, y: 3.5 },
   ];
 
+const bardata: ChartData<'bar'> = {
+  labels: ['January', 'February', 'March', 'April', 'May'],
+  datasets: [
+    {
+      label: 'data 1',
+      data:[1,2,3,4,5,6,7],
+      backgroundColor: 'rgba(53, 162, 235, 0.6)',
+      borderColor: 'rgb(53, 162, 235)',
+      borderWidth: 1,
+    },
+    {
+      label: 'data 2',
+      data:[6,3,2,4,5,6,5],
+      backgroundColor: 'rgba(235, 214, 53, 0.6)',
+      borderColor: 'rgb(235, 162, 53)',
+      borderWidth: 1,
+    },
+  ],
+};
+
 /** The Home page. */
 const GraphDebugging = async () => {
   return (
@@ -96,7 +117,7 @@ const GraphDebugging = async () => {
       <Row className="g-4 justify-content-center d-flex">
         <Col className="">
           <Card 
-            className='darkcard1 d-flex flex-column mx-auto p-3'
+            className='darkcard1 d-flex mx-auto p-3'
             style={{height: '400px'}}
           >
             <h1 className="text-2xl font-bold mb-4">Pie Chart</h1>
@@ -107,7 +128,7 @@ const GraphDebugging = async () => {
       </Row>
       <Row>
         <Card 
-            className='darkcard1 d-flex flex-column mx-auto p-3'
+            className='darkcard1 d-flex mx-auto p-3'
             style={{height: '400px'}}
           >
           <h1 className="text-2xl font-bold mb-4">Radar Chart</h1>
@@ -116,10 +137,18 @@ const GraphDebugging = async () => {
       </Row>
       <Row>
         <Card 
-            className='darkcard1 d-flex flex-column mx-auto p-3'
-            style={{height: '400px'}}
-          >
+          className='darkcard1 d-flex mx-auto p-3 d-flex justify-content-center align-items-center flex-grow-1'
+          style={{height: '400px'}}
+        >
           <ScatterWithTrendline dataset={scatterData}/>
+        </Card>
+      </Row>
+      <Row>
+        <Card 
+          className='darkcard1 d-flex mx-auto p-3 d-flex justify-content-center align-items-center flex-grow-1'
+          style={{height: '400px'}}
+        >
+          <HorizBarChart data={bardata}/>
         </Card>
       </Row>
     </Container>
