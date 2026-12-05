@@ -51,7 +51,7 @@ const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnaly
   const trendlinedata: DataPoint[] = calculateBestFitLine(cloudSctrpoints);
   const slope: number = (trendlinedata[1].y - trendlinedata[0].y) / (trendlinedata[1].x - trendlinedata[0].x);
   const y_int: number = (trendlinedata[0].y -(slope *trendlinedata[0].x))
-  console.log(trendlinedata);
+//   console.log(trendlinedata);
   const trendedscatterdata: ChartData<'scatter' | 'line', DataPoint[]> = {
     datasets: [
     {

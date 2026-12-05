@@ -10,6 +10,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 enum Role {
@@ -47,7 +48,6 @@ model Word {
   id          Int       @id @default(autoincrement())
 	text        String
 	value       Int
-	annotation  String    @default("")
   wordcloud   WordCloud @relation(fields: [wordcloudId], references: [id], onDelete: Cascade)
   wordcloudId Int
 }
@@ -78,6 +78,7 @@ model WordCloud {
   sourceTotal   Int     @default(1)
   displayCount  Int     @default(10)
   randomseed    Int     @default(0)
+  displayScale  Float   @default(1.0)
   createdAt     DateTime @default(now()) 
   bibliography  String
   title         String

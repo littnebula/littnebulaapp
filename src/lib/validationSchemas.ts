@@ -77,6 +77,10 @@ export const AddCommentSchema = Yup.object({
     .transform((value, originalValue) => (originalValue === '' ? undefined : value))
     .nullable()
     .optional(),
+  reportId: Yup.number()
+    .transform((value, originalValue) => (originalValue === '' ? undefined : value))
+    .nullable()
+    .optional(),
   owner: Yup.string().required(),
 })
 
