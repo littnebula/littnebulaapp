@@ -38,7 +38,7 @@ export default async function EditWordCloudPage({ params }: { params: { id: stri
       value: "desc",
     }
   })
-
+  
   return (
     <main>
       <Container className='p-2'>
@@ -59,7 +59,7 @@ export default async function EditWordCloudPage({ params }: { params: { id: stri
           <EditWordCloudForm wc={wordcloud} />
         </Row>
         <Row className='mx-5'>
-          <OperateWordCloudForm wc={wordcloud} />
+          <OperateWordCloudForm wc={wordcloud} cloudwords={words.slice(0, wordcloud.displayCount)} />
           <WordPaginate words={words} sourceTotal={0}/>
         </Row>
         <Row className='mx-5'>

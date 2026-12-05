@@ -2,9 +2,10 @@
 import { deleteLowValue, deleteText, onIgnoreValue, onIgnoreText, reEnableText, reEnableValue, filterFillerWords } from "@/lib/dbActions";
 import { OperatingOnWordsbyFilter, OperatingOnWordsbyText, OperatingOnWordsbyValue } from "@/lib/validationSchemas";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { WordCloud } from "@prisma/client";
+import { Word, WordCloud } from "@prisma/client";
 import { Button, Card, Col, Container, Form, Row } from "react-bootstrap";
 import { useForm } from 'react-hook-form';
+import WordAnnotationForm from "./WordAnnotationForm";
 
 // negates all words found in words for the current 
 const IgnoreOperationbyText = ({ wordcloudId }: { wordcloudId: number }) => {
@@ -241,7 +242,7 @@ const FilterWordsinCloud = ({ wordcloudId, language }: { wordcloudId: number, la
   )
 }
 
-const OperateWordCloudForm = ({ wc }: { wc: WordCloud }) => {
+const OperateWordCloudForm = ({ wc, cloudwords }: { wc: WordCloud, cloudwords: Word[] }) => {
   return (
     <Container className="py-3">
       <Row className="justify-content-center">
@@ -275,6 +276,35 @@ const OperateWordCloudForm = ({ wc }: { wc: WordCloud }) => {
                   <DeleteOperationbyValue wordcloudId={wc.id} />
                 </Col>
               </Row>
+              <hr/>
+              <Row className="px-5">
+                {/* <h3>Annotating Word Links</h3> */}
+                <table style={{ textAlign: 'center', width: '100%' }}>
+                  <thead>
+                    <tr>
+                      <th></th>
+                      <th><h4>Annotated Search Query</h4></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {cloudwords.map((word) => (
+                      <tr key={word.text}>
+                        <td style={{ textAlign: 'end', paddingRight: '10px', width: '1%', whiteSpace: 'nowrap' }}>
+                          {word.text}
+                        </td>
+                        <td>
+                          <WordAnnotationForm 
+                          wordId={word.id}
+                          currentAnnot={word.annotation}
+                          />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  
+                </table>
+              </Row>
+              <hr/>
               <Row>
                 <FilterWordsinCloud wordcloudId={wc.id} language={wc.language} />
               </Row>

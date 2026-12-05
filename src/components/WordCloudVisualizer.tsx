@@ -25,6 +25,7 @@ const WordCloudVisualizer = ({
   viewWidth = 400,
   viewHeight = 400,
   editable = true,
+  disablelinks = false,
   color,
 }: {
   FormattedWordCloudData: Word[];
@@ -33,6 +34,7 @@ const WordCloudVisualizer = ({
   viewWidth?: number;
   viewHeight?: number;
   editable?: boolean;
+  disablelinks?: boolean;
   color: string;
 }) => {
   const [viewseed, setViewseed] = useState<number>(seed);
@@ -83,10 +85,17 @@ const WordCloudVisualizer = ({
               random={createSeededRandom(viewseed)}
             >
               {(cloudWords) =>
-                cloudWords.map((w) => (
+                cloudWords.map((word) => {
+                  const w = word as typeof word & { annotation?: string | null };
+                  return(
                   <a
                     key={w.text}
-                    href={`https://google.com/search?q=${encodeURIComponent('definition of ' +w.text?.toLowerCase())}`}
+                    href={
+                      disablelinks 
+                      ? undefined 
+                      : `https://google.com/search?q=${encodeURIComponent(
+                        w.annotation?.trim() ? w.annotation : `definition of ${w.annotation?.toLowerCase()}`
+                    )}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{ cursor: 'pointer', textDecoration: 'none' }}
@@ -104,7 +113,7 @@ const WordCloudVisualizer = ({
                       {w.text}
                     </Text>
                   </a>
-                ))
+                )})
               }
             </Wordcloud>
           )}

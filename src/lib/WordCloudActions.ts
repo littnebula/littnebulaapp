@@ -494,6 +494,7 @@ export function generateWordCloudData(sourceText: string, language: string, filt
           'value': wordvalue,
           'id': 0,
           'wordcloudId': 0,
+          'annotation': null,
         })
       }
     } else {
@@ -503,6 +504,7 @@ export function generateWordCloudData(sourceText: string, language: string, filt
         'value': wordCountingBuffer[key],
         'id': 0,
         'wordcloudId': 0,
+        'annotation': null,
       }
     )
     }
@@ -538,6 +540,7 @@ export function getFormattedData(wordcloud?: Word[], visiblewords?: number): Wor
         'value': Math.abs(wordcloud[i].value),
         'id': 0,
         'wordcloudId': 0,
+        'annotation': wordcloud[i].annotation,
       }
     )
     visibleTotal += Math.abs(wordcloud[i].value);

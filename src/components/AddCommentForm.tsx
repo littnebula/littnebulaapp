@@ -15,6 +15,7 @@ interface CommentFormValues {
   comment: string;
   wordcloudId?: number | null;
   collectionId?: number | null;
+  reportId?: number | null;
   owner: string;
 }
 

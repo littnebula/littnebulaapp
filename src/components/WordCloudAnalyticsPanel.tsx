@@ -23,13 +23,13 @@ const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnaly
         data:[analytics.cloudtotalvalue, remainderCount, analytics.ignoredvaluetotal],
         backgroundColor: [
           `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.9}%)`,
-          `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.5}% ${wcdata.displayColorLit *0.7}%)`,
-          `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.3}% ${wcdata.displayColorLit *0.4}%)`,
+          `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.2}% 60%)`,
+          `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.5}% ${wcdata.displayColorLit *0.5}%)`,
         ],
         borderColor: [
           `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit}%)`,
+          `hsl(${wcdata.displayColorHue} 100% 100%)`,
           `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.7}% ${wcdata.displayColorLit}%)`,
-          `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.4}% ${wcdata.displayColorLit}%)`,
         ],
         borderWidth: 2,
       },

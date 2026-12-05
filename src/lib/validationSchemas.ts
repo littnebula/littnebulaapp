@@ -69,6 +69,11 @@ export const OperatingOnWordsbyFilter= Yup.object({
   filterstyle: Yup.string().required()
 })
 
+export const AnnotatingWord= Yup.object({
+  id: Yup.number().required(), 
+  annot: Yup.string().nullable(),
+})
+
 export const AddCommentSchema = Yup.object({
   comment: Yup.string().required(),
   wordcloudId: Yup.number()

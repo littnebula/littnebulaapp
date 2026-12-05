@@ -1,4 +1,5 @@
 'use client';
+import DonutChart from '@/components/DonutChartComponent';
 import { HorizBarChart } from '@/components/HorizBarChartComponent';
 import PieChart from '@/components/PieChartComponent';
 import RadarChart from '@/components/RadarChartComponent';
@@ -32,6 +33,29 @@ const edges: GraphEdge[] = [
 ];
 
 const piedata: ChartData<"pie"> = {
+  labels: ["Direct", "Organic Search", "Social Media", "Referral"],
+  datasets: [
+    {
+      label: "Visitors",
+      data:[40, 19, 3, 5, 2, 3],
+      backgroundColor: [
+        "rgba(54, 163, 235, 0.5)",
+        "rgba(75, 192, 192, 0.5)",
+        "rgba(255, 206, 86, 0.5)",
+        "rgba(255, 99, 132, 0.5)",
+      ],
+      borderColor: [
+        "rgba(54, 162, 235, 1)",
+        "rgba(75, 192, 192, 1)",
+        "rgba(255, 206, 86, 1)",
+        "rgba(255, 99, 132, 1)",
+      ],
+      borderWidth: 2,
+    },
+  ],
+};
+
+const dntdata: ChartData<"doughnut"> = {
   labels: ["Direct", "Organic Search", "Social Media", "Referral"],
   datasets: [
     {
@@ -173,6 +197,23 @@ const GraphDebugging = () => {
           >
             <h1 className="text-2xl font-bold mb-4">Pie Chart</h1>
             <PieChart data={piedata}/>
+            
+          </Card>
+        </Col>
+        
+        <Col className="">
+          <Card 
+            className='darkcard1 d-flex mx-auto p-3'
+            style={{height: '400px'}}
+          >
+            <h1 className="text-2xl font-bold mb-4">Pie Chart</h1>
+            <DonutChart 
+            data={dntdata}
+            iconstyle='cloudy'
+            iconsize={70}
+            showlegend={false}
+            showtooltip={false}
+            />
             
           </Card>
         </Col>
