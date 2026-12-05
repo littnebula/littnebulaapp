@@ -123,7 +123,7 @@ const AddCollectionForm = ({ wc }: { wc: WordCloud[] }) => {
                   <Form.Label>Description</Form.Label>
                   <textarea
                     id="collectionDescription"
-                    rows={6}
+                    rows={7}
                     {...register('description')}
                     className={`form-control ${errors.description ? 'is-invalid' : ''} bg-dark text-light`}
                   />

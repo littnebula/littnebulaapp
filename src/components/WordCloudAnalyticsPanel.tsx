@@ -9,8 +9,8 @@ import RadarChart from "./RadarChartComponent";
 
 
 const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnalytics, wcdata: WordCloud, words: Word[]}) => {
-  const remainderCount: number = (analytics.totalwordcount -analytics.cloudtotalvalue -analytics.ignoredvaluetotal);
-  const remainderPercent: number = (analytics.totalwordcount -analytics.cloudtotalvalue -analytics.ignoredvaluetotal) / analytics.totalwordcount *100;
+  const remainderCount: number = Math.max((analytics.totalwordcount -analytics.cloudtotalvalue -analytics.ignoredvaluetotal), 0);
+  const remainderPercent: number = remainderCount / analytics.totalwordcount *100;
   const piedata: ChartData<"pie"> = {
     labels: [
       `Cloud [${(analytics.cloudvaluepercent).toFixed(2)}%]`,

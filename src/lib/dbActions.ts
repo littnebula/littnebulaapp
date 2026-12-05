@@ -166,6 +166,8 @@ export async function editWordCloud(wc: {
   displayColorSat: number;
   displayColorLit: number;
   displayIcon: string;
+  displayScale?: number;
+  randomseed?: number;
   owner: string;
   creatorId: number;
   }) {
@@ -191,6 +193,8 @@ export async function editWordCloud(wc: {
       displayColorSat: wc.displayColorSat,
       displayColorLit: wc.displayColorLit,
       displayIcon: wc.displayIcon,
+      displayScale: wc.displayScale,
+      randomseed: wc.randomseed,
 
       tags: wc.tags.split(" ").filter((str) => str.trim().length > 0),
       editors: wc.editors?.split(" ").filter((str) => str.trim().length > 0),

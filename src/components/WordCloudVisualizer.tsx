@@ -134,8 +134,8 @@ const WordCloudVisualizer = ({
                 id="my-slider"
                 type="range"
                 min={0.1}
-                max={4.0}
-                step={0.1}
+                max={5.0}
+                step={0.01}
                 value={viewsize}
                 onChange={(e) => setViewsize(Number(e.target.value))}
                 style={{accentColor: color, backgroundColor: '#0000'}}

@@ -26,6 +26,8 @@ const onSubmit = async (data: {
   displayColorSat: number;
   displayColorLit: number;
   displayIcon: string;
+  displayScale: number;
+  randomseed: number;
   owner: string;
   creatorId: number;
   }) => {
@@ -40,6 +42,8 @@ const EditWordCloudForm = ({ wc }: { wc: WordCloud }) => {
   const [hue, setHue] = useState(wc.displayColorHue);
   const [sat, setSat] = useState(wc.displayColorSat);
   const [lit, setLit] = useState(wc.displayColorLit);
+  const [scl, setScl] = useState(wc.displayScale);
+  const [seed, setSeed] = useState(wc.randomseed);
   const [selectedIcon, setSelectedIcon] = useState(wc.displayIcon);
   const {
     register,
@@ -166,6 +170,44 @@ const EditWordCloudForm = ({ wc }: { wc: WordCloud }) => {
                   />
                   <div className="invalid-feedback">{errors.editors?.message}</div>
                 </Form.Group>
+                <Row>
+                  <Col>
+                    <Form.Group>
+                      <Form.Label className='d-block text-center'>
+                        Seed: {seed}
+                      </Form.Label>
+                      <input
+                        type="range"
+                        className="form-range"
+                        id="numberRange"
+                        defaultValue={wc.randomseed}
+                        {...register('randomseed')}
+                        min={0}
+                        max={100}
+                        step={1}
+                        onChange={(e) => setSeed(Number(e.target.value))}
+                      />
+                    </Form.Group>
+                  </Col>
+                  <Col>
+                    <Form.Group>
+                      <Form.Label className='d-block text-center'>
+                        Default Scale: {scl}
+                      </Form.Label>
+                      <input
+                        type="range"
+                        className="form-range"
+                        id="numberRange"
+                        defaultValue={wc.displayScale}
+                        {...register('displayScale')}
+                        min={0.1}
+                        max={5}
+                        step={0.01}
+                        onChange={(e) => setScl(Number(e.target.value))}
+                      />
+                    </Form.Group>
+                  </Col>
+                </Row>
                 <hr/>
                 <Row>
                   <Col className='col-3'>

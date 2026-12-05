@@ -492,7 +492,6 @@ export function generateWordCloudData(sourceText: string, language: string, filt
         {
           'text': key,
           'value': wordvalue,
-          'annotation': '',
           'id': 0,
           'wordcloudId': 0,
         })
@@ -502,7 +501,6 @@ export function generateWordCloudData(sourceText: string, language: string, filt
       {
         'text': key,
         'value': wordCountingBuffer[key],
-        'annotation': '',
         'id': 0,
         'wordcloudId': 0,
       }
@@ -538,7 +536,6 @@ export function getFormattedData(wordcloud?: Word[], visiblewords?: number): Wor
       {
         'text': truncateString(wordcloud[i].text, 40),
         'value': Math.abs(wordcloud[i].value),
-        'annotation': wordcloud[i].annotation,
         'id': 0,
         'wordcloudId': 0,
       }

@@ -16,7 +16,7 @@ const WordCloudExaminer = ({wordclouddata, words, comments}: {wordclouddata: Wor
       <Row>          
         <WordCloudVisualizer 
         FormattedWordCloudData={getFormattedData(words, wordclouddata.displayCount)}
-        sizing={1.0}
+        sizing={wordclouddata.displayScale}
         seed={wordclouddata.randomseed}
         viewWidth={600}
         viewHeight={600}
