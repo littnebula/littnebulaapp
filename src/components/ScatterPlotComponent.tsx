@@ -32,6 +32,9 @@ const options: ChartOptions<'scatter'> = {
         },
       },
     },
+    tooltip: {
+      enabled: false, // Completely turns off tooltips on hover
+    },
   },
   scales: {
     x: {
@@ -40,7 +43,7 @@ const options: ChartOptions<'scatter'> = {
       // 2. Axis title (e.g., "Time (seconds)")
       title: {
         display: true,
-        text: 'X-Axis Label',
+        text: 'Word Values In Sorted Order',
         color: '#f8fafc',
         font: {
           family: "'Inter', sans-serif",
@@ -68,7 +71,7 @@ const options: ChartOptions<'scatter'> = {
       type: 'linear',
       title: {
         display: true,
-        text: 'Y-Axis Label',
+        text: 'Word Counts',
         color: '#f8fafc',
         font: {
           family: "'Inter', sans-serif",

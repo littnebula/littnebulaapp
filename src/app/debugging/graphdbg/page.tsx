@@ -103,6 +103,7 @@ const scatterData: DataPoint[] = [
         fill: false,
         pointRadius: 0, // Hides the dots at the ends of the trendline
         tension: 0,     // Keeps the line straight
+        
       },
     ],
   };

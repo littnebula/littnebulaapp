@@ -14,17 +14,17 @@ const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnaly
   const piedata: ChartData<"pie"> = {
     labels: [
       `Cloud [${(analytics.cloudvaluepercent).toFixed(2)}%]`,
-      `Ignored [${(analytics.ignoredvaluepercent).toFixed(2)}%]`,
-      `Remainder [${(remainderPercent).toFixed(2)}%]`
+      `Remainder [${(remainderPercent).toFixed(2)}%]`,
+      `Ignored [${(analytics.ignoredvaluepercent).toFixed(2)}%]`
     ],
     datasets: [
       {
         label: "Word Count",
-        data:[analytics.cloudtotalvalue, analytics.ignoredvaluetotal, remainderCount],
+        data:[analytics.cloudtotalvalue, remainderCount, analytics.ignoredvaluetotal],
         backgroundColor: [
-          `hsla(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.9}% 50%)`,
-          `hsla(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.5}% ${wcdata.displayColorLit *0.7}% 50%)`,
-          `hsla(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.3}% ${wcdata.displayColorLit *0.4}% 50%)`,
+          `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.9}%)`,
+          `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.5}% ${wcdata.displayColorLit *0.7}%)`,
+          `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.3}% ${wcdata.displayColorLit *0.4}%)`,
         ],
         borderColor: [
           `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit}%)`,
@@ -36,28 +36,57 @@ const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnaly
     ],
   };
 
-  const scatterpoints: DataPoint[] = words.map<DataPoint>((word, idx) => ({
-    x: idx,
-    y: Math.abs(word.value),
-  }));
+  const ignoredSctrpoints: DataPoint[] = [];
+  const cloudSctrpoints: DataPoint[] = [];
+  const remainderpoints: DataPoint[] = [];
+  for (let i = words.length -1; i >= 0 ; i--) {
+    if (words[i].value < 0) {
+      ignoredSctrpoints.push({x: words.length -1 -i, y: Math.abs(words[i].value)});
+    } else if (i < Math.min(wcdata.displayCount, words.length)) {
+      cloudSctrpoints.push({x: words.length -1 -i, y: Math.abs(words[i].value)});
+    } else {
+      remainderpoints.push({x: words.length -1 -i, y: Math.abs(words[i].value)});
+    }
+  }
+  const trendlinedata: DataPoint[] = calculateBestFitLine(cloudSctrpoints);
+  const slope: number = (trendlinedata[1].y - trendlinedata[0].y) / (trendlinedata[1].x - trendlinedata[0].x);
+  const y_int: number = (trendlinedata[0].y -(slope *trendlinedata[0].x))
+  console.log(trendlinedata);
   const trendedscatterdata: ChartData<'scatter' | 'line', DataPoint[]> = {
     datasets: [
     {
-        type: 'scatter',
-        label: 'Observations',
-        data: scatterpoints,
-        backgroundColor: `hsla(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit}% 100%)`,
-        pointRadius: 5,
-    },
-    {
         type: 'line',
-        label: 'Line of Best Fit',
-        data: calculateBestFitLine(scatterpoints),
-        borderColor: 'rgb(255, 255, 255)',
+        label: `Cloud Words TrendLine: ${(slope).toFixed(3)}x + ${(y_int).toFixed(3)}`,
+        data: trendlinedata,
+        borderColor: 'rgba(255, 255, 255, 1)',
         borderWidth: 2,
         fill: false,
         pointRadius: 0, // Hides the dots at the ends of the trendline
         tension: 0,     // Keeps the line straight
+    },
+    {
+        type: 'scatter',
+        label: 'Ignored/Functional Words',
+        data: ignoredSctrpoints,
+        backgroundColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.3}%)`,
+        borderColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.4}%)`, 
+        pointRadius: 5,
+    },
+    {
+        type: 'scatter',
+        label: 'Remainder Words',
+        data: remainderpoints,
+        backgroundColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.6}%)`,
+        borderColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.7}%)`, 
+        pointRadius: 5,
+    },
+    {
+        type: 'scatter',
+        label: 'Cloud Words',
+        data: cloudSctrpoints,
+        backgroundColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit}%)`,
+        borderColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit}%)`, 
+        pointRadius: 5,
     },
     ],
   };
@@ -68,7 +97,7 @@ const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnaly
       {
         label: "",
         data: [1, 3, 3, 5, 2],
-        backgroundColor: `hsla(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.7}% 30%)`,
+        backgroundColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.7}%)`,
         borderColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit}%)`,
         pointBackgroundColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit}%)`,
         borderWidth: 2,
@@ -84,18 +113,17 @@ const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnaly
             <p>Source Text Total Word Count: {analytics.totalwordcount}</p>
           </Row>
           <Row>
-            <p>Unique Words: {analytics.uniquecount}: [{(analytics.uniquepercent).toFixed(3)}%]</p>
+            <p>Unique Words: {analytics.uniquecount}, [{(analytics.uniquepercent).toFixed(3)}%]</p>
           </Row>
           <Row><hr/></Row>
           <Row>
-            <p>WordCloud Count: {analytics.cloudtotalvalue}: [{(analytics.cloudvaluepercent).toFixed(3)}%]</p>
+            <p>WordCloud Count: {analytics.cloudtotalvalue}, [{(analytics.cloudvaluepercent).toFixed(3)}%]</p>
           </Row>
           <Row>
-            <p>Ignored Words Count: {analytics.ignoredvaluetotal}: [{(analytics.ignoredvaluepercent).toFixed(3)}%]</p>
+            <p>Ignored Words Count: {analytics.ignoredvaluetotal}, [{(analytics.ignoredvaluepercent).toFixed(3)}%]</p>
           </Row>
           <Row>
-            <p>Remainder Count: 
-              {remainderCount}:
+            <p>Remainder Count: {remainderCount}, 
               [{(remainderPercent).toFixed(3)}%]
             </p>
           </Row>
@@ -118,10 +146,10 @@ const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnaly
       <Row><hr/></Row>
       <Row 
         className='darkcard1 d-flex mx-auto p-3 d-flex justify-content-center align-items-center flex-grow-1'
-        style={{height: '300px'}}>
+        style={{height: '450px'}}>
         <ScatterWithTrendline data={trendedscatterdata}/>
       </Row>
-      <Row style={{height: '300px'}}>  
+      <Row style={{height: '400px'}}>  
         <RadarChart data={radardata}/>
       </Row>
     </Container>
