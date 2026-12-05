@@ -35,13 +35,16 @@ export function generateWebData(wordclouds: WordCloud[], words: Word[][]): webda
   let edgeid: number = 0;
   Object.keys(wordconnections).forEach((key) => {
     if (wordconnections[key].length > 1) {
-      for (let i = 1; i < wordconnections[key].length; i++) {
-        result.edges.push({
-          id: `${edgeid}`,
-          source: `${key}/${wordconnections[key][i-1]}`,
-          target: `${key}/${wordconnections[key][i]}`,
-        })
-        edgeid++;
+      for (let i = 0; i < wordconnections[key].length -1; i++) {
+        for (let j = i+1; j < wordconnections[key].length; j++ ) {
+          result.edges.push({
+            id: `${edgeid}`,
+            source: `${key}/${wordconnections[key][i]}`,
+            target: `${key}/${wordconnections[key][j]}`,
+          })
+          edgeid++;
+        }
+        
       }
     }
   });

@@ -5,11 +5,9 @@ import { useState } from "react";
 import { Button, Card, Col, Container, Dropdown, DropdownButton, Row, Table } from "react-bootstrap";
 
 const WordPaginate = ({words, sourceTotal}: {words: Word[], sourceTotal: number}) => {
-  // const [isExpanded, setIsExpanded] = useState<boolean>(false);
   const [perpagelimit, setPPL] = useState<number>(25);
   const [startIndex, setStartIndex] = useState<number>(0);
   const [endIndex, setEndIndex] = useState<number>(perpagelimit);
-  // const collapsedRowsCount: number = 5;
 
   const incrementPage = (sidx: number, eidx: number, increment: boolean) => {
     if (increment) {

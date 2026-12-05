@@ -1,5 +1,5 @@
 // Functions that operate on data to generate or modify word cloud data
-import { Word } from "@prisma/client";
+import { Word, WordCloud } from "@prisma/client";
 
 export const languageSet: Record<string, string> = {
   'en': "English",
@@ -570,5 +570,88 @@ export function stringToHslColor(
   const hue = Math.abs(hash) % 360;
 
   return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+}
+
+export interface WCAnalytics {
+  uniquecount: number, // count of words in word list
+  uniquepercent: number, // percentage of unique out of source total
+  clouduniquepercent: number, // percentage of words in cloud out of total unqiue words
+  cloudtotalvalue: number, // total value of words in cloud display
+  cloudvaluepercent: number, // percentage of cloud value out of to source total
+
+  cloudvalueavg: number,  // average value of words in cloud
+  cloudvaluestd: number,  // standard deviation ^
+  cloudcharavg: number,   // average character count of words in cloud  
+  cloudcharstd: number,   // standard dev ^
+
+  wordvalueavg: number,
+  wordvaluestd: number,
+  wordcharavg: number,
+  wordcharstd: number,
+}
+
+export function getWordCloudAnalyticData(wc: WordCloud, words: Word[]): WCAnalytics {
+  // initial sorting of word total word list
+  words.sort((a: Word, b: Word)=> b.value - a.value);
+  const result: WCAnalytics = {
+    uniquecount: words.length,
+    uniquepercent: words.length / wc.sourceTotal *100,
+    clouduniquepercent: 0,
+    cloudtotalvalue: 0,
+    cloudvaluepercent: 0,
+    cloudvalueavg: 0,
+    cloudvaluestd: 0,
+    cloudcharavg: 0,
+    cloudcharstd: 0,
+    wordvalueavg: 0,
+    wordvaluestd: 0,
+    wordcharavg: 0,
+    wordcharstd: 0,
+  }
+  const cloudWordsCount: number =  Math.min(wc.displayCount, words.length);
+  const valueTrack: number[] = [];
+  const charTrack: number[] = [];
+  result.clouduniquepercent = cloudWordsCount / words.length;
+  for (let i = 0; i < cloudWordsCount; i++) {
+    result.cloudtotalvalue += Math.abs(words[i].value);
+    valueTrack.push(Math.abs(words[i].value))
+    charTrack.push(words[i].text.length)
+  }
+  result.cloudvaluepercent = result.cloudtotalvalue / wc.sourceTotal *100
+  result.cloudvalueavg = valueTrack.reduce((sum, val) => sum + val, 0) / valueTrack.length;
+  result.cloudvaluestd = getStandardDeviation(valueTrack, result.cloudvalueavg);
+  result.cloudcharavg = charTrack.reduce((sum, val) => sum + val, 0) / charTrack.length
+  result.cloudcharstd = getStandardDeviation(charTrack, result.cloudcharavg);
+  for (let i = cloudWordsCount; i < words.length; i++) {
+    valueTrack.push(Math.abs(words[i].value))
+    charTrack.push(words[i].text.length)
+  }
+  result.wordvalueavg = valueTrack.reduce((sum, val) => sum + val, 0) / valueTrack.length;
+  result.wordvaluestd = getStandardDeviation(valueTrack, result.wordvalueavg);
+  result.wordcharavg = charTrack.reduce((sum, val) => sum + val, 0) / charTrack.length
+  result.wordcharstd = getStandardDeviation(charTrack, result.wordcharavg);
+
+  return result;
+}
+
+function getStandardDeviation(values: number[], mean: number, useSample = false): number {
+  const n = values.length;
+  if (n === 0) return 0;
+  if (useSample && n === 1) return 0;
+
+  // 1. Calculate the mean (average)
+  // const mean = values.reduce((sum, val) => sum + val, 0) / n;
+
+  // 2. Sum the squared differences from the mean
+  const squaredDiffSum = values.reduce((sum, val) => {
+    const diff = val - mean;
+    return sum + diff * diff;
+  }, 0);
+
+  // 3. Divide by n (population) or n - 1 (sample) to get variance
+  const variance = squaredDiffSum / (useSample ? n - 1 : n);
+
+  // 4. Return the square root of the variance
+  return Math.sqrt(variance);
 }
 
