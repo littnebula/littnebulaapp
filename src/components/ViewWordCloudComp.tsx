@@ -2,12 +2,14 @@
 import { Card, Col, Container, Nav, Row, TabContainer, TabContent, TabPane } from "react-bootstrap";
 import { WordCloud, Word, Comment } from "@prisma/client";
 import WordCloudVisualizer from "./WordCloudVisualizer";
-import { getFormattedData } from "@/lib/WordCloudActions";
+import { getFormattedData, getWordCloudAnalyticData, WCAnalytics } from "@/lib/WordCloudActions";
 import AddCommentForm from "./AddCommentForm";
 import CommentItem from "./CommentItem";
 import WordPaginate from "./PaginateWordsFromCloud";
 
 const WordCloudExaminer = ({wordclouddata, words, comments}: {wordclouddata: WordCloud, words: Word[], comments: Comment[]}) => {
+  const anlytcs: WCAnalytics = getWordCloudAnalyticData(wordclouddata, words);
+  console.log(anlytcs)
   return (
     <Container fluid className="py-3">
       <Row>          
@@ -42,6 +44,9 @@ const WordCloudExaminer = ({wordclouddata, words, comments}: {wordclouddata: Wor
                 </Col>
                 <Col>
                   <Nav.Link eventKey="bib">Bibliography</Nav.Link>
+                </Col>
+                <Col>
+                  <Nav.Link eventKey="analytics">Analytics</Nav.Link>
                 </Col>
                 <Col>
                   <Nav.Link eventKey="wordlist">Word List</Nav.Link>

@@ -573,6 +573,7 @@ export function stringToHslColor(
 }
 
 export interface WCAnalytics {
+  totalwordcount: number,
   uniquecount: number, // count of words in word list
   uniquepercent: number, // percentage of unique out of source total
   clouduniquepercent: number, // percentage of words in cloud out of total unqiue words
@@ -588,12 +589,16 @@ export interface WCAnalytics {
   wordvaluestd: number,
   wordcharavg: number,
   wordcharstd: number,
+  ignoredvaluetotal: number,
+  ignoredvalueavg: number,
+  ignoredvaluepercent: number,
 }
 
 export function getWordCloudAnalyticData(wc: WordCloud, words: Word[]): WCAnalytics {
   // initial sorting of word total word list
   words.sort((a: Word, b: Word)=> b.value - a.value);
   const result: WCAnalytics = {
+    totalwordcount: wc.sourceTotal,
     uniquecount: words.length,
     uniquepercent: words.length / wc.sourceTotal *100,
     clouduniquepercent: 0,
@@ -607,30 +612,46 @@ export function getWordCloudAnalyticData(wc: WordCloud, words: Word[]): WCAnalyt
     wordvaluestd: 0,
     wordcharavg: 0,
     wordcharstd: 0,
+
+    ignoredvaluetotal: 0,
+    ignoredvalueavg: 0,
+    ignoredvaluepercent: 0,
   }
   const cloudWordsCount: number =  Math.min(wc.displayCount, words.length);
   const valueTrack: number[] = [];
   const charTrack: number[] = [];
+  const ignoredTrack: number[] = [];
   result.clouduniquepercent = cloudWordsCount / words.length;
   for (let i = 0; i < cloudWordsCount; i++) {
     result.cloudtotalvalue += Math.abs(words[i].value);
     valueTrack.push(Math.abs(words[i].value))
-    charTrack.push(words[i].text.length)
+    for (let j = 0; j < Math.abs(words[i].value); j++) {
+      charTrack.push(words[i].text.length) // per word instance not just each uniwue word
+    }
   }
   result.cloudvaluepercent = result.cloudtotalvalue / wc.sourceTotal *100
   result.cloudvalueavg = valueTrack.reduce((sum, val) => sum + val, 0) / valueTrack.length;
   result.cloudvaluestd = getStandardDeviation(valueTrack, result.cloudvalueavg);
-  result.cloudcharavg = charTrack.reduce((sum, val) => sum + val, 0) / charTrack.length
+  result.cloudcharavg = charTrack.reduce((sum, val) => sum + val, 0) / charTrack.length;
   result.cloudcharstd = getStandardDeviation(charTrack, result.cloudcharavg);
   for (let i = cloudWordsCount; i < words.length; i++) {
     valueTrack.push(Math.abs(words[i].value))
-    charTrack.push(words[i].text.length)
+    for (let j = 0; j < Math.abs(words[i].value); j++) {
+      charTrack.push(words[i].text.length)
+    }
+    if (words[i].value < 0) {
+      ignoredTrack.push(Math.abs(words[i].value))
+    }
   }
   result.wordvalueavg = valueTrack.reduce((sum, val) => sum + val, 0) / valueTrack.length;
   result.wordvaluestd = getStandardDeviation(valueTrack, result.wordvalueavg);
-  result.wordcharavg = charTrack.reduce((sum, val) => sum + val, 0) / charTrack.length
+  result.wordcharavg = charTrack.reduce((sum, val) => sum + val, 0) / charTrack.length;
   result.wordcharstd = getStandardDeviation(charTrack, result.wordcharavg);
-
+  if (ignoredTrack.length > 0) {
+    result.ignoredvaluetotal = ignoredTrack.reduce((sum, val) => sum + val, 0);
+    result.ignoredvalueavg = result.ignoredvaluetotal / ignoredTrack.length;
+  }
+  result.ignoredvaluepercent = result.ignoredvaluetotal / wc.sourceTotal * 100;
   return result;
 }
 
