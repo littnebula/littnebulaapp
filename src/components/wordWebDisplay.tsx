@@ -21,8 +21,9 @@ export function generateWebData(wordclouds: WordCloud[], words: Word[][]): webda
         id: `${words[i][j].text}/${i}`, // key format for word connections formatting
         label: words[i][j].text, 
         size: words[i][j].value,
-        fill: `hsl(${wordclouds[i].displayColorHue} ${wordclouds[i].displayColorSat}% ${(wordclouds[i].displayColorLit *0.5)}%)`,
-        data: { cloud: `${wordclouds[i].title} \n(${wordclouds[i].id})/[${wordclouds[i].owner}]`}
+        fill: `hsl(${wordclouds[i].displayColorHue}, ${wordclouds[i].displayColorSat}%, ${(wordclouds[i].displayColorLit *0.8)}%)`,
+        // fill: '#0284c7',
+        data: { cloud: `${wordclouds[i].title} \n(${wordclouds[i].owner}) / [${wordclouds[i].id}]`}
       })
       if (!Object.hasOwn(wordconnections, words[i][j].text)) {
         wordconnections[words[i][j].text] = [i]
@@ -89,7 +90,7 @@ export default function WordWeb({webnodes, weblinks}: {webnodes: GraphNode[], we
             <mesh>
               <circleGeometry args={[size, 32]} />
               <meshBasicMaterial
-                color={active ? '#b9b9b9' : color}
+                color={active ? '#7a7a7a' : color}
                 transparent
                 opacity={opacity}
               />

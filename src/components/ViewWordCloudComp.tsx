@@ -18,8 +18,8 @@ const WordCloudExaminer = ({wordclouddata, words, comments}: {wordclouddata: Wor
         FormattedWordCloudData={getFormattedData(words, wordclouddata.displayCount)}
         sizing={wordclouddata.displayScale}
         seed={wordclouddata.randomseed}
-        viewWidth={600}
-        viewHeight={600}
+        viewWidth={550}
+        viewHeight={550}
         color={`hsl(${wordclouddata.displayColorHue}, ${wordclouddata.displayColorSat}%, ${wordclouddata.displayColorLit}%)`}
         />
       </Row>
@@ -57,30 +57,36 @@ const WordCloudExaminer = ({wordclouddata, words, comments}: {wordclouddata: Wor
                 </Col>
               </Row>
             </Nav>
+            <hr/>
             <Row>
               <TabContent style={{ minHeight: '200px' }}>
                 <TabPane eventKey="desc">
-                  <Container className="p-2">
+                  <Container className="p-3">
                     <p className="text-wrap text-break">{wordclouddata.description}</p>
                   </Container>
                 </TabPane>
                 <TabPane eventKey="bib">
-                  <Container className="p-2">
+                  <Container className="p-3">
                     <p className="text-wrap text-break">{wordclouddata.bibliography}</p>
                   </Container>
                 </TabPane>
                 <TabPane eventKey="wordlist">
-                  <WordPaginate 
-                  words={words}
-                  sourceTotal={wordclouddata.sourceTotal}
-                  />
+                  <Container className='p-3'>
+                    <WordPaginate 
+                    words={words}
+                    sourceTotal={wordclouddata.sourceTotal}
+                    />
+                  </Container>
                 </TabPane>
                 <TabPane eventKey="analytics">
-                  <WordCloudAnalyticsPanel 
-                  analytics={anlytcs}
-                  wcdata={wordclouddata}
-                  words={words}
-                  />
+                  <Container className='p-3'>
+                    <WordCloudAnalyticsPanel 
+                    analytics={anlytcs}
+                    wcdata={wordclouddata}
+                    words={words}
+                    />
+                  </Container>
+                  
                 </TabPane>
                 <TabPane eventKey="comments">
                   <AddCommentForm wcid={wordclouddata.id}/>

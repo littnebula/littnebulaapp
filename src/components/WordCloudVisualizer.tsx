@@ -24,6 +24,7 @@ const WordCloudVisualizer = ({
   seed,
   viewWidth = 400,
   viewHeight = 400,
+  editable = true,
   color,
 }: {
   FormattedWordCloudData: Word[];
@@ -31,6 +32,7 @@ const WordCloudVisualizer = ({
   seed: number;
   viewWidth?: number;
   viewHeight?: number;
+  editable?: boolean;
   color: string;
 }) => {
   const [viewseed, setViewseed] = useState<number>(seed);
@@ -84,7 +86,7 @@ const WordCloudVisualizer = ({
                 cloudWords.map((w) => (
                   <a
                     key={w.text}
-                    href={`https://google.com/search?q=${encodeURIComponent(w.text?.toLowerCase() ?? '')}`}
+                    href={`https://google.com/search?q=${encodeURIComponent('definition of ' +w.text?.toLowerCase())}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{ cursor: 'pointer', textDecoration: 'none' }}
@@ -108,40 +110,43 @@ const WordCloudVisualizer = ({
           )}
         </Container>
         <Container>
-          <Row className='justify-content-start'>
-            <Col xs="auto">
-              <label 
-                htmlFor="my-slider" 
-                style={{minWidth: '90px'}}
-                >Seed: {viewseed}</label>
-              <input
-                id="my-slider"
-                type="range"
-                min={0}
-                max={100}
-                step={1}
-                value={viewseed}
-                onChange={(e) => setViewseed(Number(e.target.value))}
-                style={{accentColor: color, backgroundColor: '#0000'}}
-              />
-            </Col>
-            <Col>
-              <label 
-                htmlFor="my-slider" 
-                style={{minWidth: '90px'}}
-                >Scale: {viewsize}</label>
-              <input
-                id="my-slider"
-                type="range"
-                min={0.1}
-                max={5.0}
-                step={0.01}
-                value={viewsize}
-                onChange={(e) => setViewsize(Number(e.target.value))}
-                style={{accentColor: color, backgroundColor: '#0000'}}
-              />
-            </Col>
-          </Row>
+          {editable && (
+            <Row className='justify-content-start'>
+              <Col xs="auto">
+                <label 
+                  htmlFor="my-slider" 
+                  style={{minWidth: '90px'}}
+                  >Seed: {viewseed}</label>
+                <input
+                  id="my-slider"
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={viewseed}
+                  onChange={(e) => setViewseed(Number(e.target.value))}
+                  style={{accentColor: color, backgroundColor: '#0000'}}
+                />
+              </Col>
+              <Col>
+                <label 
+                  htmlFor="my-slider" 
+                  style={{minWidth: '90px'}}
+                  >Scale: {viewsize}</label>
+                <input
+                  id="my-slider"
+                  type="range"
+                  min={0.1}
+                  max={5.0}
+                  step={0.01}
+                  value={viewsize}
+                  onChange={(e) => setViewsize(Number(e.target.value))}
+                  style={{accentColor: color, backgroundColor: '#0000'}}
+                />
+              </Col>
+            </Row>
+          )}
+          
         </Container>
       </Card>
     </Container>

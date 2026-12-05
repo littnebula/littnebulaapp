@@ -197,7 +197,7 @@ const GraphDebugging = () => {
       <Row>
         <Card 
           className='darkcard1 d-flex mx-auto p-3 d-flex justify-content-center align-items-center flex-grow-1'
-          style={{height: '400px'}}
+          style={{minHeight: '400px'}}
         >
           <HorizBarChart data={bardata}/>
         </Card>
