@@ -57,7 +57,7 @@ const WordCloudExaminer = ({wordclouddata, words, comments}: {wordclouddata: Wor
               </Row>
             </Nav>
             <Row>
-              <TabContent>
+              <TabContent style={{ minHeight: '200px' }}>
                 <TabPane eventKey="desc">
                   <Container className="p-2">
                     <p className="text-wrap text-break">{wordclouddata.description}</p>
@@ -69,7 +69,6 @@ const WordCloudExaminer = ({wordclouddata, words, comments}: {wordclouddata: Wor
                   </Container>
                 </TabPane>
                 <TabPane eventKey="wordlist">
-                  {/* <WordListing words={words} /> */}
                   <WordPaginate 
                   words={words}
                   sourceTotal={wordclouddata.sourceTotal}
