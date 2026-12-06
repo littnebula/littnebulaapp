@@ -94,10 +94,10 @@ const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnaly
   const traitsData: number[] = []
   const massThresholds: number[] = [200, 700, 1600, 2800, 5000, 7000]
   let massTracker: number = 0;
-  // Focus: the steepness of the count distribution of cloud words 0; ~0.5 5: 4
-  traitsData.push(clamp(inverseLerp(0.1, 4.0, slope)) *5.0);
-  // Variety: percentage of unique words to total words; 0: <5%, 5: >= 70%
-  traitsData.push(clamp(inverseLerp(5, 70, analytics.uniquepercent)) *5.0);
+  // Focus: the steepness of the count distribution of cloud words 0; ~0.01 5: 6
+  traitsData.push(clamp(inverseLerp(0.01, 6.0, slope)) *5.0);
+  // Variety: percentage of unique words to total words; 0: <5%, 5: >= 88%
+  traitsData.push(clamp(inverseLerp(5, 88, analytics.uniquepercent)) *5.0);
   // Complexity: cloud average length - (0.4*word average length); 0: <= 1, 5 >= 17
   traitsData.push(clamp(inverseLerp(1.0, 12.0, (analytics.cloudcharavg - (0.4*analytics.wordcharavg)))) *5.0);
   // Mass: source text total word count; 0 <= 200, 1 <= 700, 2 <= 1600, 3 <= 2800, 4 <= 5000 5 <= 7000
@@ -123,27 +123,74 @@ const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnaly
       },
     ],
   };
-
+  const dataColor1: string = `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.4}%)`
+  const dataColor2: string = `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.6}%)`
+  const dataColor3: string = `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.5}% ${wcdata.displayColorLit *0.6}%)`
   return (
     <Container>
       <Row>
         <Col>
           <Row>
-            <p>Source Text Total Word Count: {analytics.totalwordcount}</p>
+            <p>
+              Source Text Total Word Count: 
+              <span  
+              className="badge fs-6 mx-2"
+              style={{ backgroundColor: dataColor1, color: '#ffffff' }}
+              >{analytics.totalwordcount}</span>
+              
+            </p>
           </Row>
           <Row>
-            <p>Unique Words: {analytics.uniquecount}, [{(analytics.uniquepercent).toFixed(3)}%]</p>
+            <p>
+              Unique Words:
+              <span  
+              className="badge fs-6 mx-2"
+              style={{ backgroundColor: dataColor1, color: '#ffffff' }}
+              >{analytics.uniquecount}</span>
+              <span  
+              className="badge fs-6 mx-2"
+              style={{ backgroundColor: dataColor2, color: '#ffffff' }}
+              >{(analytics.uniquepercent).toFixed(3)}%</span>
+            </p>
           </Row>
           <Row><hr/></Row>
           <Row>
-            <p>WordCloud Count: {analytics.cloudtotalvalue}, [{(analytics.cloudvaluepercent).toFixed(3)}%]</p>
+            <p>
+              WordCloud Count:
+              <span  
+              className="badge fs-6 mx-2"
+              style={{ backgroundColor: dataColor1, color: '#ffffff' }}
+              >{analytics.cloudtotalvalue}</span>
+              <span  
+              className="badge fs-6 mx-2"
+              style={{ backgroundColor: dataColor2, color: '#ffffff' }}
+              >{(analytics.cloudvaluepercent).toFixed(3)}%</span>
+            </p>
           </Row>
           <Row>
-            <p>Ignored Words Count: {analytics.ignoredvaluetotal}, [{(analytics.ignoredvaluepercent).toFixed(3)}%]</p>
+            <p>
+              Ignored Words Count:
+              <span  
+              className="badge fs-6 mx-2"
+              style={{ backgroundColor: dataColor1, color: '#ffffff' }}
+              >{analytics.ignoredvaluetotal}</span>
+              <span  
+              className="badge fs-6 mx-2"
+              style={{ backgroundColor: dataColor2, color: '#ffffff' }}
+              >{(analytics.ignoredvaluepercent).toFixed(3)}%</span>
+            </p>
           </Row>
           <Row>
-            <p>Remainder Count: {remainderCount}, 
-              [{(remainderPercent).toFixed(3)}%]
+            <p>
+              Remainder Count:
+              <span  
+              className="badge fs-6 mx-2"
+              style={{ backgroundColor: dataColor1, color: '#ffffff' }}
+              >{remainderCount}</span>
+              <span  
+              className="badge fs-6 mx-2"
+              style={{ backgroundColor: dataColor2, color: '#ffffff' }}
+              >{(remainderPercent).toFixed(3)}%</span>
             </p>
           </Row>
         </Col>
@@ -154,12 +201,35 @@ const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnaly
       <Row><hr/></Row>
       <Row>
         <Col>
-          <p>Average Cloud Word Value: {(analytics.cloudvalueavg).toFixed(3)} +/-{(analytics.cloudvaluestd).toFixed(3)}</p>
-          <p>Average Cloud Word Length: {(analytics.cloudcharavg).toFixed(3)} +/-{(analytics.cloudcharstd).toFixed(3)}</p>
+          <p>
+            Average Cloud Word Value:
+            <span  
+            className="badge fs-6 mx-2"
+            style={{ backgroundColor: dataColor3, color: '#ffffff' }}
+            >{(analytics.cloudvalueavg).toFixed(3)} +/-{(analytics.cloudvaluestd).toFixed(3)}</span>
+          </p>
+          <p>Average Cloud Word Length:
+            <span  
+            className="badge fs-6 mx-2"
+            style={{ backgroundColor: dataColor3, color: '#ffffff' }}
+            >{(analytics.cloudcharavg).toFixed(3)} +/-{(analytics.cloudcharstd).toFixed(3)}</span>
+          </p>
         </Col>
         <Col>
-          <p>Average Word Value: {(analytics.wordvalueavg).toFixed(3)} +/-{(analytics.wordvaluestd).toFixed(3)}</p>
-          <p>Average Word Length: {(analytics.wordcharavg).toFixed(3)} +/-{(analytics.wordcharstd).toFixed(3)}</p>
+          <p>
+            Average Word Value:
+            <span  
+            className="badge fs-6 mx-2"
+            style={{ backgroundColor: dataColor3, color: '#ffffff' }}
+            >{(analytics.wordvalueavg).toFixed(3)} +/-{(analytics.wordvaluestd).toFixed(3)}</span>
+          </p>
+          <p>
+            Average Word Length:
+            <span  
+            className="badge fs-6 mx-2"
+            style={{ backgroundColor: dataColor3, color: '#ffffff' }}
+            >{(analytics.wordcharavg).toFixed(3)} +/-{(analytics.wordcharstd).toFixed(3)}</span>
+          </p>
         </Col>
       </Row>
       <Row><hr/></Row>

@@ -28,7 +28,7 @@ interface CollectionFormValues {
 
 const AddCollectionForm = ({ wc }: { wc: WordCloud[] }) => {
   const [wcIds, setWCIds] = useState<number[]>([]);
-  const [selectedIcon, setSelectedIcon] = useState('cloud');
+  const [selectedIcon, setSelectedIcon] = useState('cloudy');
   const { data: session, status } = useSession();
 
   const currentUser = session?.user?.email || '';

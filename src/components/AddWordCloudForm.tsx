@@ -116,6 +116,7 @@ const AddWordCloudForm: React.FC = () => {
                         {...register('bibliography')}
                         className={`form-control ${errors.bibliography ? 'is-invalid' : ''} bg-dark text-light`}
                         rows={5}
+                        maxLength={3000}
                         id='biblioinput'
                       />
                       <div className="invalid-feedback">{errors.bibliography?.message}</div>
@@ -151,6 +152,7 @@ const AddWordCloudForm: React.FC = () => {
                         {...register('description')}
                         className={`form-control ${errors.description ? 'is-invalid' : ''} bg-dark text-light`}
                         rows={5}
+                        maxLength={3000}
                         id='descriptinput'
                       />
                       <div className="invalid-feedback">{errors.description?.message}</div>
@@ -179,7 +181,6 @@ const AddWordCloudForm: React.FC = () => {
                         setSelectedIcon(icon)
                         setValue('displayIcon', icon, { shouldValidate: true, shouldDirty: true });
                       }}
-                      
                       columns={12}
                     />
                   </Col>

@@ -10,9 +10,9 @@ For any text to be used in this upload file, the parser token (%%%) should be av
 to ensure parsing algorithm functions correctly, extra comments such as this one are allowed
 
 -------------------------------------------------------------------------
-Title: (max 200 characters) (Defaults to File name if no title found)
-Description (desc): (max 2000 characters) (Defaults to "No Description..." if none given)
-Bibliography (biblio): (max 2000 characters) (Defaults to "No Bibliography...")
+Title: (max 300 characters) (Defaults to File name if no title found)
+Description (desc): (max 3000 characters) (Defaults to "No Description..." if none given)
+Bibliography (biblio): (max 3000 characters) (Defaults to "No Bibliography...")
 Language (lang): valid options include {   (Defaults to en)
   'en': "English",
   'fr': "French",
@@ -41,7 +41,7 @@ Language (lang): valid options include {   (Defaults to en)
 }
 if choosing japanese, insert just ja without quotes, no extra capitalization or spaces
 
-Tags: topic titles separated by spaces (Default tags will be empty if none are given)
+Tags: (max 300 characters) topic titles separated by spaces (Default tags will be empty if none are given)
 Visibility (visib): PUBLIC, RESTRICTED, OR Private (Defaults to PRIVATE)
 
 Filter: None, IgnoreFiller, or RemoveFiller (Defaults to IgnoreFiller)

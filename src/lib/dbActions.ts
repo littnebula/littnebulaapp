@@ -3,9 +3,11 @@ import { VisibilityType, Prisma } from '@prisma/client';
 import { hash } from 'bcrypt';
 import { redirect } from 'next/navigation';
 import { prisma } from './prisma';
-import { FillerWordsRef, generateWordCloudData, WCGenData  } from './WordCloudActions';
+import { FillerWordsRef, generateWordCloudData, languageSet, WCGenData  } from './WordCloudActions';
 import { revalidatePath } from 'next/cache';
 import { ICON_DICTIONARY } from '@/components/DynamicIconDisplay';
+import { object } from 'yup';
+import { LetterAIcon } from 'lucide-react';
 
 
 /**
@@ -127,19 +129,22 @@ export async function uploadNewWordCloudFromFiles(data: {
     let vis: VisibilityType = 'PRIVATE';
     if (wc.visib === 'RESTRICTED') vis = 'RESTRICTED';
     else if (wc.visib === 'PUBLIC') vis = 'PUBLIC';
-
+    let languageid: string = 'en';
+    if (Object.keys(languageSet).includes(wc.lang)) {
+      languageid = wc.lang;
+    }
     return prisma.wordCloud.create({
       data: {
-        title: wc.title,
-        description: wc.desc,
-        language: wc.lang,
+        title: wc.title.slice(0, 300),
+        description: wc.desc.slice(0, 3000),
+        language: languageid,
         sourceTotal: wordCloudGenResult.totalwords,
         wordData: {
           create: wordsToBeAdded,
         },
         displayCount: 10,
-        bibliography: wc.biblio,
-        tags: wc.tags.split(' ').filter((str) => str.trim().length > 0),
+        bibliography: wc.biblio.slice(0, 3000),
+        tags: wc.tags.slice(0, 300).split(' ').filter((str) => str.trim().length > 0),
         visibility: vis,
         displayColorHue: Math.floor(Math.random() * 360),
         displayColorSat: Math.floor(Math.random() * 21 + 80),
@@ -446,6 +451,47 @@ export async function toggleWCBookmark(userId: number, wordcloudId: number) {
   }
 }
 
+export async function toggleCOLLBookmark(userId: number, collectionId: number) {
+  const existingBookmark = await prisma.bookmarkedColl.findUnique({
+    where: {
+      userId_collectionId: {
+        userId,
+        collectionId,
+      },
+    },
+  });
+
+  if (existingBookmark) {
+    await prisma.bookmarkedColl.delete({
+      where: {
+        userId_collectionId: {
+          userId,
+          collectionId,
+        },
+      },
+    });
+    await prisma.collection.update({
+      where: { id: collectionId },
+      data: {
+        bookmarks: { decrement: 1 },
+      },
+    });
+  } else {
+    await prisma.bookmarkedColl.create({
+      data: {
+        userId,
+        collectionId,
+      },
+    });
+    await prisma.wordCloud.update({
+      where: { id: collectionId },
+      data: {
+        bookmarks: { increment: 1 },
+      },
+    });
+  }
+}
+
 export async function createCollection(coll: {
   title: string;
   description: string;
@@ -536,6 +582,15 @@ export async function deleteCollection(id: number) {
   redirect('/myprofile');
 }
 
+export async function incrementCollectionViews(id: number) {
+  await prisma.collection.update({
+    where: { id },
+    data: {
+      views: { increment: 1 }
+    },
+  });
+}
+
 export async function revalidatepage(pagepath: string) {
   revalidatePath(pagepath);
 }
@@ -568,6 +623,41 @@ export async function recordWordCloudView(userId: number, wordcloudId: number) {
         userId,
         wordcloudId: {
           notIn: recentViews.map((v) => v.wordcloudId),
+        },
+      },
+    });
+  });
+}
+
+
+export async function recordCollectionView(userId: number, collectionId: number) {
+  await prisma.$transaction(async (tx) => {
+    // 1. Insert or bump timestamp (@updatedAt refreshes viewedAt automatically)
+    await tx.viewedColl.upsert({
+      where: {
+        userId_collectionId: { userId, collectionId },
+      },
+      update: { viewedAt: new Date() }, // @updatedAt still updates viewedAt on an empty update
+      create: {
+        userId,
+        collectionId,
+      },
+    });
+
+    // 2. Get the top 10 most recent wordcloudIds for this user
+    const recentViews = await tx.viewedColl.findMany({
+      where: { userId },
+      orderBy: { viewedAt: 'desc' },
+      take: 10,
+      select: { collectionId: true },
+    });
+
+    // 3. Delete any older entries for this user
+    await tx.viewedColl.deleteMany({
+      where: {
+        userId,
+        collectionId: {
+          notIn: recentViews.map((v) => v.collectionId),
         },
       },
     });
