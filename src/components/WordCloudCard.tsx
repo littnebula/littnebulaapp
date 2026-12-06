@@ -54,9 +54,11 @@ const WordCloudCard = ({
       style={{
         maxWidth: '400px',
         background: `linear-gradient(210deg, hsl(${displayColorHue}, ${displayColorSat * 0.6}%, 10%), #00000067)`,
-        border: '1px solid #b9b9b9',
+        border: '2px solid #b9b9b9',
         borderColor: `hsl(${displayColorHue}, ${(displayColorSat * 0.5)}%, ${(displayColorLit *0.8)}%)`,
         borderRadius: '0.375rem',
+        borderStyle: 'outset',
+
       }}
     >
       <Link

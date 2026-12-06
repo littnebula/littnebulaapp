@@ -676,3 +676,11 @@ function getStandardDeviation(values: number[], mean: number, useSample = false)
   return Math.sqrt(variance);
 }
 
+export const clamp = (val: number, min = 0, max = 1): number => 
+  Math.min(max, Math.max(min, val));
+
+export function inverseLerp(start: number, end: number, value: number): number {
+  if (start === end) return 0; // Prevent division by zero
+  return (value - start) / (end - start);
+}
+

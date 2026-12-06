@@ -1,5 +1,5 @@
 'use client';
-import { WCAnalytics } from "@/lib/WordCloudActions"
+import { clamp, inverseLerp, WCAnalytics } from "@/lib/WordCloudActions"
 import { Col, Container, Row } from "react-bootstrap"
 import PieChart from "./PieChartComponent";
 import { ChartData } from "chart.js";
@@ -91,16 +91,35 @@ const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnaly
     ],
   };
 
+  const traitsData: number[] = []
+  const massThresholds: number[] = [200, 700, 1600, 2800, 5000, 7000]
+  let massTracker: number = 0;
+  // Focus: the steepness of the count distribution of cloud words 0; ~1 5: 3
+  traitsData.push(clamp(inverseLerp(1.2, 3.0, slope)) *5.0);
+  // Variety: percentage of unique words to total words; 0: <20%, 5: >= 70%
+  traitsData.push(clamp(inverseLerp(20, 70, analytics.uniquepercent)) *5.0);
+  // Complexity: cloud average length - (0.4*word average length); 0: <= 5, 5 >= 17
+  traitsData.push(clamp(inverseLerp(4.5, 17.0, (analytics.cloudcharavg - (0.4*analytics.wordcharavg)))) *5.0);
+  // Mass: source text total word count; 0 <= 200, 1 <= 700, 2 <= 1600, 3 <= 2800, 4 <= 5000 5 <= 7000
+  for (let i = 1; i < massThresholds.length; i++) {
+    if (analytics.totalwordcount <= massThresholds[i]) {
+      massTracker += clamp(inverseLerp(massThresholds[i-1], massThresholds[i], analytics.totalwordcount))
+    } else { massTracker += 1 }
+  };
+  traitsData.push(massTracker);
+  // Sampling: percentage of words in cloud out of total; 0 < 10%, 5 >= 80%
+  traitsData.push(clamp(inverseLerp(10, 80, analytics.cloudvaluepercent)) *5.0)
+  
   const radardata: ChartData<"radar"> = {
     labels: ['Focus', 'Variety', 'Complexity', 'Mass', 'Sampling'],
     datasets: [
       {
-        label: "",
-        data: [1, 3, 3, 5, 2],
+        label: wcdata.title,
+        data: traitsData,
         backgroundColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.7}%)`,
         borderColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit}%)`,
         pointBackgroundColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit}%)`,
-        borderWidth: 2,
+        borderWidth: 1.5,
       },
     ],
   };
