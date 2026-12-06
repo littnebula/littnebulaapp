@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { prisma } from './prisma';
 import { FillerWordsRef, generateWordCloudData, WCGenData  } from './WordCloudActions';
 import { revalidatePath } from 'next/cache';
+import { ICON_DICTIONARY } from '@/components/DynamicIconDisplay';
 
 
 /**
@@ -92,6 +93,57 @@ export async function addNewWordCloud(wc: {
   await prisma.wordCloud.create({
     data: wcdata
   });
+}
+
+export async function uploadNewWordCloudFromFiles(data: { 
+  src: string; 
+  biblio: string;
+  lang: string;
+  title: string;
+  desc: string;
+  tags: string;
+  visib: string;
+  filter: string;
+  }[], owner: string, creatorId: number) {
+  const iconnames: string[] = Object.keys(ICON_DICTIONARY)
+  const createOperations = data.map((wc) => {
+    const wordCloudGenResult: WCGenData = generateWordCloudData(wc.src, wc.lang, wc.filter);
+    
+    const wordsToBeAdded: Prisma.WordCreateWithoutWordcloudInput[] = 
+      wordCloudGenResult.wordcloud.map((word) => ({
+        text: word.text,
+        value: word.value,
+      }));
+
+    let vis: VisibilityType = 'PRIVATE';
+    if (wc.visib === 'RESTRICTED') vis = 'RESTRICTED';
+    else if (wc.visib === 'PUBLIC') vis = 'PUBLIC';
+
+    return prisma.wordCloud.create({
+      data: {
+        title: wc.title,
+        description: wc.desc,
+        language: wc.lang,
+        sourceTotal: wordCloudGenResult.totalwords,
+        wordData: {
+          create: wordsToBeAdded,
+        },
+        displayCount: 10,
+        bibliography: wc.biblio,
+        tags: wc.tags.split(' ').filter((str) => str.trim().length > 0),
+        visibility: vis,
+        displayColorHue: Math.floor(Math.random() * 360),
+        displayColorSat: Math.floor(Math.random() * 21 + 80),
+        displayColorLit: Math.floor(Math.random() * 21 + 50),
+        displayIcon: iconnames[Math.floor(Math.random() * iconnames.length)],
+        owner: owner,
+        creatorId: creatorId,
+      },
+    });
+  });
+
+  // Execute all creates safely in a single transaction
+  await prisma.$transaction(createOperations);
 }
 
 export async function editWordCloud(wc: { 

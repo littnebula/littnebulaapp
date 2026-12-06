@@ -1,5 +1,5 @@
-%%%===
-Text between comment parser token "%%%===" and its mirror form will be ignored
+
+Text outside of designated parser tokens beginning/ending with "%%%" will be ignored
 This is a text file that can be used to upload some source text into
 LittNebula to be organized into a single Territory
 
@@ -11,9 +11,9 @@ to ensure parsing algorithm functions correctly, extra comments such as this one
 
 -------------------------------------------------------------------------
 Title: (max 200 characters) (Defaults to File name if no title found)
-Description: (max 2000 characters) (Defaults to "No Description..." if none given)
-Bibliography: (max 2000 characters) (Defaults to "No Bibliography...")
-Language: valid options include {   (Defaults to en)
+Description (desc): (max 2000 characters) (Defaults to "No Description..." if none given)
+Bibliography (biblio): (max 2000 characters) (Defaults to "No Bibliography...")
+Language (lang): valid options include {   (Defaults to en)
   'en': "English",
   'fr': "French",
   'de': "Generic German",
@@ -42,12 +42,15 @@ Language: valid options include {   (Defaults to en)
 if choosing japanese, insert just ja without quotes, no extra capitalization or spaces
 
 Tags: topic titles separated by spaces (Default tag will be (Unknown) if no valid tags given)
-Visibility: PUBLIC, RESTRICTED, OR Private (Defaults to PRIVATE)
+Visibility (visib): PUBLIC, RESTRICTED, OR Private (Defaults to PRIVATE)
 
-SourceText: no character limit but must not contain "src%%%" or else parser will terminate early,
+Filter: None, IgnoreFiller, or RemoveFiller (Defaults to IgnoreFiller)
+
+SourceText (src): no character limit but must not contain "%%%" with a "src" prefix or else parser will terminate early,
 leave Source text at the end for ease of use when modifying other territory properties 
-===%%%
 
+Only src is required to be not empty for the parser to successfully generate the territory, for all other
+options with default values, removing them from file will not break the upload procedure.
 
 ---------------------------------------
 %%%title
@@ -75,8 +78,12 @@ visib%%%
 
 tags%%%
 ---------------------------------------
+%%%filter
+IgnoreFiller
+filter%%%
+---------------------------------------
 %%%src
-
+Source Text Content Goes Here
 src%%%
 
 End of file, any text outside of the parser token boundries will be ignored by parser

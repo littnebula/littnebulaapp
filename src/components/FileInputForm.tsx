@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, ChangeEvent, useRef } from "react";
-import {FileText} from "lucide-react";
+import { FileText} from "lucide-react";
+import { Container, Col, Row } from "react-bootstrap";
+import { uploadNewWordCloudFromFiles } from "@/lib/dbActions";
 
-export default function MultiTxtUploader() {
+export default function MultiTxtUploader({userId, userEmail}: {userId: number, userEmail: string}) {
   const [fileContents, setFileContents] = useState<string[]>([]);
   const [fileNames, setFileNames] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -38,10 +40,11 @@ export default function MultiTxtUploader() {
 
   // Replace this body with your Server Action, fetch call, or custom logic
   async function processFiles(names: string[], contents: string[]) {
-    console.log("Names:", names);
-    console.log("Contents:", contents);
+    // console.log("Names:", names);
+    // console.log("Contents:", contents);
     // Example: Calling a Next.js Server Action or API route
     // await myServerAction(names, contents);
+    await uploadNewWordCloudFromFiles(fileParser(names, contents), userEmail, userId)
   }
 
   const handleSubmit = async () => {
@@ -60,7 +63,11 @@ export default function MultiTxtUploader() {
   };
 
   return (
-    <div>
+    <Container
+      className="p-4"
+      style={{minHeight: '500px'}}
+      >
+      
       <input
         ref={fileInputRef}
         type="file"
@@ -78,7 +85,14 @@ export default function MultiTxtUploader() {
         >
             Select Territory Data Files (.txt)
         </button>
-
+        <a
+            href="/TerritoryTemplate.txt"
+            download="template_starter.txt"
+            className="btn btn-primary"
+            style={{width: '300px', margin: '10px'}}
+            >
+            Download Territory Template
+        </a>
       {/* Display file icon and file name */}
       <ul
         style={{
@@ -116,28 +130,87 @@ export default function MultiTxtUploader() {
 
       {/* Submit button */}
       {fileNames.length > 0 && (
-        <div>
-          <button
-            type="button"
-            onClick={handleSubmit}
-            disabled={isSubmitting}
-            className="btn btn-success"
-            style={{ padding: "0.5rem 1rem", cursor: "pointer" }}
-            >
-            {isSubmitting ? "Processing..." : "Process Files"}
-            </button>
-        
-            <button
-            type="button"
-            onClick={handleClear}
-            disabled={isSubmitting}
-            className="btn btn-danger"
-            style={{ padding: "0.5rem 1rem", cursor: "pointer" }}
-            >
-            Clear Files
-            </button>
-        </div>
+        <Container>
+          <Row>
+            <Col>
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={isSubmitting}
+                className="btn btn-success"
+                style={{ padding: "0.5rem 1rem", cursor: "pointer" }}
+                >
+                {isSubmitting ? "Processing..." : "Process Files"}
+              </button>
+            </Col>
+            <Col>
+              <button
+                type="button"
+                onClick={handleClear}
+                disabled={isSubmitting}
+                className="btn btn-danger"
+                style={{ padding: "0.5rem 1rem", cursor: "pointer" }}
+                >
+                Clear Files
+              </button>
+            </Col>
+          </Row>
+        </Container>
       )}
-    </div>
+    </Container>
   );
+}
+
+interface territoryData {
+    title: string,
+    desc: string,
+    biblio: string,
+    visib: string,
+    lang: string,
+    tags: string,
+    filter: string,
+    src: string,
+}
+
+
+function fileParser(names: string[], contents: string[]): territoryData[] {
+  const parsingtokens: string[] = [
+    'title',
+    'desc',
+    'biblio',
+    'lang',
+    'visib',
+    'tags',
+    'filter',
+    'src'
+  ]
+  const result: territoryData[] = []
+  let startIndex: number = 0;
+  let endIndex: number = 0;
+  for (let i = 0; i < names.length; i++) {
+    const newdata: territoryData = {
+      title: names[i].trim().slice(0, -4),
+      desc: 'No Description...',
+      biblio: 'No Bibliography...',
+      lang: 'en',
+      visib: 'PRIVATE',
+      filter: 'IgnoreFiller',
+      tags: '',
+      src: ''
+    }
+    parsingtokens.forEach((token) => {
+      startIndex = contents[i].indexOf(`%%%${token}`);
+      if (startIndex !== -1) {
+        endIndex = contents[i].indexOf(`${token}%%%`)
+        if (endIndex !== -1) {
+          const text: string = contents[i].slice(startIndex +token.length +3, endIndex).trim()
+          if (text.length !== 0) {newdata[token as keyof territoryData] = text}
+          console.log(text)
+          console.log(`S:${startIndex}, E:${endIndex}`)
+        }
+      }
+    })
+    result.push(newdata);
+  }
+  return result;
 }

@@ -12,6 +12,7 @@ import { getSupportedLocales, languageSet } from '@/lib/WordCloudActions';
 import { JSX } from 'react/jsx-runtime';
 import { useState } from 'react';
 import IconSelect from './IconSelectForm';
+import Link from 'next/link';
 
 const onSubmit = async (data: { 
   sourceText: string; 
@@ -285,6 +286,14 @@ const AddWordCloudForm: React.FC = () => {
                       <Button type="button" onClick={() => reset()} variant="warning" className="float-right">
                         Reset
                       </Button>
+                    </Col>
+                    <Col>
+                      <Link 
+                      className='btn btn-success'
+                      href="/addByFiles"
+                      >
+                        Add Many Territories
+                      </Link>
                     </Col>
                   </Row>
                 </Form.Group>
