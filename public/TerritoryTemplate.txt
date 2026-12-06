@@ -41,7 +41,7 @@ Language (lang): valid options include {   (Defaults to en)
 }
 if choosing japanese, insert just ja without quotes, no extra capitalization or spaces
 
-Tags: topic titles separated by spaces (Default tag will be (Unknown) if no valid tags given)
+Tags: topic titles separated by spaces (Default tags will be empty if none are given)
 Visibility (visib): PUBLIC, RESTRICTED, OR Private (Defaults to PRIVATE)
 
 Filter: None, IgnoreFiller, or RemoveFiller (Defaults to IgnoreFiller)

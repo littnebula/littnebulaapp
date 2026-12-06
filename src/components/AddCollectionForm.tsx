@@ -13,6 +13,7 @@ import { createCollection } from '@/lib/dbActions';
 import { CreateCollectionSchema } from '@/lib/validationSchemas';
 import CheckboxWCForm, { CheckboxOption } from './CheckboxWCSelector';
 import IconSelect from './IconSelectForm';
+import Link from 'next/link';
 
 interface CollectionFormValues {
   title: string;
@@ -205,8 +206,11 @@ const AddCollectionForm = ({ wc }: { wc: WordCloud[] }) => {
 
                 <Form.Group className="form-group">
                   <Row className="pt-3">
-                    <Col>
-                      <Button type="submit" variant="primary">
+                    <Col xs='auto'>
+                      <Button 
+                      type="submit" 
+                      variant="primary"
+                      >
                         Add Cluster
                       </Button>
                     </Col>
@@ -215,10 +219,17 @@ const AddCollectionForm = ({ wc }: { wc: WordCloud[] }) => {
                         type="button"
                         onClick={handleReset}
                         variant="warning"
-                        className="float-end"
                       >
                         Reset
                       </Button>
+                    </Col>
+                    <Col>
+                      <Link 
+                      className='btn btn-success float-end'
+                      href="/addByFiles"
+                      >
+                        Add Many Territories
+                      </Link>
                     </Col>
                   </Row>
                 </Form.Group>

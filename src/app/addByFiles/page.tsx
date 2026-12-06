@@ -1,7 +1,6 @@
 import { loggedInProtectedPage } from '@/lib/page-protection';
-import AddWordCloudForm from '@/components/AddWordCloudForm';
 import { auth } from '@/lib/auth';
-import { Card, Container, Row } from 'react-bootstrap';
+import { Card, Container } from 'react-bootstrap';
 import MultiTxtUploader from '@/components/FileInputForm';
 
 const AddWordCloudsByFilepage = async () => {
@@ -17,7 +16,7 @@ const AddWordCloudsByFilepage = async () => {
   // console.log(session)
   return (
     <main>
-      <Container className='m-8 p-8'>
+      <Container className='my-6 p-6' style={{marginTop: '50px', marginBottom: '50px'}}>
         <Card 
         className='darkcard1 p-8'
         >

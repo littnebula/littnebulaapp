@@ -16,7 +16,7 @@ export function generateWebData(wordclouds: WordCloud[], words: Word[][]): webda
   const wordconnections: Record<string, number[]> = {}
   // { id: 'central', label: 'Ocean', size: 20, fill: '#0284c7', data: { cloud: `Title (0)`} },
   for (let i = 0; i < wordclouds.length; i++) {
-    for (let j = 0; j < words[i].length; j++) {
+    for (let j = 0; j < Math.min(wordclouds[i].displayCount, words[i].length); j++) {
       result.nodes.push({ 
         id: `${words[i][j].text}/${i}`, // key format for word connections formatting
         label: words[i][j].text, 

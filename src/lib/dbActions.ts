@@ -104,7 +104,16 @@ export async function uploadNewWordCloudFromFiles(data: {
   tags: string;
   visib: string;
   filter: string;
-  }[], owner: string, creatorId: number) {
+  }[], 
+  owner: string, 
+  creatorId: number,
+  colldata?: {
+    title: string,
+    desc: string,
+    visib: string,
+    trends: string,
+  },
+  ) {
   const iconnames: string[] = Object.keys(ICON_DICTIONARY)
   const createOperations = data.map((wc) => {
     const wordCloudGenResult: WCGenData = generateWordCloudData(wc.src, wc.lang, wc.filter);
@@ -143,7 +152,37 @@ export async function uploadNewWordCloudFromFiles(data: {
   });
 
   // Execute all creates safely in a single transaction
-  await prisma.$transaction(createOperations);
+  const createdWordClouds = await prisma.$transaction(createOperations);
+  
+  if (colldata) {
+    // use word clouds reference to place into a batch
+    let vis: VisibilityType = 'PRIVATE';
+    if (colldata.visib === 'RESTRICTED') vis = 'RESTRICTED';
+    else if (colldata.visib === 'PUBLIC') vis = 'PUBLIC';
+    await prisma.collection.create({
+      data: {
+        title: colldata.title,
+        description: colldata.desc,
+        visibility: vis,
+        dataset: {
+          create: createdWordClouds.map((wc) => ({
+            wordcloud: {
+              connect: { id: wc.id }
+            }
+          }))
+        },
+        trendingWords: colldata.trends.trim().toUpperCase().split(' ').filter((str) => str.trim().length > 0),
+        
+        displayColorHue: Math.floor(Math.random() * (359 - 0 + 1)),
+        displayColorSat: Math.floor(Math.random() * (100 - 80 + 1) + 80),
+        displayColorLit: Math.floor(Math.random() * (70 - 50 + 1) + 50),
+
+        owner: owner,
+        userId: creatorId,
+      }
+    });
+  }
+  
 }
 
 export async function editWordCloud(wc: { 

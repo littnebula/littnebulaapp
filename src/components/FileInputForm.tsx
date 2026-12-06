@@ -4,11 +4,17 @@ import { useState, ChangeEvent, useRef } from "react";
 import { FileText} from "lucide-react";
 import { Container, Col, Row } from "react-bootstrap";
 import { uploadNewWordCloudFromFiles } from "@/lib/dbActions";
+import Form from 'react-bootstrap/Form';
 
 export default function MultiTxtUploader({userId, userEmail}: {userId: number, userEmail: string}) {
   const [fileContents, setFileContents] = useState<string[]>([]);
   const [fileNames, setFileNames] = useState<string[]>([]);
+  const [clusterTog, setClusterTog] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [colltitle, setcolltitle] = useState<string>('New Cluster');
+  const [colldesc, setcolldesc] = useState<string>('New Cluster Description');
+  const [collvis, setcollvis] = useState<string>('PUBLIC');
+  const [colltrends, setcolltrends] = useState<string>('CLUSTER');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -33,6 +39,7 @@ export default function MultiTxtUploader({userId, userEmail}: {userId: number, u
   const handleClear = () => {
     setFileNames([]);
     setFileContents([]);
+    setClusterTog(false)
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -42,9 +49,25 @@ export default function MultiTxtUploader({userId, userEmail}: {userId: number, u
   async function processFiles(names: string[], contents: string[]) {
     // console.log("Names:", names);
     // console.log("Contents:", contents);
-    // Example: Calling a Next.js Server Action or API route
-    // await myServerAction(names, contents);
-    await uploadNewWordCloudFromFiles(fileParser(names, contents), userEmail, userId)
+    // empty input handling
+    if (colltitle.trim().length == 0) { setcolltitle('New Cluster') }
+    if (colldesc.trim().length == 0) { setcolldesc('New Cluster Description') }
+    if (colltrends.trim().length == 0) { setcolltrends('CLUSTER') }
+
+    if (clusterTog && names.length > 1) {
+      await uploadNewWordCloudFromFiles(fileParser(names, contents), 
+      userEmail, 
+      userId,
+      {
+        title: colltitle,
+        desc: colldesc,
+        visib: collvis,
+        trends: colltrends
+      })
+    } else {
+      await uploadNewWordCloudFromFiles(fileParser(names, contents), userEmail, userId)
+    }
+    
   }
 
   const handleSubmit = async () => {
@@ -127,12 +150,78 @@ export default function MultiTxtUploader({userId, userEmail}: {userId: number, u
             </li>
         ))}
         </ul>
-
+      <hr/>
+      {fileNames.length > 1 && (
+        <Col className='mx-4'>
+          <Form.Check
+            type="checkbox"
+            label='Cluster New Territories'
+            checked={clusterTog}
+            onChange={() => setClusterTog(!clusterTog)}
+          />
+        </Col>
+      )}
+      {clusterTog && fileNames.length > 1 && (
+        <Container>
+          <Row className='m-4' xs='auto'>
+            <Form.Group>
+              <Form.Label>Visibility</Form.Label>
+              <Form.Select
+                className='bg-dark text-light'
+                defaultValue={collvis}
+                onChange={(e) => setcollvis(e.target.value)}
+              >
+                <option value="PUBLIC">Public</option>
+                <option value="RESTRICTED">Restricted</option>
+                <option value="PRIVATE">Private</option>
+              </Form.Select>
+            </Form.Group>
+          </Row>
+          <Row className='m-4'>
+            <Form.Group controlId="ClusterTitleInput">
+              <Form.Label>Cluster Title</Form.Label>
+              <Form.Control
+                type="text"
+                placeholder="Default: New Cluster"
+                value={colltitle}
+                onChange={(e) => setcolltitle(e.target.value)}
+                className="bg-dark text-light"
+              />
+            </Form.Group>
+          </Row>
+          <Row className='m-4'>
+            <Form.Group controlId="ClusterTitleInput">
+              <Form.Label>Description</Form.Label>
+              <Form.Control
+                as="textarea"
+                rows={5}
+                placeholder="Default: New Cluster Description"
+                value={colldesc}
+                onChange={(e) => setcolldesc(e.target.value)}
+                className="bg-dark text-light"
+              />
+            </Form.Group>
+          </Row>
+          <Row className='m-4'>
+            <Form.Group controlId="ClusterTitleInput">
+              <Form.Label>Trend Words</Form.Label>
+              <Form.Control
+                type="text"
+                placeholder="Default: CLUSTER"
+                value={colltrends}
+                onChange={(e) => setcolltrends(e.target.value)}
+                className="bg-dark text-light"
+              />
+            </Form.Group>
+          </Row>
+        </Container>
+      )}
+      <hr/>
       {/* Submit button */}
       {fileNames.length > 0 && (
         <Container>
           <Row>
-            <Col>
+            <Col xs="auto">
               <button
                 type="button"
                 onClick={handleSubmit}
@@ -155,6 +244,7 @@ export default function MultiTxtUploader({userId, userEmail}: {userId: number, u
               </button>
             </Col>
           </Row>
+          
         </Container>
       )}
     </Container>
@@ -201,7 +291,7 @@ function fileParser(names: string[], contents: string[]): territoryData[] {
     parsingtokens.forEach((token) => {
       startIndex = contents[i].indexOf(`%%%${token}`);
       if (startIndex !== -1) {
-        endIndex = contents[i].indexOf(`${token}%%%`)
+        endIndex = contents[i].indexOf(`${token}%%%`, startIndex)
         if (endIndex !== -1) {
           const text: string = contents[i].slice(startIndex +token.length +3, endIndex).trim()
           if (text.length !== 0) {newdata[token as keyof territoryData] = text}
