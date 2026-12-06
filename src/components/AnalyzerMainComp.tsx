@@ -52,6 +52,7 @@ const AnalyzerMainComponent = ({
   mergeWCBuffer.displayColorHue /= wordclouds.length;
   mergeWCBuffer.displayColorSat /= wordclouds.length;
   mergeWCBuffer.displayColorLit /= wordclouds.length;
+  mergeWCBuffer.randomseed /= wordclouds.length;
   const allwordSet: Word[] = structuredClone(words[0]);
   for (let i = 1; i < words.length; i++) {
     for (let j = 0; j < words[i].length; j++) {

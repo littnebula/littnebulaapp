@@ -39,7 +39,7 @@ const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnaly
   const ignoredSctrpoints: DataPoint[] = [];
   const cloudSctrpoints: DataPoint[] = [];
   const remainderpoints: DataPoint[] = [];
-  for (let i = words.length -1; i >= 0 ; i--) {
+  for (let i = 0; i < words.length; i++) {
     if (words[i].value < 0) {
       ignoredSctrpoints.push({x: words.length -1 -i, y: Math.abs(words[i].value)});
     } else if (i < Math.min(wcdata.displayCount, words.length)) {
@@ -49,8 +49,13 @@ const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnaly
     }
   }
   const trendlinedata: DataPoint[] = calculateBestFitLine(cloudSctrpoints);
-  const slope: number = (trendlinedata[1].y - trendlinedata[0].y) / (trendlinedata[1].x - trendlinedata[0].x);
-  const y_int: number = (trendlinedata[0].y -(slope *trendlinedata[0].x))
+  let slope: number = 0.000
+  let y_int: number = 0.000
+  if (trendlinedata.length == 2) {
+    slope = (trendlinedata[1].y - trendlinedata[0].y) / (trendlinedata[1].x - trendlinedata[0].x);
+    y_int = (trendlinedata[0].y -(slope *trendlinedata[0].x));
+  }
+ 
 //   console.log(trendlinedata);
   const trendedscatterdata: ChartData<'scatter' | 'line', DataPoint[]> = {
     datasets: [
