@@ -64,7 +64,7 @@ export default function RadarChart({
     scales: {
       r: {
         beginAtZero: true,
-        max: 10,
+        max: 5,
         // 1. Outer category labels (e.g., "Frontend", "Backend")
         pointLabels: {
           display: true,
@@ -85,7 +85,7 @@ export default function RadarChart({
         // 4. Scale numbers (0, 1, 2... 10)
         ticks: {
           display: true,
-          stepSize: 2,
+          stepSize: 1,
           color: "#dadada",
           backdropColor: "transparent", // Removes the default white pill behind numbers
         },
