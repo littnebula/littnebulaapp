@@ -1,4 +1,5 @@
 // Functions that operate on data to generate or modify word cloud data
+import { calculateBestFitLine, DataPoint } from "@/components/ScatterPlotComponent";
 import { Word, WordCloud } from "@prisma/client";
 
 export const languageSet: Record<string, string> = {
@@ -592,6 +593,8 @@ export interface WCAnalytics {
   ignoredvaluetotal: number,
   ignoredvalueavg: number,
   ignoredvaluepercent: number,
+
+  cloudslope: number,
 }
 
 export function getWordCloudAnalyticData(wc: WordCloud, words: Word[]): WCAnalytics {
@@ -616,6 +619,8 @@ export function getWordCloudAnalyticData(wc: WordCloud, words: Word[]): WCAnalyt
     ignoredvaluetotal: 0,
     ignoredvalueavg: 0,
     ignoredvaluepercent: 0,
+
+    cloudslope: 0,
   }
   const cloudWordsCount: number =  Math.min(wc.displayCount, words.length);
   const valueTrack: number[] = [];
@@ -652,6 +657,13 @@ export function getWordCloudAnalyticData(wc: WordCloud, words: Word[]): WCAnalyt
     result.ignoredvalueavg = result.ignoredvaluetotal / ignoredTrack.length;
   }
   result.ignoredvaluepercent = result.ignoredvaluetotal / wc.sourceTotal * 100;
+
+  const cloudpoints: DataPoint[] = words.slice(0, cloudWordsCount).map((w, i) => ({x: cloudWordsCount -1 -i, y: Math.abs(w.value)}))
+  const trendlinedata: DataPoint[] = calculateBestFitLine(cloudpoints);
+  if (trendlinedata.length == 2) {
+    result.cloudslope = (trendlinedata[1].y - trendlinedata[0].y) / (trendlinedata[1].x - trendlinedata[0].x);
+  }
+
   return result;
 }
 

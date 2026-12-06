@@ -94,7 +94,7 @@ const WordCloudVisualizer = ({
                       disablelinks 
                       ? undefined 
                       : `https://google.com/search?q=${encodeURIComponent(
-                        w.annotation?.trim() ? w.annotation : `definition of ${w.annotation?.toLowerCase()}`
+                        w.annotation?.trim() ? w.annotation : `definition of ${w.text?.toLowerCase()}`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"

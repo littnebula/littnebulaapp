@@ -100,7 +100,7 @@ const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnaly
   const massThresholds: number[] = [200, 700, 1600, 2800, 5000, 7000]
   let massTracker: number = 0;
   // Focus: the steepness of the count distribution of cloud words 0; ~0.01 5: 6
-  traitsData.push(clamp(inverseLerp(0.01, 6.0, slope)) *5.0);
+  traitsData.push(clamp(inverseLerp(0.01, 6.0, analytics.cloudslope)) *5.0);
   // Variety: percentage of unique words to total words; 0: <5%, 5: >= 88%
   traitsData.push(clamp(inverseLerp(5, 88, analytics.uniquepercent)) *5.0);
   // Complexity: cloud average length - (0.4*word average length); 0: <= 1, 5 >= 17

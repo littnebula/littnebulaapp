@@ -24,7 +24,7 @@ const WordCloudExaminer = ({wordclouddata, words, comments}: {wordclouddata: Wor
         />
       </Row>
       <Row>
-        <Card className="my-1 darkcard1">
+        <Card className="my-2 p-2 darkcard1">
           <Row>
             <Col>
               <p className="fs-4">{wordclouddata.views} Views</p>
@@ -37,7 +37,7 @@ const WordCloudExaminer = ({wordclouddata, words, comments}: {wordclouddata: Wor
       </Row>
       <Row>
         <Card className="p-2 darkcard1">
-          <TabContainer defaultActiveKey="desc">
+          <TabContainer defaultActiveKey="analytics">
             <Nav variant="pills" className="gray-pills">
               <Row>
                 <Col>

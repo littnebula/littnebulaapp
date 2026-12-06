@@ -182,6 +182,16 @@ const AnalyzerMainComponent = ({
         </TabContainer>
       </Card>
       <hr/>
+      <Card className="my-2 p-2 darkcard1">
+        <Row>
+          <Col>
+            <p className="fs-4">{collData.views} Views</p>
+          </Col>
+          <Col>
+            <p className="fs-4">{collData.bookmarks} Bookmarks</p>
+          </Col>
+        </Row>
+      </Card>
       <Card className="p-2 darkcard1">
         <TabContainer defaultActiveKey="desc">
           <Nav variant="pills" className="gray-pills">
