@@ -8,13 +8,16 @@ import AnalyzerMainComponent from '@/components/AnalyzerMainComp';
 import Link from 'next/link';
 import { PencilSquare } from 'react-bootstrap-icons';
 import { stringToHslColor } from '@/lib/WordCloudActions';
+import DynamicIcon from '@/components/DynamicIconDisplay';
+import { incrementCollectionViews, recordCollectionView } from '@/lib/dbActions';
+import { BookmarkToggleButton } from '@/components/BookmarkToggleButton';
 
 export default async function AnalyzeCollection({ params }: { params: { id: string | string[] } }) {
   const { id } = await params;
   // Protect the page, only logged in users can access it.
   const session = await auth();
   const currentUser: string = session?.user?.email || ' ';
-  // const currentUserId: number = +(session?.user?.id || '0');
+  const currentUserId: number = +(session?.user?.id || '0');
   const collectionId: number = +id;
   const collectionResult = await prisma.collection.findUnique({
     where: { id: collectionId},
@@ -35,11 +38,17 @@ export default async function AnalyzeCollection({ params }: { params: { id: stri
     return notFound();
   }
   const { dataset, comments, ...collection } = collectionResult;
+  const creatorData = await prisma.user.findUnique({
+    where: { id: collection.userId }
+  })
+  const { displayColorHue: h = 0, displayColorSat: s = 0, displayColorLit: l = 0 } = creatorData ?? {};
+  const creatorColor = `hsla(${h} ${s}% ${l *0.7}% /${30}%)`;
   const wordclouds = dataset.map((item) => item.wordcloud);
   const words: Word[][] = dataset.map((item) => item.wordcloud.wordData)
   // console.log(collection)
   const isOwner: boolean = collection.owner === currentUser;
-  if (collection.visibility == VisibilityType.PRIVATE && !isOwner) {
+  const isEditor: boolean = collection.editors.includes(currentUser);
+  if (collection.visibility == VisibilityType.PRIVATE && currentUser !== collection.owner && !isEditor) {
     return NotAuthorized();
   }
   
@@ -48,6 +57,22 @@ export default async function AnalyzeCollection({ params }: { params: { id: stri
     alltags.push(...wc.tags);
   });
 
+  const bookmarkFound = await prisma.bookmarkedColl.findUnique({
+    where: {
+      userId_collectionId: {
+        userId: currentUserId,
+        collectionId: collectionId
+      }
+    }
+  })
+
+  if (!(currentUser == collection.owner || isEditor)) {
+    incrementCollectionViews(collectionId);
+  }
+  if (currentUser !== ' ') {
+    recordCollectionView(currentUserId, collectionId);
+  }
+
   return (
     <main>
       <Container>
@@ -55,17 +80,24 @@ export default async function AnalyzeCollection({ params }: { params: { id: stri
         <Card id='darkcard1' className='p-3 my-2'>
           <Row>
             <Col>
-              <h2>{collection.title}</h2>
-              {/* <h5>[{[...new Set(alltags)].join('] [')}]</h5> */}
-              {[...new Set(alltags)].map((tag) => (
-                <span 
-                key={tag} 
-                className="badge fs-6"
-                style={{ backgroundColor: stringToHslColor(tag, 70, 40), color: '#ffffff' }}
-                >
-                  {tag}
-                </span>
-              ))}
+              <h1 className="text-wrap text-break">{collection.title}</h1>
+              <hr/>
+            </Col>
+          </Row>
+          <Row>
+            <Col>
+              <Link href={`/user/${collection.userId}`} className="text-decoration-none">
+                <Card 
+                className='px-2'
+                style={{backgroundColor: creatorColor, borderColor: creatorColor, width: 'fit-content'}}>
+                  <span className='text-white' >
+                    <DynamicIcon
+                    name={creatorData?.displayIcon || 'user'}
+                    size={30}/>
+                    {collection.owner}
+                  </span>
+                </Card>
+              </Link>
             </Col>
             <Col className='d-flex justify-content-end align-items-center col-md-2'>
               {(isOwner) && (
@@ -77,6 +109,26 @@ export default async function AnalyzeCollection({ params }: { params: { id: stri
                 <PencilSquare/> Edit
                 </Link>
               )}
+              {(session?.user) && (
+                <BookmarkToggleButton 
+                userId={currentUserId}
+                collectionId={collectionId}
+                initialIsBookmarked={bookmarkFound? true : false}
+                />
+              )}
+            </Col>
+          </Row>
+          <Row>
+            <Col>
+              {[...new Set(alltags)].map((tag) => (
+                <span 
+                key={tag} 
+                className="badge fs-6"
+                style={{ backgroundColor: stringToHslColor(tag, 70, 40), color: '#ffffff' }}
+                >
+                  {tag}
+                </span>
+              ))}
             </Col>
           </Row>
         </Card>

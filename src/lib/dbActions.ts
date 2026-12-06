@@ -483,7 +483,7 @@ export async function toggleCOLLBookmark(userId: number, collectionId: number) {
         collectionId,
       },
     });
-    await prisma.wordCloud.update({
+    await prisma.collection.update({
       where: { id: collectionId },
       data: {
         bookmarks: { increment: 1 },
