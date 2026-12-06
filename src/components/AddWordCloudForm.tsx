@@ -277,7 +277,7 @@ const AddWordCloudForm: React.FC = () => {
                 <input type="hidden" {...register('displayIcon')} value={selectedIcon} />
                 <Form.Group className="form-group">
                   <Row className="pt-3">
-                    <Col>
+                    <Col xs='auto'>
                       <Button type="submit" variant="primary">
                         Add Territory
                       </Button>
@@ -289,7 +289,7 @@ const AddWordCloudForm: React.FC = () => {
                     </Col>
                     <Col>
                       <Link 
-                      className='btn btn-success'
+                      className='btn btn-success float-end'
                       href="/addByFiles"
                       >
                         Add Many Territories
