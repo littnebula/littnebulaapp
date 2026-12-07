@@ -5,7 +5,6 @@ import { Card, Col, Container, Nav, Row, TabContainer, TabContent, TabPane } fro
 import WordCloudCard from "@/components/WordCloudCard";
 import CollectionCard from "./CollectionCard";
 import { truncateString } from "@/lib/WordCloudActions";
-import DynamicIcon from "./DynamicIconDisplay";
 
 const UserDashboard = ({
     ownedwc, 

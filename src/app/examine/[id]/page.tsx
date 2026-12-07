@@ -10,7 +10,7 @@ import Link from "next/link";
 import { PencilSquare } from 'react-bootstrap-icons';
 import { BookmarkToggleButton } from '@/components/BookmarkToggleButton';
 import { stringToHslColor } from '@/lib/WordCloudActions';
-import DynamicIcon from '@/components/DynamicIconDisplay';
+import UserProfileLink from '@/components/UserProfileLink';
 
 
 export default async function ExamineWordCloud({ params }: { params: { id: string | string[] } }) {
@@ -25,15 +25,12 @@ export default async function ExamineWordCloud({ params }: { params: { id: strin
       id: wcID,
     },
   });
-  if (!wordcloud) {
-    return notFound();
-  }
+  if (!wordcloud) { return notFound() }
   const creatorData = await prisma.user.findUnique({
     where: { id: wordcloud.creatorId }
   })
+  if (!creatorData) { return notFound() }
   // console.log(wordcloud.creatorId)
-  const { displayColorHue: h = 0, displayColorSat: s = 0, displayColorLit: l = 0 } = creatorData ?? {};
-  const creatorColor = `hsla(${h} ${s}% ${l *0.7}% /${30}%)`;
   const isEditor: boolean = wordcloud.editors.includes(currentUser);
   if (wordcloud.visibility == VisibilityType.PRIVATE && currentUser !== wordcloud.owner && !isEditor) {
     return NotAuthorized();
@@ -75,18 +72,11 @@ export default async function ExamineWordCloud({ params }: { params: { id: strin
             <Col>
               <h1 className="text-wrap text-break">{wordcloud.title}</h1>
               <hr/>
-              <Link href={`/user/${wordcloud.creatorId}`} className="text-decoration-none">
-                <Card 
-                className='px-2'
-                style={{backgroundColor: creatorColor, borderColor: creatorColor, width: 'fit-content'}}>
-                  <span className='text-white' >
-                    <DynamicIcon 
-                    name={creatorData?.displayIcon || 'user'}
-                    size={30}/>
-                    {wordcloud.owner}
-                  </span>
-                </Card>
-              </Link>
+              <UserProfileLink 
+              userData={creatorData} 
+              fontsize={16}
+              icosize={24}
+              />
             </Col>
           </Row>
           <Row>

@@ -15,13 +15,13 @@ const UserProfileLink = ({
   fontsize?: number,
   icosize?: number
   }) => {
-  const userColor: string = `hsl(${userData.displayColorHue} ${userData.displayColorSat}% ${userData.displayColorLit}%)`
-  const userColorfaded: string = `hsla(${userData.displayColorHue}, ${userData.displayColorSat}%, ${userData.displayColorLit}%, 30%)`
+  const { displayColorHue: h = 0, displayColorSat: s = 0, displayColorLit: l = 0 } = userData ?? {};
+  const userColor = `hsla(${h} ${s}% ${l *0.7}% /${40}%)`;
   return (
     <Link href={`/user/${userData.id}`} className="text-decoration-none">
         <Card
         className='px-2 py-1'
-        style={{backgroundColor: userColorfaded, borderColor: userColor, width: 'fit-content'}}>
+        style={{backgroundColor: userColor, borderColor: userColor, width: 'fit-content'}}>
         <span className='text-white' style={{fontSize:`${fontsize}px`}} >
             <DynamicIcon
             name={userData.displayIcon || 'user'}
