@@ -5,7 +5,9 @@ import { redirect } from 'next/navigation';
 import { prisma } from './prisma';
 import { FillerWordsRef, generateWordCloudData, languageSet, WCGenData  } from './WordCloudActions';
 import { revalidatePath } from 'next/cache';
-import { ICON_DICTIONARY } from '@/components/DynamicIconDisplay';
+import { auth } from '@/lib/auth';
+import { adminProtectedPage } from '@/lib/page-protection';
+
 
 
 /**
@@ -631,37 +633,34 @@ export async function recordWordCloudView(userId: number, wordcloudId: number) {
   });
 }
 
+// Report function
+export async function addReportComment(formData: FormData) {
+  const session = await auth();
 
-export async function recordCollectionView(userId: number, collectionId: number) {
-  await prisma.$transaction(async (tx) => {
-    // 1. Insert or bump timestamp (@updatedAt refreshes viewedAt automatically)
-    await tx.viewedColl.upsert({
-      where: {
-        userId_collectionId: { userId, collectionId },
-      },
-      update: { viewedAt: new Date() }, // @updatedAt still updates viewedAt on an empty update
-      create: {
-        userId,
-        collectionId,
-      },
-    });
+  adminProtectedPage(
+    session as {
+      user: { email: string; id: string; name: string };
+    } | null,
+  );
 
-    // 2. Get the top 10 most recent wordcloudIds for this user
-    const recentViews = await tx.viewedColl.findMany({
-      where: { userId },
-      orderBy: { viewedAt: 'desc' },
-      take: 10,
-      select: { collectionId: true },
-    });
+  const reportId = Number(formData.get('reportId'));
+  const comment = String(formData.get('comment') || '').trim();
 
-    // 3. Delete any older entries for this user
-    await tx.viewedColl.deleteMany({
-      where: {
-        userId,
-        collectionId: {
-          notIn: recentViews.map((v) => v.collectionId),
-        },
-      },
-    });
+  if (!Number.isInteger(reportId) || reportId <= 0 || !comment) {
+    return;
+  }
+
+  if (!session?.user?.email) {
+    return;
+  }
+
+  await prisma.comment.create({
+    data: {
+      owner: session.user.email,
+      comment,
+      reportId,
+    },
   });
+
+  revalidatePath('/admin');
 }
