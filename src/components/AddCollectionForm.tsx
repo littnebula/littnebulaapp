@@ -208,7 +208,7 @@ const AddCollectionForm = ({ wc }: { wc: WordCloud[] }) => {
                   <Row className="pt-3">
                     <Col xs='auto'>
                       <button type="submit" className="btn btn-primary">
-                        Add Territory
+                        Form Cluster
                       </button>
                     </Col>
                     <Col>
