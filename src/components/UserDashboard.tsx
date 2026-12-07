@@ -2,8 +2,6 @@
 import { Collection, WordCloud } from "@prisma/client";
 import Link from "next/link";
 import { Card, Col, Nav, Row, TabContainer, TabContent, TabPane } from "react-bootstrap";
-import WordCloudCard from "@/components/WordCloudCard";
-import CollectionCard from "./CollectionCard";
 import PaginateSpaces from "./PaginateSpaces";
 
 const UserDashboard = ({
