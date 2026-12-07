@@ -1,6 +1,6 @@
 'use client';
 import { useSession } from 'next-auth/react'; // v5 compatible
-import { Button, Card, Col, Container, Form, Row } from 'react-bootstrap';
+import { Card, Col, Container, Form, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import swal from 'sweetalert';
@@ -12,6 +12,7 @@ import { getSupportedLocales, languageSet } from '@/lib/WordCloudActions';
 import { JSX } from 'react/jsx-runtime';
 import { useState } from 'react';
 import IconSelect from './IconSelectForm';
+import Link from 'next/link';
 
 const onSubmit = async (data: { 
   sourceText: string; 
@@ -27,6 +28,7 @@ const onSubmit = async (data: {
   displayIcon: string;
   owner: string;
   creatorId: number;
+  filterstyle: string;
   }) => {
   console.log(`onSubmit data: ${JSON.stringify(data, null, 2)}`);
   await addNewWordCloud(data);
@@ -84,7 +86,7 @@ const AddWordCloudForm: React.FC = () => {
           <Col className="text-center">
             <h2>Embark on Voyage, Start a new Territory</h2>
           </Col>
-          <Card id="darkcard1">
+          <Card className="darkcard1">
             <Card.Body>
               <Form onSubmit={handleSubmit(onSubmit)}>
                 <Row>
@@ -103,7 +105,7 @@ const AddWordCloudForm: React.FC = () => {
                   <Col>
                     <Form.Group>
                       <Form.Label>Language</Form.Label>
-                      <select {...register('language')} className={`form-control ${errors.language ? 'is-invalid' : ''} bg-dark text-light`}>
+                      <select {...register('language')} className={`form-control ${errors.language ? 'is-invalid' : ''} bg-dark text-light custom-select-dark`}>
                         {langOptions}
                       </select>
                       <div className="invalid-feedback">{errors.language?.message}</div>
@@ -114,6 +116,7 @@ const AddWordCloudForm: React.FC = () => {
                         {...register('bibliography')}
                         className={`form-control ${errors.bibliography ? 'is-invalid' : ''} bg-dark text-light`}
                         rows={5}
+                        maxLength={3000}
                         id='biblioinput'
                       />
                       <div className="invalid-feedback">{errors.bibliography?.message}</div>
@@ -149,6 +152,7 @@ const AddWordCloudForm: React.FC = () => {
                         {...register('description')}
                         className={`form-control ${errors.description ? 'is-invalid' : ''} bg-dark text-light`}
                         rows={5}
+                        maxLength={3000}
                         id='descriptinput'
                       />
                       <div className="invalid-feedback">{errors.description?.message}</div>
@@ -177,7 +181,6 @@ const AddWordCloudForm: React.FC = () => {
                         setSelectedIcon(icon)
                         setValue('displayIcon', icon, { shouldValidate: true, shouldDirty: true });
                       }}
-                      
                       columns={12}
                     />
                   </Col>
@@ -254,20 +257,48 @@ const AddWordCloudForm: React.FC = () => {
                     </Form.Group>
                   </Col>
                 </Row>
+                <hr/>
+                <Row>
+                  <Form.Group>
+                    <Form.Label>Filtering Procedure</Form.Label>
+                    <select 
+                      {...register('filterstyle')} 
+                      className={`form-control ${errors.filterstyle ? 'is-invalid' : ''} bg-dark text-light custom-select-dark`}
+                      defaultValue='IgnoreFiller'
+                      >
+                      <option key='None' value='None'>No Filtering (All Words Considered)</option>
+                      <option key='IgnoreFiller' value='IgnoreFiller'>Ignore Function Words (Only Content Relevant Words are Focused, Reversible)</option>
+                      <option key='RemoveFiller' value='RemoveFiller'>Remove Function Words (Same as Ignore but Permanent)</option>
+                    </select>
+                    <div className="invalid-feedback">{errors.filterstyle?.message}</div>
+                  </Form.Group>
+                </Row>
                 <input type="hidden" {...register('owner')} value={currentUser} />
                 <input type="hidden" {...register('creatorId')} value={parseInt(currentUserId)} />
                 <input type="hidden" {...register('displayIcon')} value={selectedIcon} />
                 <Form.Group className="form-group">
                   <Row className="pt-3">
-                    <Col>
-                      <Button type="submit" variant="primary">
-                        Submit
-                      </Button>
+                    <Col xs='auto'>
+                      <button type="submit" className="btn btn-primary">
+                        Add Territory
+                      </button>
                     </Col>
                     <Col>
-                      <Button type="button" onClick={() => reset()} variant="warning" className="float-right">
+                      <button
+                        type="button"
+                        onClick={() => reset()}
+                        className="btn btn-warning float-right"
+                      >
                         Reset
-                      </Button>
+                      </button>
+                    </Col>
+                    <Col>
+                      <Link 
+                      className='btn btn-success float-end'
+                      href="/addByFiles"
+                      >
+                        Add Many Territories
+                      </Link>
                     </Col>
                   </Row>
                 </Form.Group>

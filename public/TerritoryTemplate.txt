@@ -1,0 +1,90 @@
+
+Text outside of designated parser tokens beginning/ending with "%%%" will be ignored
+This is a text file that can be used to upload some source text into
+LittNebula to be organized into a single Territory
+
+The symbol %%% will be used to parse the contents of the file into
+the respective components of the Territory
+
+For any text to be used in this upload file, the parser token (%%%) should be avoided 
+to ensure parsing algorithm functions correctly, extra comments such as this one are allowed
+
+-------------------------------------------------------------------------
+Title: (max 300 characters) (Defaults to File name if no title found)
+Description (desc): (max 3000 characters) (Defaults to "No Description..." if none given)
+Bibliography (biblio): (max 3000 characters) (Defaults to "No Bibliography...")
+Language (lang): valid options include {   (Defaults to en)
+  'en': "English",
+  'fr': "French",
+  'de': "Generic German",
+  'de-DE': "Germany German",
+  'de-AT': "Austria German",
+  'ru': "Russian",
+  'ru-Cyrl': "Cyrillic Russian",
+  'uk': "Ukrainian",
+  'hi': "Hindi",
+  'fil': "Filipino",
+  'sm': "Samoan",
+  'id': "Indonesian",
+  'ar': "Arabic",
+  'vi': "Vietnamese",
+  'ko': "Korean",
+  'haw': "Hawaiian",
+  'hwc': "Hawaiian Pidgin",
+  'es': "Generic Spanish",
+  'es-MX': "Mexico Spanish",
+  'es-AR': "Argentina Spanish",
+  'ja': "Japanese",
+  'zh': "Generic Chinese",
+  'zh-CN': "Simplified Chinese",
+  'zh-TW': "Taiwan Chinese",
+}
+if choosing japanese, insert just ja without quotes, no extra capitalization or spaces
+
+Tags: (max 300 characters) topic titles separated by spaces (Default tags will be empty if none are given)
+Visibility (visib): PUBLIC, RESTRICTED, OR Private (Defaults to PRIVATE)
+
+Filter: None, IgnoreFiller, or RemoveFiller (Defaults to IgnoreFiller)
+
+SourceText (src): no character limit but must not contain "%%%" with a "src" prefix or else parser will terminate early,
+leave Source text at the end for ease of use when modifying other territory properties 
+
+Only src is required to be not empty for the parser to successfully generate the territory, for all other
+options with default values, removing them from file will not break the upload procedure.
+
+---------------------------------------
+%%%title
+New Territory Title Here, max 200 characters,
+leave empty or remove to use file name instead
+title%%%
+---------------------------------------
+%%%lang
+en
+lang%%%
+----------------------------------------
+%%%desc
+Description of Territory and Relevant Context Goes Here 
+desc%%%
+---------------------------------------
+%%%biblio
+Bibliography Goes Here
+biblio%%%
+---------------------------------------
+%%%visib
+PUBLIC
+visib%%%
+---------------------------------------
+%%%tags
+
+tags%%%
+---------------------------------------
+%%%filter
+IgnoreFiller
+filter%%%
+---------------------------------------
+%%%src
+Source Text Content Goes Here
+src%%%
+
+End of file, any text outside of the parser token boundries will be ignored by parser
+please contact our team for further questions

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Card, Col, Container, Form, Row } from 'react-bootstrap';
+import { Card, Col, Container, Form, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import swal from 'sweetalert';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -26,6 +26,8 @@ const onSubmit = async (data: {
   displayColorSat: number;
   displayColorLit: number;
   displayIcon: string;
+  displayScale: number;
+  randomseed: number;
   owner: string;
   creatorId: number;
   }) => {
@@ -40,6 +42,8 @@ const EditWordCloudForm = ({ wc }: { wc: WordCloud }) => {
   const [hue, setHue] = useState(wc.displayColorHue);
   const [sat, setSat] = useState(wc.displayColorSat);
   const [lit, setLit] = useState(wc.displayColorLit);
+  const [scl, setScl] = useState(wc.displayScale);
+  const [seed, setSeed] = useState(wc.randomseed);
   const [selectedIcon, setSelectedIcon] = useState(wc.displayIcon);
   const {
     register,
@@ -70,7 +74,7 @@ const EditWordCloudForm = ({ wc }: { wc: WordCloud }) => {
     <Container className="py-3">
       <Row className="justify-content-center">
         <Col>
-          <Card id='darkcard1'>
+          <Card className='darkcard1'>
             <Card.Header className="text-center">
               <h2>Edit Territory Aspects</h2>
             </Card.Header>
@@ -166,6 +170,44 @@ const EditWordCloudForm = ({ wc }: { wc: WordCloud }) => {
                   />
                   <div className="invalid-feedback">{errors.editors?.message}</div>
                 </Form.Group>
+                <Row>
+                  <Col>
+                    <Form.Group>
+                      <Form.Label className='d-block text-center'>
+                        Seed: {seed}
+                      </Form.Label>
+                      <input
+                        type="range"
+                        className="form-range"
+                        id="numberRange"
+                        defaultValue={wc.randomseed}
+                        {...register('randomseed')}
+                        min={0}
+                        max={100}
+                        step={1}
+                        onChange={(e) => setSeed(Number(e.target.value))}
+                      />
+                    </Form.Group>
+                  </Col>
+                  <Col>
+                    <Form.Group>
+                      <Form.Label className='d-block text-center'>
+                        Default Scale: {scl}
+                      </Form.Label>
+                      <input
+                        type="range"
+                        className="form-range"
+                        id="numberRange"
+                        defaultValue={wc.displayScale}
+                        {...register('displayScale')}
+                        min={0.1}
+                        max={5}
+                        step={0.01}
+                        onChange={(e) => setScl(Number(e.target.value))}
+                      />
+                    </Form.Group>
+                  </Col>
+                </Row>
                 <hr/>
                 <Row>
                   <Col className='col-3'>
@@ -260,14 +302,18 @@ const EditWordCloudForm = ({ wc }: { wc: WordCloud }) => {
                 <Form.Group className="form-group">
                   <Row className="pt-3">
                     <Col>
-                      <Button type="submit" variant="primary">
-                        Submit
-                      </Button>
+                      <button type="submit" className="btn btn-primary">
+                        Save Changes
+                      </button>
                     </Col>
                     <Col>
-                      <Button type="button" onClick={() => reset()} variant="warning" className="float-right">
-                        Reset
-                      </Button>
+                      <button
+                        type="button"
+                        onClick={() => reset()}
+                        className="btn btn-warning float-right"
+                      >
+                        Revert Changes
+                      </button>
                     </Col>
                   </Row>
                 </Form.Group>

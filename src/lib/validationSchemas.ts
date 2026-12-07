@@ -17,6 +17,7 @@ export const EditStuffSchema = Yup.object({
 
 export const GenerateWordCloudSchema = Yup.object({
   sourceText: Yup.string().required(),
+  filterstyle: Yup.string().required(),
   bibliography: Yup.string().required(),
   language: Yup.string().required(),
   title: Yup.string().required(),
@@ -45,6 +46,8 @@ export const ModifyWordCloudSchema = Yup.object({
   displayColorSat: Yup.number().required(),
   displayColorLit: Yup.number().required(),
   displayIcon: Yup.string().required(),
+  displayScale: Yup.number().required(),
+  randomseed: Yup.number().required(),
   owner: Yup.string().required(),
   creatorId: Yup.number().required(),
 });
@@ -58,7 +61,17 @@ export const OperatingOnWordsbyText = Yup.object({
 export const OperatingOnWordsbyValue= Yup.object({
   wcid: Yup.number().required(),
   threshold: Yup.number().required(),
-  pagepath: Yup.string()
+})
+
+export const OperatingOnWordsbyFilter= Yup.object({
+  wcid: Yup.number().required(),
+  language: Yup.string().required(),
+  filterstyle: Yup.string().required()
+})
+
+export const AnnotatingWord= Yup.object({
+  id: Yup.number().required(), 
+  annot: Yup.string().nullable(),
 })
 
 export const AddCommentSchema = Yup.object({
@@ -68,6 +81,10 @@ export const AddCommentSchema = Yup.object({
     .nullable()
     .optional(),
   collectionId: Yup.number()
+    .transform((value, originalValue) => (originalValue === '' ? undefined : value))
+    .nullable()
+    .optional(),
+  reportId: Yup.number()
     .transform((value, originalValue) => (originalValue === '' ? undefined : value))
     .nullable()
     .optional(),

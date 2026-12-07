@@ -5,7 +5,7 @@ import { useSession } from 'next-auth/react'; // v5 compatible
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as Yup from 'yup';
 import swal from 'sweetalert';
-import { Card, Col, Container, Button, Form, Row } from 'react-bootstrap';
+import { Card, Col, Container, Form, Row } from 'react-bootstrap';
 import { changePassword } from '@/lib/dbActions';
 import LoadingSpinner from '@/components/LoadingSpinner';
 
@@ -96,7 +96,7 @@ const ChangePassword = () => {
                   <Form.Group className="form-group py-3">
                     <Row>
                       <Col>
-                        <Button
+                        <button
                           type="submit"
                           className="btn text-light shadow"
                           style={{
@@ -105,10 +105,10 @@ const ChangePassword = () => {
                           }}
                         >
                           Change
-                        </Button>
+                        </button>
                       </Col>
                       <Col>
-                        <Button
+                        <button
                           type="button"
                           onClick={() => reset()}
                           className="btn text-light shadow float-right"
@@ -118,7 +118,7 @@ const ChangePassword = () => {
                           }}
                         >
                           Reset
-                        </Button>
+                        </button>
                       </Col>
                     </Row>
                   </Form.Group>

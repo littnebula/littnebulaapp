@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { redirect } from 'next/navigation';
-import { Button, Card, Col, Container, Form, Row } from 'react-bootstrap';
+import { Card, Col, Container, Form, Row } from 'react-bootstrap';
 import { Resolver, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { WordCloud } from '@prisma/client';
@@ -11,8 +11,9 @@ import swal from 'sweetalert';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { createCollection } from '@/lib/dbActions';
 import { CreateCollectionSchema } from '@/lib/validationSchemas';
-import CheckboxDropdown, { DropdownOption } from './CheckboxDropdown';
+import CheckboxWCForm, { CheckboxOption } from './CheckboxWCSelector';
 import IconSelect from './IconSelectForm';
+import Link from 'next/link';
 
 interface CollectionFormValues {
   title: string;
@@ -25,9 +26,9 @@ interface CollectionFormValues {
   userId: number;
 }
 
-const AddCollectionForm = ({ ownedwc }: { ownedwc: WordCloud[] }) => {
+const AddCollectionForm = ({ wc }: { wc: WordCloud[] }) => {
   const [wcIds, setWCIds] = useState<number[]>([]);
-  const [selectedIcon, setSelectedIcon] = useState('cloud');
+  const [selectedIcon, setSelectedIcon] = useState('cloudy');
   const { data: session, status } = useSession();
 
   const currentUser = session?.user?.email || '';
@@ -70,9 +71,15 @@ const AddCollectionForm = ({ ownedwc }: { ownedwc: WordCloud[] }) => {
     redirect('/auth/signin');
   }
 
-  const datasetOptions: DropdownOption[] = ownedwc.map((wc) => ({
-    id: wc.id,
-    label: wc.title,
+  const wcIdSet = new Set<number>();
+  
+  const datasetOptions: CheckboxOption[] = wc.filter((wc) => {
+    if (wcIdSet.has(wc.id)) return false;
+    wcIdSet.add(wc.id)
+    return true
+  }).map((cloud) => ({
+    id: cloud.id,
+    label: cloud.title,
   }));
 
   const onSubmit = async (data: CollectionFormValues) => {
@@ -105,7 +112,7 @@ const AddCollectionForm = ({ ownedwc }: { ownedwc: WordCloud[] }) => {
           <Col className="text-center">
             <h2>Create a New Cluster</h2>
           </Col>
-          <Card id="darkcard1">
+          <Card className="darkcard1">
             <Card.Body>
               <Form onSubmit={handleSubmit(onSubmit)}>
                 <Form.Group className="mb-3" controlId="collectionTitle">
@@ -123,6 +130,7 @@ const AddCollectionForm = ({ ownedwc }: { ownedwc: WordCloud[] }) => {
                   <Form.Label>Description</Form.Label>
                   <textarea
                     id="collectionDescription"
+                    rows={7}
                     {...register('description')}
                     className={`form-control ${errors.description ? 'is-invalid' : ''} bg-dark text-light`}
                   />
@@ -154,17 +162,16 @@ const AddCollectionForm = ({ ownedwc }: { ownedwc: WordCloud[] }) => {
                   <div className="invalid-feedback">{errors.trendingWords?.message}</div>
                 </Form.Group>
                 <Row>
-                  <Col className='col-3'>
+                  <Col>
                     <Form.Group className="mb-3">
                       <Form.Label>Word Clouds</Form.Label>
-                      <CheckboxDropdown
+                      <CheckboxWCForm
                         options={datasetOptions}
                         selectedIds={wcIds}
                         onChange={(updatedIds) => {
                           setWCIds(updatedIds);
                           setValue('wordcloudIds', updatedIds, { shouldValidate: true });
                         }}
-                        placeholder="Select Data"
                       />
                       {errors.wordcloudIds && (
                         <div className="text-danger small mt-1">
@@ -173,6 +180,8 @@ const AddCollectionForm = ({ ownedwc }: { ownedwc: WordCloud[] }) => {
                       )}
                     </Form.Group>
                   </Col>
+                </Row>
+                <Row>
                   <Col>
                     <h5>Display Icon</h5>
                     <IconSelect
@@ -203,20 +212,27 @@ const AddCollectionForm = ({ ownedwc }: { ownedwc: WordCloud[] }) => {
 
                 <Form.Group className="form-group">
                   <Row className="pt-3">
-                    <Col>
-                      <Button type="submit" variant="primary">
-                        Submit
-                      </Button>
+                    <Col xs='auto'>
+                      <button type="submit" className="btn btn-primary">
+                        Form Cluster
+                      </button>
                     </Col>
                     <Col>
-                      <Button
+                      <button
                         type="button"
-                        onClick={handleReset}
-                        variant="warning"
-                        className="float-end"
+                        onClick={() => handleReset()}
+                        className="btn btn-warning float-right"
                       >
                         Reset
-                      </Button>
+                      </button>
+                    </Col>
+                    <Col>
+                      <Link 
+                      className='btn btn-success float-end'
+                      href="/addByFiles"
+                      >
+                        Add Many Territories
+                      </Link>
                     </Col>
                   </Row>
                 </Form.Group>
