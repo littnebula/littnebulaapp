@@ -1,6 +1,7 @@
 import { Card } from 'react-bootstrap';
 import Link from 'next/link';
 import DynamicIcon from '@/components/DynamicIconDisplay';
+import { truncateString } from '@/lib/WordCloudActions';
 
 type Props = {
   id: number;
@@ -93,7 +94,7 @@ const WordCloudCard = ({
           </div>
 
           <div>
-            {[...new Set(tags)].map((tag) => (
+            {[...new Set(tags.slice(0,3))].map((tag) => (
               <span
                 key={tag}
                 className="badge me-1 mb-1"
@@ -102,9 +103,9 @@ const WordCloudCard = ({
                   color: '#ffffff',
                 }}
               >
-                {tag}
+                {truncateString(tag, 10)}
               </span>
-            ))}
+            ))} {(tags.length > 3 && ('...'))}
           </div>
         </div>
       </Link>

@@ -96,7 +96,7 @@ const ChangePassword = () => {
                   <Form.Group className="form-group py-3">
                     <Row>
                       <Col>
-                        <Button
+                        <button
                           type="submit"
                           className="btn text-light shadow"
                           style={{
@@ -105,7 +105,7 @@ const ChangePassword = () => {
                           }}
                         >
                           Change
-                        </Button>
+                        </button>
                       </Col>
                       <Col>
                         <Button
