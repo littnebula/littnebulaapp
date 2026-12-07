@@ -5,10 +5,7 @@ import PieChart from '@/components/PieChartComponent';
 import RadarChart from '@/components/RadarChartComponent';
 import { calculateBestFitLine, DataPoint, ScatterWithTrendline } from '@/components/ScatterPlotComponent';
 import WordWeb from '@/components/WordWebDisplay';
-import { prisma } from '@/lib/prisma';
-import { Word, WordCloud } from '@prisma/client';
 import { ChartData } from 'chart.js';
-import { notFound } from 'next/navigation';
 import { Card, Col, Container, Row } from 'react-bootstrap';
 import { GraphEdge, GraphNode } from 'reagraph';
 
@@ -154,29 +151,6 @@ const bardata: ChartData<'bar'> = {
 
 /** The Home page. */
 const GraphDebugging = () => {
-  // const collectionId = 3;
-  // const collectionResult = await prisma.collection.findUnique({
-  //   where: { id: collectionId},
-  //   include: {
-  //     dataset: {
-  //       include: {
-  //         wordcloud: {
-  //           include: {
-  //             wordData: true,
-  //           }
-  //         }
-  //       }
-  //     },
-  //     comments: true
-  //   }
-  // });
-  // if (!collectionResult) {
-  //   return notFound();
-  // }
-  // const { dataset, comments, ...collection } = collectionResult;
-  // const wordclouds: WordCloud[] = dataset.map((item) => item.wordcloud);
-  // const words: Word[][] = dataset.map((item) => item.wordcloud.wordData)
-  
   return (
   <main>
     <Container id="landing-page" fluid className="py-3">
