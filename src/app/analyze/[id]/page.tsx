@@ -9,8 +9,9 @@ import Link from 'next/link';
 import { PencilSquare } from 'react-bootstrap-icons';
 import { stringToHslColor } from '@/lib/WordCloudActions';
 import DynamicIcon from '@/components/DynamicIconDisplay';
-import { incrementCollectionViews, recordCollectionView } from '@/lib/dbActions';
+import { deleteCollection, incrementCollectionViews, recordCollectionView } from '@/lib/dbActions';
 import { BookmarkToggleButton } from '@/components/BookmarkToggleButton';
+import NotFound from '@/app/not-found';
 
 export default async function AnalyzeCollection({ params }: { params: { id: string | string[] } }) {
   const { id } = await params;
@@ -50,6 +51,10 @@ export default async function AnalyzeCollection({ params }: { params: { id: stri
   const isEditor: boolean = collection.editors.includes(currentUser);
   if (collection.visibility == VisibilityType.PRIVATE && currentUser !== collection.owner && !isEditor) {
     return NotAuthorized();
+  }
+  if (wordclouds.length < 2) {
+    await deleteCollection(collectionId);
+    return NotFound();
   }
   
   const alltags: string[] = [];

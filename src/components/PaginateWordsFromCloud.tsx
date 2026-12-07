@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Card, Col, Container, Row, Table } from "react-bootstrap";
 
 const WordPaginate = ({words, sourceTotal}: {words: Word[], sourceTotal: number}) => {
-  const [perpagelimit, setPPL] = useState<number>(25);
+  const [perpagelimit, setPPL] = useState<number>(10);
   const [startIndex, setStartIndex] = useState<number>(0);
   const [endIndex, setEndIndex] = useState<number>(perpagelimit);
 
@@ -49,7 +49,7 @@ const WordPaginate = ({words, sourceTotal}: {words: Word[], sourceTotal: number}
           <button
             type="button"
             onClick={() => reachPageEnds(true)}
-            className="btn darkbutton1"
+            className="btn darkbutton1 text-light"
           >
             {"<<"}
           </button>
@@ -58,7 +58,7 @@ const WordPaginate = ({words, sourceTotal}: {words: Word[], sourceTotal: number}
           <button
             type="button"
             onClick={() => incrementPage(startIndex, endIndex, false)}
-            className="btn darkbutton1"
+            className="btn darkbutton1 text-light"
           >
             {'<'}
           </button>
@@ -68,7 +68,7 @@ const WordPaginate = ({words, sourceTotal}: {words: Word[], sourceTotal: number}
           <select
             value={perpagelimit}
             onChange={(e) => updatePerPageLimit(e.target.value)}
-            className="form-select bg-dark text-white border-secondary w-auto"
+            className="form-select bg-dark text-white border-secondary w-auto custom-select-dark"
             aria-label="Items per page"
           >
             <option value="10">10 per page</option>
@@ -82,7 +82,7 @@ const WordPaginate = ({words, sourceTotal}: {words: Word[], sourceTotal: number}
           <button
             type="button"
             onClick={() => incrementPage(startIndex, endIndex, true)}
-            className="btn darkbutton1"
+            className="btn darkbutton1 text-light"
           >
             {'>'}
           </button>
@@ -91,7 +91,7 @@ const WordPaginate = ({words, sourceTotal}: {words: Word[], sourceTotal: number}
           <button
             type="button"
             onClick={() => reachPageEnds(false)}
-            className="btn darkbutton1"
+            className="btn darkbutton1 text-light"
           >
             {">>"}
           </button>

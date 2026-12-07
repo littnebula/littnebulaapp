@@ -115,9 +115,13 @@ export async function uploadNewWordCloudFromFiles(data: {
   },
   ) {
   const iconnames: string[] = Object.keys(ICON_DICTIONARY)
-  const createOperations = data.map((wc) => {
+  const createOperations = data.flatMap((wc) => {
     const wordCloudGenResult: WCGenData = generateWordCloudData(wc.src, wc.lang, wc.filter);
     
+    if (wordCloudGenResult.totalwords === 0) {
+      return [];
+    }
+
     const wordsToBeAdded: Prisma.WordCreateWithoutWordcloudInput[] = 
       wordCloudGenResult.wordcloud.map((word) => ({
         text: word.text,
@@ -157,7 +161,7 @@ export async function uploadNewWordCloudFromFiles(data: {
   // Execute all creates safely in a single transaction
   const createdWordClouds = await prisma.$transaction(createOperations);
   
-  if (colldata) {
+  if (colldata && createdWordClouds.length > 1) {
     // use word clouds reference to place into a batch
     let vis: VisibilityType = 'PRIVATE';
     if (colldata.visib === 'RESTRICTED') vis = 'RESTRICTED';
