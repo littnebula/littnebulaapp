@@ -1,6 +1,7 @@
 import { Card } from 'react-bootstrap';
 import Link from 'next/link';
 import DynamicIcon from '@/components/DynamicIconDisplay';
+import { truncateString } from '@/lib/WordCloudActions';
 
 type Props = {
   id: number;
@@ -26,9 +27,7 @@ function stringToHslColor(
   for (let i = 0; i < seed.length; i++) {
     hash = seed.charCodeAt(i) + ((hash << 5) - hash);
   }
-
   const hue = Math.abs(hash) % 360;
-
   return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
 }
 
@@ -47,16 +46,17 @@ const WordCloudCard = ({
   displayIcon,
 }: Props) => {
   // const iconColor = `hsl(${displayColorHue}, ${displayColorSat}%, ${displayColorLit}%)`;
-
   return (
     <Card
       className="h-100 text-light"
       style={{
         maxWidth: '400px',
         background: `linear-gradient(210deg, hsl(${displayColorHue}, ${displayColorSat * 0.6}%, 10%), #00000067)`,
-        border: '1px solid #6c757d',
+        border: '2px solid #b9b9b9',
         borderColor: `hsl(${displayColorHue}, ${(displayColorSat * 0.5)}%, ${(displayColorLit *0.8)}%)`,
         borderRadius: '0.375rem',
+        borderStyle: 'outset',
+
       }}
     >
       <Link
@@ -70,17 +70,17 @@ const WordCloudCard = ({
             </h5>
 
             <span style={{ color: "white", flexShrink: 0, marginLeft: '8px' }}>
-              <DynamicIcon name={displayIcon} size={38} strokeWidth={1.6}/>
+              <DynamicIcon name={displayIcon} size={44} strokeWidth={1.6}/>
             </span>
           </div>
 
-          <p className="text-secondary mb-2">
+          <p className="mb-2" style={{color: '#b4b4b4'}}>
             <small>
               {new Intl.DisplayNames(['en'], { type: 'language' }).of(language) ?? language}
             </small>
           </p>
 
-          <p className="card-text text-secondary">
+          <p className="card-text" style={{color: '#b4b4b4'}}>
             {description}
           </p>
 
@@ -94,7 +94,7 @@ const WordCloudCard = ({
           </div>
 
           <div>
-            {[...new Set(tags)].map((tag) => (
+            {[...new Set(tags.slice(0,3))].map((tag) => (
               <span
                 key={tag}
                 className="badge me-1 mb-1"
@@ -103,9 +103,9 @@ const WordCloudCard = ({
                   color: '#ffffff',
                 }}
               >
-                {tag}
+                {truncateString(tag, 10)}
               </span>
-            ))}
+            ))} {(tags.length > 3 && ('...'))}
           </div>
         </div>
       </Link>

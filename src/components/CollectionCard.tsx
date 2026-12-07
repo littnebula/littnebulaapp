@@ -55,9 +55,10 @@ const CollectionCard = ({
       style={{
         maxWidth: '400px',
         background: `linear-gradient(210deg, hsl(${displayColorHue}, ${displayColorSat * 0.6}%, 10%), #00000067)`,
-        border: '1px solid #6c757d',
+        border: '4px solid #919191',
         borderColor: `hsl(${displayColorHue}, ${(displayColorSat * 0.5)}%, ${(displayColorLit *0.8)}%)`,
         borderRadius: '0.375rem',
+        borderStyle: 'inset',
       }}
     >
       <Link
@@ -89,6 +90,9 @@ const CollectionCard = ({
             <small>Owner: {owner}</small>
           </p>
 
+          <p>
+            <small>Territories: {5}</small>
+          </p>
           {/* <div className="d-flex justify-content-between mb-2">
             <small>Views: {views}</small>
             <small>Bookmarks: {bookmarks}</small>

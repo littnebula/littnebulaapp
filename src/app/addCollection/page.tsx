@@ -12,16 +12,25 @@ const AddCollection = async () => {
     } | null,
   );
   const owner = (session && session.user && session.user.email) || '';
+  const currentUserId: number = +(session?.user?.id || '0');
   const ownedwc = await prisma.wordCloud.findMany({
     where: {
       owner,
     },
   });
+  const markedwc = await prisma.bookmarkedWC.findMany({
+    where: {
+      userId: currentUserId
+    },
+    include: {
+      wordcloud: true,
+    }
+  })
   // console.log(session)
   return (
     <main>
       <AddCollectionForm 
-      ownedwc={ownedwc}/>
+      wc={[...ownedwc,...markedwc.map((item) => item.wordcloud)]}/>
     </main>
   );
 };

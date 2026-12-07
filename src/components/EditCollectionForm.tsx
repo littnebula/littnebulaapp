@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Card, Col, Container, Form, Row } from 'react-bootstrap';
+import { Card, Col, Container, Form, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import swal from 'sweetalert';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -61,7 +61,7 @@ const EditCollectionForm = ({ coll }: { coll: Collection }) => {
     <Container className="py-3">
       <Row className="justify-content-center">
         <Col>
-          <Card id='darkcard1'>
+          <Card className='darkcard1'>
             <Card.Header className="text-center">
               <h2>Edit Cluster Aspects</h2>
             </Card.Header>
@@ -207,14 +207,18 @@ const EditCollectionForm = ({ coll }: { coll: Collection }) => {
                 <Form.Group className="form-group">
                   <Row className="pt-3">
                     <Col>
-                      <Button type="submit" variant="primary">
-                        Submit
-                      </Button>
+                      <button type="submit" className="btn btn-primary">
+                        Save Changes
+                      </button>
                     </Col>
                     <Col>
-                      <Button type="button" onClick={() => reset()} variant="warning" className="float-right">
-                        Reset
-                      </Button>
+                      <button
+                        type="button"
+                        onClick={() => reset()}
+                        className="btn btn-warning float-right"
+                      >
+                        Revert Changes
+                      </button>
                     </Col>
                   </Row>
                 </Form.Group>

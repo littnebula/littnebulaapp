@@ -1,13 +1,17 @@
 'use client';
-
-import { Collection, Comment, Word, WordCloud } from "@prisma/client";
+import { Collection, Comment, VisibilityType, Word, WordCloud } from "@prisma/client";
 import { Card, Col, Container, Nav, Row, TabContainer, TabContent, TabPane } from "react-bootstrap";
 import WordCloudVisualizer from "./WordCloudVisualizer";
-import { getFormattedData } from "@/lib/WordCloudActions";
+import { getFormattedData, getWordCloudAnalyticData, stringToHslColor, WCAnalytics } from "@/lib/WordCloudActions";
 import AddCommentForm from "./AddCommentForm";
 import CommentItem from "./CommentItem";
-import LineChartComp from "./LineChartComponent";
-import Link from "next/link";
+import WordCloudAnalyticsPanel from "./WordCloudAnalyticsPanel";
+import WordWeb, { generateWebData, webdataformat } from "./WordWebDisplay";
+import { HorizBarChart } from "./HorizBarChartComponent";
+import { truncateString } from "./WordcloudViewingLink";
+import { ChartData } from "chart.js";
+import WordCloudAnalyzedCard from "./WordCloudAnalyzedCard";
+import RadarChart, { generateRadarChartData } from "./RadarChartComponent";
 
 const AnalyzerMainComponent = ({ 
     collData, 
@@ -20,12 +24,36 @@ const AnalyzerMainComponent = ({
     words: Word[][]
     comments: Comment[]
   }) => {
+  const mergeWCBuffer: WordCloud = {
+    id: -1,
+    displayColorHue: 0,
+    displayColorSat: 0,
+    displayColorLit: 0,
+    displayCount: 0,
+    sourceTotal: 0,
+    randomseed: 0,
+    displayScale: 1,
 
-  let avgDisplayCount: number = 0;
+    displayIcon: '',
+    createdAt: new Date("2026-12-04T22:30:00"),
+    visibility: VisibilityType.PUBLIC,
+    language: '',
+    title: '', description: '', bibliography: '', editors: [], owner: '',
+    tags: [], views: 0, bookmarks: 0, creatorId: -1,
+  };
   wordclouds.forEach(wc => {
-    avgDisplayCount += wc.displayCount;
+    mergeWCBuffer.displayCount += wc.displayCount;
+    mergeWCBuffer.sourceTotal += wc.sourceTotal;
+    mergeWCBuffer.displayColorHue += wc.displayColorHue;
+    mergeWCBuffer.displayColorSat += wc.displayColorSat;
+    mergeWCBuffer.displayColorLit += wc.displayColorLit;
+    mergeWCBuffer.randomseed += wc.randomseed;
   });
-  avgDisplayCount /= wordclouds.length;
+  mergeWCBuffer.displayCount /= wordclouds.length;
+  mergeWCBuffer.displayColorHue /= wordclouds.length;
+  mergeWCBuffer.displayColorSat /= wordclouds.length;
+  mergeWCBuffer.displayColorLit /= wordclouds.length;
+  mergeWCBuffer.randomseed /= wordclouds.length;
   const allwordSet: Word[] = structuredClone(words[0]);
   for (let i = 1; i < words.length; i++) {
     for (let j = 0; j < words[i].length; j++) {
@@ -39,14 +67,53 @@ const AnalyzerMainComponent = ({
   }
   allwordSet.sort((a, b) => b.value - a.value);
 
+  const wordwebDataset: webdataformat = generateWebData(wordclouds, words);
+
+  const bardata: ChartData<'bar'> = {
+    labels: wordclouds.map((wc) => truncateString(wc.title, 20)),
+    datasets: [
+      // {
+      //   label: 'data 1',
+      //   data:[1,2,3,4,5,6,7],
+      //   backgroundColor: 'rgba(53, 162, 235, 0.6)',
+      //   borderColor: 'rgb(53, 162, 235)',
+      //   borderWidth: 1,
+      // },
+    ],
+  };
+  for (let i = 0; i < collData.trendingWords.length; i++) {
+    const trendTracker: number[] = []
+    for (let j = 0; j < wordclouds.length; j++) {
+      const foundWord: Word | undefined = words[j].find(word => word.text === collData.trendingWords[i])
+      trendTracker.push(foundWord?.value ?? 0);
+    }
+    bardata.datasets.push({
+      label: collData.trendingWords[i],
+      data: trendTracker,
+      backgroundColor: stringToHslColor(collData.trendingWords[i], 70, 50),
+      borderColor: stringToHslColor(collData.trendingWords[i], 100, 70),
+      borderWidth: 1,
+    })
+  }
+
+  // merged traits data display for split view
+  const analytics: WCAnalytics[] = wordclouds.map((wc,idx) => getWordCloudAnalyticData(wc, words[idx]));
+  const mergedradardata: ChartData<"radar"> = {
+    labels: ['Focus', 'Variety', 'Complexity', 'Mass', 'Sampling'],
+    datasets: wordclouds.map((wc, idx) => generateRadarChartData(wc, analytics[idx]))
+  };
+
   return (
     <Container>
-      <Card id="darkcard1" className="p-2">
-        <TabContainer defaultActiveKey="merge">
+      <Card className="p-2 darkcard1">
+        <TabContainer defaultActiveKey="overview">
           <Nav variant="pills" className="gray-pills">
             <Row>
               <Col>
-                <Nav.Link eventKey="merge">Merged</Nav.Link>
+                <Nav.Link eventKey="overview">Overview</Nav.Link>
+              </Col>
+              <Col>
+                <Nav.Link eventKey="web">Web</Nav.Link>
               </Col>
               <Col>
                 <Nav.Link eventKey="split">Split</Nav.Link>
@@ -58,50 +125,73 @@ const AnalyzerMainComponent = ({
           </Nav>
           <Row>
             <TabContent>
-              <TabPane eventKey="merge">
-                <WordCloudVisualizer 
-                FormattedWordCloudData={getFormattedData(allwordSet, avgDisplayCount + wordclouds.length)}
-                sizing={1.0}
-                seed={0}
-                viewWidth={400}
-                viewHeight={400}
-                color={`hsl(${collData.displayColorHue}, ${collData.displayColorSat}%, ${collData.displayColorLit}%)`}
+              <TabPane eventKey="overview">
+                <Row>
+                  <WordCloudVisualizer 
+                    FormattedWordCloudData={getFormattedData(allwordSet, mergeWCBuffer.displayCount + wordclouds.length)}
+                    sizing={1.0}
+                    seed={mergeWCBuffer.randomseed}
+                    viewWidth={600}
+                    viewHeight={600}
+                    color={`hsl(${mergeWCBuffer.displayColorHue}, ${mergeWCBuffer.displayColorSat}%, ${mergeWCBuffer.displayColorLit}%)`}
+                  />
+                </Row>
+                <hr/>
+                <Row>
+                  <Container className='p-4'>
+                    <WordCloudAnalyticsPanel 
+                      analytics={getWordCloudAnalyticData(mergeWCBuffer, allwordSet)}
+                      wcdata={mergeWCBuffer}
+                      words={allwordSet}
+                    />
+                  </Container>
+                  
+                </Row>
+              </TabPane>
+              <TabPane eventKey='web'>
+                <WordWeb
+                  webnodes={wordwebDataset.nodes}
+                  weblinks={wordwebDataset.edges}
                 />
               </TabPane>
               <TabPane eventKey="split">
                 <Row>
-                  {wordclouds.map((wc, idx) => (
-                    <Col key={wc.id} className="py-3">
-                      <Link href={`/examine/${wc.id}`} className="text-center text-decoration-none text-reset">
-                        <h4 className="font-bold whitespace-normal break-words">
-                          {wc.title.toUpperCase()}
-                        </h4>
-                      </Link>
-                      <WordCloudVisualizer 
-                      FormattedWordCloudData={getFormattedData(words[idx], wc.displayCount)}
-                      sizing={0.5}
-                      seed={wc.randomseed}
-                      viewWidth={180}
-                      viewHeight={200}
-                      color={`hsl(${wc.displayColorHue}, ${wc.displayColorSat}%, ${wc.displayColorLit}%)`}
-                      />
-                    </Col>
-                  ))}
+                  <RadarChart data={mergedradardata} />
                 </Row>
+                {wordclouds.map((wc, idx) => (
+                  <Row key={wc.id} className="py-1 justify-content-center">
+                    <WordCloudAnalyzedCard 
+                    wcdata={wc}
+                    words={words[idx]}
+                    analytics={analytics[idx]}
+                    />
+                  </Row>
+                ))}
               </TabPane>
               <TabPane eventKey='trends'>
-                <LineChartComp 
-                  searchWords={collData.trendingWords}
-                  wordclouds={wordclouds}
-                  words={words}
-                />
+                <Card 
+                  className='darkcard1 d-flex mx-auto p-3 d-flex justify-content-center align-items-center flex-grow-1'
+                  style={{minHeight: '500px'}}
+                >
+                  <HorizBarChart data={bardata}/>
+                </Card>
               </TabPane>
             </TabContent>
           </Row>
         </TabContainer>
       </Card>
       <hr/>
-      <Card id="darkcard1" className="p-2">
+      <Card className="my-2 p-2 darkcard1">
+        <Row>
+          <Col>
+            <p className="fs-4">{collData.views} Views</p>
+          </Col>
+          <Col>
+            <p className="fs-4">{collData.bookmarks} Bookmarks</p>
+          </Col>
+        </Row>
+      </Card>
+      <Card className="p-2 darkcard1">
         <TabContainer defaultActiveKey="desc">
           <Nav variant="pills" className="gray-pills">
             <Row>

@@ -20,10 +20,10 @@ const UserDashboard = ({
   }) => {
   return (
     <TabContainer defaultActiveKey="owned">
-    <Container fluid>
-    <Row className="vh-100">
-        <Col className="col-4 d-flex justify-content-center">
-            <Card id="darkcard1" className="p-4">
+      <Container fluid className="h-fit">
+        <Row className="min-vh-100">
+          <Col className="col-4 d-flex justify-content-center">
+            <Card className="p-4 darkcard1">
                 <Nav variant="pills" className="gray-pills">
                 <Container>
                     <h2>My Dashboard</h2>
@@ -34,10 +34,10 @@ const UserDashboard = ({
                         className="btn btn-primary btn-lg my-2"
                         style={{
                             backgroundColor: 'rgba(0, 65, 130, 0.9)',
-                            border: '1px solid #004182',
+                            border: '1px solid #0399de',
                         }}
                     >
-                    Embark on New Voyage
+                    <h5>Embark on New Voyage</h5>
                     </Link>
                 </Container>
                 {((ownedwc.length + bookmarkedwc.length) > 1) && (<Container className='d-flex justify-content-center'>
@@ -49,7 +49,7 @@ const UserDashboard = ({
                             border: '1px solid #ff9100',
                         }}
                         >
-                    <h6>Organize a New Cluster</h6>
+                    <h5>Organize a New Cluster</h5>
                     </Link>
                 </Container>)}
                 
@@ -68,9 +68,9 @@ const UserDashboard = ({
                 </Container>
                 </Nav>
             </Card>
-        </Col>
-        <Col className="d-flex justify-content-center">
-            <Card id="darkcard1" className="p-4 w-100">
+          </Col>
+          <Col className="justify-content-center">
+            <Card className="p-4 w-100 darkcard1">
             <TabContent>
             <TabPane eventKey="owned">
                 <Row>
@@ -158,9 +158,9 @@ const UserDashboard = ({
             </TabPane>
             </TabContent>
             </Card>
-        </Col>
-    </Row>
-    </Container>
+          </Col>
+        </Row>
+      </Container>
     </TabContainer>
   ) 
 }

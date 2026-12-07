@@ -1,0 +1,145 @@
+"use client";
+
+import { clamp, inverseLerp, WCAnalytics } from "@/lib/WordCloudActions";
+import { WordCloud } from "@prisma/client";
+import {
+  Chart as ChartJS,
+  RadialLinearScale,
+  PointElement,
+  LineElement,
+  Filler,
+  Tooltip,
+  Legend,
+  type ChartData,
+  type ChartOptions,
+} from "chart.js";
+import { Radar } from "react-chartjs-2";
+
+// 1. Register the exact modules needed for a Radar chart
+ChartJS.register(
+  RadialLinearScale,
+  PointElement,
+  LineElement,
+  Filler,
+  Tooltip,
+  Legend
+);
+
+export default function RadarChart({
+  data,
+  showlegend = true,
+  showtooltip = true,
+  showlabels = true,
+  }: {
+    data: ChartData<'radar'>;
+    showlegend?: boolean;
+    showtooltip?: boolean;
+    showlabels?: boolean;
+  }) {
+  const options: ChartOptions<"radar"> = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        display: showlegend,
+        labels: {
+          color: "#e2e8f0", // Legend text color
+        },
+      },
+      tooltip: {
+        enabled: showtooltip,
+        padding: 14, // Use a number for all sides, or { top: 12, bottom: 12, left: 16, right: 16 }
+        titleFont: {
+          size: 16,
+          weight: "bold",
+        },
+        titleMarginBottom: 8, // Space between title and data rows
+        bodyFont: {
+          size: 15,
+        },
+        bodySpacing: 6, // Vertical space between multiple datasets in the tooltip
+        boxWidth: 14,
+        boxHeight: 14,
+        boxPadding: 6, // Space between the color square and text
+        cornerRadius: 8,
+        caretSize: 8,
+      },
+    },
+    scales: {
+      r: {
+        beginAtZero: true,
+        max: 5,
+        // 1. Outer category labels (e.g., "Frontend", "Backend")
+        pointLabels: {
+          display: showlabels,
+          color: "#f8fafc",
+          font: {
+            size: 18,
+            weight: "bold",
+          },
+        },
+        // 2. Concentric web rings
+        grid: {
+          color: "rgba(255, 255, 255, 0.53)",
+        },
+        // 3. Radial spokes radiating from the center to each label
+        angleLines: {
+          color: "rgba(255, 255, 255, 0.24)",
+        },
+        // 4. Scale numbers (0, 1, 2... 10)
+        ticks: {
+          display: true,
+          stepSize: 1,
+          color: "#dadada",
+          backdropColor: "transparent", // Removes the default white pill behind numbers
+        },
+      },
+    },
+    elements: {
+      point: {
+        radius: 4,       // Visible dot size
+        hoverRadius: 7,  // Dot size when hovered
+        hitRadius: 15,   // Invisible hover trigger radius in pixels
+      },
+    }
+  };
+  return (
+    <div
+      className="flex-grow-1 position-relative w-100 h-100"
+      style={{ minHeight: 0, minWidth: 0 }}
+    >
+        <Radar data={data} options={options} />
+    </div>
+  );
+}
+
+export function generateRadarChartData(wc: WordCloud, analytics: WCAnalytics) {
+  const massThresholds: number[] = [200, 700, 1600, 2800, 5000, 7000]
+  const traitsData: number[] = []
+  let massTracker: number = 0;
+  // Focus: the steepness of the count distribution of cloud words 0; ~0.01 5: 6
+  traitsData.push(clamp(inverseLerp(0.01, 6.0, analytics.cloudslope)) *5.0);
+  // Variety: percentage of unique words to total words; 0: <5%, 5: >= 88%
+  traitsData.push(clamp(inverseLerp(5, 88, analytics.uniquepercent)) *5.0);
+  // Complexity: cloud average length - (0.4*word average length); 0: <= 1, 5 >= 17
+  traitsData.push(clamp(inverseLerp(1.0, 12.0, (analytics.cloudcharavg - (0.4*analytics.wordcharavg)))) *5.0);
+  // Mass: source text total word count; 0 <= 200, 1 <= 700, 2 <= 1600, 3 <= 2800, 4 <= 5000 5 <= 7000
+  for (let i = 1; i < massThresholds.length; i++) {
+    if (analytics.totalwordcount <= massThresholds[i]) {
+      massTracker += clamp(inverseLerp(massThresholds[i-1], massThresholds[i], analytics.totalwordcount))
+    } else { massTracker += 1 }
+  };
+  traitsData.push(massTracker);
+  // Sampling: percentage of words in cloud out of total; 0 < 1%, 5 >= 30%
+  traitsData.push(clamp(inverseLerp(1, 30, analytics.cloudvaluepercent)) *5.0)
+
+  return {
+    label: wc.title,
+    data: traitsData,
+    backgroundColor: `hsla(${wc.displayColorHue}, ${wc.displayColorSat}%, ${wc.displayColorLit *0.7}%, 60%)`,
+    borderColor: `hsl(${wc.displayColorHue} ${wc.displayColorSat}% ${wc.displayColorLit}%)`,
+    pointBackgroundColor: `hsl(${wc.displayColorHue} ${wc.displayColorSat}% ${wc.displayColorLit}%)`,
+    borderWidth: 1.5,
+  }
+}
+

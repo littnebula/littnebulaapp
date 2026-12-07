@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { useSession } from 'next-auth/react';
-import { Button, Card, Col, Form, Row } from 'react-bootstrap';
+import { Card, Col, Form, Row } from 'react-bootstrap';
 import { useForm, FieldErrors } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { addComment, revalidatepage } from '@/lib/dbActions';
@@ -15,6 +15,7 @@ interface CommentFormValues {
   comment: string;
   wordcloudId?: number | null;
   collectionId?: number | null;
+  reportId?: number | null;
   owner: string;
 }
 
@@ -53,7 +54,7 @@ const AddCommentForm = ({ wcid, collid }: { wcid?: number; collid?: number }) =>
 
   if (status === 'unauthenticated') {
     return (
-      <Card id="darkcard1">
+      <Card className="darkcard1">
         <Card.Header>To Add a Comment:</Card.Header>
         <Card.Body>
           <Link href="/auth/signin">Sign In</Link> / <Link href="/auth/signup">Sign Up</Link>
@@ -84,7 +85,7 @@ const AddCommentForm = ({ wcid, collid }: { wcid?: number; collid?: number }) =>
   };
 
   return (
-    <Card id="darkcard1">
+    <Card className="darkcard1">
       <Card.Header>Add a Comment</Card.Header>
       <Card.Body>
         <Form onSubmit={handleSubmit(onSubmit, onError)}>
@@ -100,19 +101,19 @@ const AddCommentForm = ({ wcid, collid }: { wcid?: number; collid?: number }) =>
           <Form.Group className="form-group">
             <Row className="pt-3">
               <Col>
-                <Button type="submit" variant="primary">
+                <button type="submit" className="btn btn-primary">
                   Submit
-                </Button>
+                </button>
               </Col>
               <Col>
-                <Button
+                {/* <Button
                   type="button"
                   onClick={() => reset()}
                   variant="warning"
                   className="float-right"
                 >
                   Reset
-                </Button>
+                </Button> */}
               </Col>
             </Row>
           </Form.Group>

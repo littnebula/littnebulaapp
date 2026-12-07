@@ -2,14 +2,12 @@
 
 import { Word } from "@prisma/client";
 import { useState } from "react";
-import { Button, Card, Col, Container, Dropdown, DropdownButton, Row, Table } from "react-bootstrap";
+import { Card, Col, Container, Row, Table } from "react-bootstrap";
 
 const WordPaginate = ({words, sourceTotal}: {words: Word[], sourceTotal: number}) => {
-  // const [isExpanded, setIsExpanded] = useState<boolean>(false);
   const [perpagelimit, setPPL] = useState<number>(25);
   const [startIndex, setStartIndex] = useState<number>(0);
   const [endIndex, setEndIndex] = useState<number>(perpagelimit);
-  // const collapsedRowsCount: number = 5;
 
   const incrementPage = (sidx: number, eidx: number, increment: boolean) => {
     if (increment) {
@@ -48,56 +46,55 @@ const WordPaginate = ({words, sourceTotal}: {words: Word[], sourceTotal: number}
   const traversalCtrls = (
       <Row>
         <Col className="col-auto">
-          <Button
+          <button
             type="button"
             onClick={() => reachPageEnds(true)}
-            className="darkbutton1"
+            className="btn darkbutton1"
           >
-          {"<<"}
-          </Button>
+            {"<<"}
+          </button>
         </Col>
         <Col>
-          <Button
+          <button
             type="button"
             onClick={() => incrementPage(startIndex, endIndex, false)}
-            className="darkbutton1"
+            className="btn darkbutton1"
           >
-          Prev ({startIndex +1})
-          </Button>
+            {'<'}
+          </button>
         </Col>
         
         <Col className="d-flex justify-content-center">
-          <DropdownButton
-            title={`${perpagelimit} per page`}
-            onSelect={updatePerPageLimit}
-            defaultValue='25'
-            variant="dark"
-            menuVariant="dark"
+          <select
+            value={perpagelimit}
+            onChange={(e) => updatePerPageLimit(e.target.value)}
+            className="form-select bg-dark text-white border-secondary w-auto"
+            aria-label="Items per page"
           >
-            <Dropdown.Item eventKey="10" className="bg-dark">10</Dropdown.Item>
-            <Dropdown.Item eventKey="25">25</Dropdown.Item>
-            <Dropdown.Item eventKey="50">50</Dropdown.Item>
-            <Dropdown.Item eventKey="100">100</Dropdown.Item>
-          </DropdownButton>
+            <option value="10">10 per page</option>
+            <option value="25">25 per page</option>
+            <option value="50">50 per page</option>
+            <option value="100">100 per page</option>
+          </select>
         </Col>
         
         <Col className="d-flex justify-content-end">
-          <Button
+          <button
             type="button"
             onClick={() => incrementPage(startIndex, endIndex, true)}
-            className="darkbutton1"
+            className="btn darkbutton1"
           >
-          Next ({Math.min(endIndex, words.length)})
-          </Button>
+            {'>'}
+          </button>
         </Col>
         <Col className="col-auto">
-          <Button
+          <button
             type="button"
             onClick={() => reachPageEnds(false)}
-            className="darkbutton1"
+            className="btn darkbutton1"
           >
-          {">>"}
-          </Button>
+            {">>"}
+          </button>
         </Col>
       </Row>
     )

@@ -1,10 +1,11 @@
 'use client';
-import { deleteLowValue, deleteText, onIgnoreValue, onIgnoreText, reEnableText, reEnableValue } from "@/lib/dbActions";
-import { OperatingOnWordsbyText, OperatingOnWordsbyValue } from "@/lib/validationSchemas";
+import { deleteLowValue, deleteText, onIgnoreValue, onIgnoreText, reEnableText, reEnableValue, filterFillerWords } from "@/lib/dbActions";
+import { OperatingOnWordsbyFilter, OperatingOnWordsbyText, OperatingOnWordsbyValue } from "@/lib/validationSchemas";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { WordCloud } from "@prisma/client";
-import { Button, Card, Col, Container, Form, Row } from "react-bootstrap";
+import { Word, WordCloud } from "@prisma/client";
+import { Card, Col, Container, Form, Row } from "react-bootstrap";
 import { useForm } from 'react-hook-form';
+import WordAnnotationForm from "./WordAnnotationForm";
 
 // negates all words found in words for the current 
 const IgnoreOperationbyText = ({ wordcloudId }: { wordcloudId: number }) => {
@@ -31,10 +32,10 @@ const IgnoreOperationbyText = ({ wordcloudId }: { wordcloudId: number }) => {
       </Form.Group>
       <Form.Group className="form-group">
         <Col>
-          <Button type="submit" 
-          className="ignorebutton1">
+          <button type="submit" 
+          className="btn ignorebutton1">
             Ignore
-          </Button>
+          </button>
         </Col>
       </Form.Group>
     </Form>
@@ -66,10 +67,10 @@ const IgnoreOperationbyValue = ({ wordcloudId }: { wordcloudId: number }) => {
         <div className="invalid-feedback">{errors.threshold?.message}</div>
       </Form.Group><Form.Group className="form-group">
         <Col>
-          <Button type="submit" 
-          className="ignorebutton1">
+          <button type="submit" 
+          className="btn ignorebutton1">
             Ignore
-          </Button>
+          </button>
         </Col>
       </Form.Group>
     </Form>
@@ -101,9 +102,9 @@ const EnableOperationbyText = ({ wordcloudId }: { wordcloudId: number }) => {
       </Form.Group>
       <Form.Group className="form-group">
         <Col>
-          <Button type="submit" variant="success">
+          <button type="submit" className="btn btn-success">
             Enable
-          </Button>
+          </button>
         </Col>
       </Form.Group>
     </Form>
@@ -134,9 +135,9 @@ const EnableOperationbyValue = ({ wordcloudId }: { wordcloudId: number }) => {
         <div className="invalid-feedback">{errors.threshold?.message}</div>
       </Form.Group><Form.Group className="form-group">
         <Col>
-          <Button type="submit" variant="success">
+          <button type="submit" className="btn btn-success">
             Enable
-          </Button>
+          </button>
         </Col>
       </Form.Group>
     </Form>
@@ -167,9 +168,9 @@ const DeleteOperationbyText = ({ wordcloudId }: { wordcloudId: number }) => {
         <div className="invalid-feedback">{errors.words?.message}</div>
       </Form.Group><Form.Group className="form-group">
         <Col>
-          <Button type="submit" variant="danger">
+          <button type="submit" className="btn btn-danger">
             Delete
-          </Button>
+          </button>
         </Col>
       </Form.Group>
     </Form>
@@ -200,21 +201,53 @@ const DeleteOperationbyValue = ({ wordcloudId }: { wordcloudId: number }) => {
       </Form.Group>
       <Form.Group className="form-group">
         <Col>
-          <Button type="submit" variant="danger">
+          <button type="submit" className="btn btn-danger">
             Delete
-          </Button>
+          </button>
         </Col>
       </Form.Group>
     </Form>
   )
 }
 
-const OperateWordCloudForm = ({ wc }: { wc: WordCloud }) => {
+// removes all words with a value equal or less than
+const FilterWordsinCloud = ({ wordcloudId, language }: { wordcloudId: number, language: string }) => {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: yupResolver(OperatingOnWordsbyFilter),
+  });
+  return (
+    <Form onSubmit={handleSubmit(filterFillerWords)}>
+      <input type="hidden" {...register('wcid')} value={wordcloudId} />
+      <input type="hidden" {...register('language')} value={language} />
+      <Form.Group>
+        <Form.Label>Filtering Operation</Form.Label>
+        <select {...register('filterstyle')} className={`form-control ${errors.filterstyle ? 'is-invalid' : ''} bg-dark text-light custom-select-dark`}>
+          <option key='IgnoreFiller' value='IgnoreFiller'>Ignore Function Words (Only Content Relevant Words are Focused, Reversible)</option>
+          <option key='RemoveFiller' value='RemoveFiller'>Remove Function Words (Same as Ignore but Permanent)</option>
+        </select>
+        <div className="invalid-feedback">{errors.filterstyle?.message}</div>
+      </Form.Group>
+      <Form.Group className="form-group">
+        <Col>
+          <button type="submit" className="btn ignorebutton1">
+            Filter
+          </button>
+        </Col>
+      </Form.Group>
+    </Form>
+  )
+}
+
+const OperateWordCloudForm = ({ wc, cloudwords }: { wc: WordCloud, cloudwords: Word[] }) => {
   return (
     <Container className="py-3">
       <Row className="justify-content-center">
         <Col>
-          <Card id="darkcard1">
+          <Card className="darkcard1">
             <Card.Header className="text-center">
               <h2>Word Operations</h2>
             </Card.Header>
@@ -242,6 +275,38 @@ const OperateWordCloudForm = ({ wc }: { wc: WordCloud }) => {
                 <Col className="col-sm-4">
                   <DeleteOperationbyValue wordcloudId={wc.id} />
                 </Col>
+              </Row>
+              <hr/>
+              <Row className="px-5">
+                {/* <h3>Annotating Word Links</h3> */}
+                <table style={{ textAlign: 'center', width: '100%' }}>
+                  <thead>
+                    <tr>
+                      <th></th>
+                      <th><h4>Annotated Search Query</h4></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {cloudwords.map((word) => (
+                      <tr key={word.text}>
+                        <td style={{ textAlign: 'end', paddingRight: '10px', width: '1%', whiteSpace: 'nowrap' }}>
+                          {word.text}
+                        </td>
+                        <td>
+                          <WordAnnotationForm 
+                          wordId={word.id}
+                          currentAnnot={word.annotation}
+                          />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  
+                </table>
+              </Row>
+              <hr/>
+              <Row>
+                <FilterWordsinCloud wordcloudId={wc.id} language={wc.language} />
               </Row>
             </Card.Body>
           </Card>

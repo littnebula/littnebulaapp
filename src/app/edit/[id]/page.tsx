@@ -3,7 +3,6 @@ import { Word, WordCloud } from '@prisma/client';
 import { loggedInProtectedPage } from '@/lib/page-protection';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/lib/auth';
-// import EditStuffForm from '@/components/EditStuffForm';
 import EditWordCloudForm from '@/components/EditWordCloudForm';
 import { Container, Row } from 'react-bootstrap';
 import OperateWordCloudForm from '@/components/OperateWordCloudForm';
@@ -39,7 +38,7 @@ export default async function EditWordCloudPage({ params }: { params: { id: stri
       value: "desc",
     }
   })
-
+  
   return (
     <main>
       <Container className='p-2'>
@@ -60,7 +59,7 @@ export default async function EditWordCloudPage({ params }: { params: { id: stri
           <EditWordCloudForm wc={wordcloud} />
         </Row>
         <Row className='mx-5'>
-          <OperateWordCloudForm wc={wordcloud} />
+          <OperateWordCloudForm wc={wordcloud} cloudwords={words.slice(0, wordcloud.displayCount)} />
           <WordPaginate words={words} sourceTotal={0}/>
         </Row>
         <Row className='mx-5'>
