@@ -2,10 +2,9 @@
 import { Collection, Comment, VisibilityType, Word, WordCloud } from "@prisma/client";
 import { Card, Col, Container, Nav, Row, TabContainer, TabContent, TabPane } from "react-bootstrap";
 import WordCloudVisualizer from "./WordCloudVisualizer";
-import { clamp, getFormattedData, getWordCloudAnalyticData, inverseLerp, stringToHslColor, WCAnalytics } from "@/lib/WordCloudActions";
+import { getFormattedData, getWordCloudAnalyticData, stringToHslColor, WCAnalytics } from "@/lib/WordCloudActions";
 import AddCommentForm from "./AddCommentForm";
 import CommentItem from "./CommentItem";
-import Link from "next/link";
 import WordCloudAnalyticsPanel from "./WordCloudAnalyticsPanel";
 import WordWeb, { generateWebData, webdataformat } from "./WordWebDisplay";
 import { HorizBarChart } from "./HorizBarChartComponent";

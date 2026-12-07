@@ -1,5 +1,5 @@
 'use client';
-import { clamp, inverseLerp, WCAnalytics } from "@/lib/WordCloudActions"
+import { WCAnalytics } from "@/lib/WordCloudActions"
 import { Col, Container, Row } from "react-bootstrap"
 import PieChart from "./PieChartComponent";
 import { ChartData } from "chart.js";

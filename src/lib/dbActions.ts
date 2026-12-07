@@ -6,8 +6,6 @@ import { prisma } from './prisma';
 import { FillerWordsRef, generateWordCloudData, languageSet, WCGenData  } from './WordCloudActions';
 import { revalidatePath } from 'next/cache';
 import { ICON_DICTIONARY } from '@/components/DynamicIconDisplay';
-import { object } from 'yup';
-import { LetterAIcon } from 'lucide-react';
 
 
 /**

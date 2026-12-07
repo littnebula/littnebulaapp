@@ -1,27 +1,13 @@
 'use client';
 import { Card, Col, Row } from 'react-bootstrap';
 import Link from 'next/link';
-import DynamicIcon from '@/components/DynamicIconDisplay';
 import { Word, WordCloud } from '@prisma/client';
-import { clamp, getFormattedData, getWordCloudAnalyticData, inverseLerp, truncateString, WCAnalytics } from '@/lib/WordCloudActions';
+import { getFormattedData, truncateString, WCAnalytics } from '@/lib/WordCloudActions';
 import WordCloudVisualizer from './WordCloudVisualizer';
 import { ChartData } from 'chart.js';
 import DonutChart from './DonutChartComponent';
 import RadarChart, { generateRadarChartData } from './RadarChartComponent';
 
-
-function stringToHslColor(
-  seed: string,
-  saturation: number = 70,
-  lightness: number = 50
-): string {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++) {
-    hash = seed.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const hue = Math.abs(hash) % 360;
-  return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
-}
 
 const WordCloudAnalyzedCard = ({wcdata, words, analytics}: {wcdata: WordCloud, words: Word[], analytics: WCAnalytics}) => {
   // const iconColor = `hsl(${displayColorHue}, ${displayColorSat}%, ${displayColorLit}%)`;
