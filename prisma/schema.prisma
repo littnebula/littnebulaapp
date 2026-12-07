@@ -23,6 +23,12 @@ enum VisibilityType {
   PRIVATE
 }
 
+enum ReportStatus {
+  PENDING
+  REVIEWED
+  RESOLVED
+}
+
 model User {
   id            Int           @id @default(autoincrement())
   displayIcon          String @default("user")
@@ -41,6 +47,9 @@ model User {
   recentlyColl  ViewedColl[]
 
   collections   Collection[]
+
+  submittedReports Report[] @relation("SubmittedReports")
+  receivedReports  Report[] @relation("ReceivedReports")
 }
 
 model Word {
@@ -101,6 +110,8 @@ model WordCloud {
   bookmarkedWC  BookmarkedWC[]
 
   datasetLinks  DatasetWordClouds[]
+
+  reports Report[]
 }
 
 model ViewedWC {
@@ -202,13 +213,21 @@ model Comment {
 }
 
 model Report {
-  id          Int       @id @default(autoincrement())
+  id          Int          @id @default(autoincrement())
   wordcloudId Int?
+  wordcloud   WordCloud?   @relation(fields: [wordcloudId], references: [id], onDelete: SetNull)
+
   userId      Int?
+  reportedUser User?       @relation("ReceivedReports", fields: [userId], references: [id], onDelete: SetNull)
+
   reporterId  Int
+  reporter    User         @relation("SubmittedReports", fields: [reporterId], references: [id], onDelete: Cascade)
+
   context     String
   reason      String
-  resolution  String
-  comments    Comment[]
+  resolution  String       @default("")
+  status      ReportStatus @default(PENDING)
+  createdAt   DateTime     @default(now())
 
+  comments    Comment[]
 }

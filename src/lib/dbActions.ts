@@ -6,6 +6,9 @@ import { redirect } from 'next/navigation';
 import { prisma } from './prisma';
 import { generateWordCloudData, WCGenData  } from './WordCloudActions';
 import { revalidatePath } from 'next/cache';
+import { auth } from '@/lib/auth';
+import { adminProtectedPage } from '@/lib/page-protection';
+
 
 /**
  * Adds a new stuff to the database.
@@ -506,4 +509,36 @@ export async function recordWordCloudView(userId: number, wordcloudId: number) {
       },
     });
   });
+}
+
+// Report function
+export async function addReportComment(formData: FormData) {
+  const session = await auth();
+
+  adminProtectedPage(
+    session as {
+      user: { email: string; id: string; name: string };
+    } | null,
+  );
+
+  const reportId = Number(formData.get('reportId'));
+  const comment = String(formData.get('comment') || '').trim();
+
+  if (!Number.isInteger(reportId) || reportId <= 0 || !comment) {
+    return;
+  }
+
+  if (!session?.user?.email) {
+    return;
+  }
+
+  await prisma.comment.create({
+    data: {
+      owner: session.user.email,
+      comment,
+      reportId,
+    },
+  });
+
+  revalidatePath('/admin');
 }
