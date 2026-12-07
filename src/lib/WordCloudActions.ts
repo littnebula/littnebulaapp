@@ -448,7 +448,6 @@ export function getHSLColor(hue: number, sat: number, lit: number): string {
   return `hsl(${hue}, ${sat}%, ${lit}%)`
 }
 
-
 export interface WCGenData {
   wordcloud: Word[],
   totalwords: number,
@@ -521,7 +520,7 @@ export function generateWordCloudData(sourceText: string, language: string, filt
   return newWCD
 }
 
-function truncateString(str: string, limit: number) {
+export function truncateString(str: string, limit: number) {
   if (str.length < limit) {
     return str;
   }

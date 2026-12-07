@@ -2,7 +2,7 @@
 import { Collection, Comment, VisibilityType, Word, WordCloud } from "@prisma/client";
 import { Card, Col, Container, Nav, Row, TabContainer, TabContent, TabPane } from "react-bootstrap";
 import WordCloudVisualizer from "./WordCloudVisualizer";
-import { getFormattedData, getWordCloudAnalyticData, stringToHslColor } from "@/lib/WordCloudActions";
+import { clamp, getFormattedData, getWordCloudAnalyticData, inverseLerp, stringToHslColor, WCAnalytics } from "@/lib/WordCloudActions";
 import AddCommentForm from "./AddCommentForm";
 import CommentItem from "./CommentItem";
 import Link from "next/link";
@@ -11,6 +11,8 @@ import WordWeb, { generateWebData, webdataformat } from "./WordWebDisplay";
 import { HorizBarChart } from "./HorizBarChartComponent";
 import { truncateString } from "./WordcloudViewingLink";
 import { ChartData } from "chart.js";
+import WordCloudAnalyzedCard from "./WordCloudAnalyzedCard";
+import RadarChart, { generateRadarChartData } from "./RadarChartComponent";
 
 const AnalyzerMainComponent = ({ 
     collData, 
@@ -95,7 +97,13 @@ const AnalyzerMainComponent = ({
     })
   }
 
-  
+  // merged traits data display for split view
+  const analytics: WCAnalytics[] = wordclouds.map((wc,idx) => getWordCloudAnalyticData(wc, words[idx]));
+  const mergedradardata: ChartData<"radar"> = {
+    labels: ['Focus', 'Variety', 'Complexity', 'Mass', 'Sampling'],
+    datasets: wordclouds.map((wc, idx) => generateRadarChartData(wc, analytics[idx]))
+  };
+
   return (
     <Container>
       <Card className="p-2 darkcard1">
@@ -149,25 +157,17 @@ const AnalyzerMainComponent = ({
               </TabPane>
               <TabPane eventKey="split">
                 <Row>
-                  {wordclouds.map((wc, idx) => (
-                    <Col key={wc.id} className="py-3">
-                      <Link href={`/examine/${wc.id}`} className="text-center text-decoration-none text-reset">
-                        <h4 className="font-bold whitespace-normal break-words">
-                          {wc.title.toUpperCase()}
-                        </h4>
-                      </Link>
-                      <WordCloudVisualizer 
-                      FormattedWordCloudData={getFormattedData(words[idx], wc.displayCount)}
-                      sizing={0.5}
-                      seed={wc.randomseed}
-                      viewWidth={180}
-                      viewHeight={200}
-                      editable={false}
-                      color={`hsl(${wc.displayColorHue}, ${wc.displayColorSat}%, ${wc.displayColorLit}%)`}
-                      />
-                    </Col>
-                  ))}
+                  <RadarChart data={mergedradardata} />
                 </Row>
+                {wordclouds.map((wc, idx) => (
+                  <Row key={wc.id} className="py-1 justify-content-center">
+                    <WordCloudAnalyzedCard 
+                    wcdata={wc}
+                    words={words[idx]}
+                    analytics={analytics[idx]}
+                    />
+                  </Row>
+                ))}
               </TabPane>
               <TabPane eventKey='trends'>
                 <Card 

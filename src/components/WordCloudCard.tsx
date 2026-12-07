@@ -26,9 +26,7 @@ function stringToHslColor(
   for (let i = 0; i < seed.length; i++) {
     hash = seed.charCodeAt(i) + ((hash << 5) - hash);
   }
-
   const hue = Math.abs(hash) % 360;
-
   return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
 }
 
@@ -47,7 +45,6 @@ const WordCloudCard = ({
   displayIcon,
 }: Props) => {
   // const iconColor = `hsl(${displayColorHue}, ${displayColorSat}%, ${displayColorLit}%)`;
-
   return (
     <Card
       className="h-100 text-light"

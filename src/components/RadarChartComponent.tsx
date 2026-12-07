@@ -1,5 +1,7 @@
 "use client";
 
+import { clamp, inverseLerp, WCAnalytics } from "@/lib/WordCloudActions";
+import { WordCloud } from "@prisma/client";
 import {
   Chart as ChartJS,
   RadialLinearScale,
@@ -27,10 +29,12 @@ export default function RadarChart({
   data,
   showlegend = true,
   showtooltip = true,
+  showlabels = true,
   }: {
     data: ChartData<'radar'>;
     showlegend?: boolean;
     showtooltip?: boolean;
+    showlabels?: boolean;
   }) {
   const options: ChartOptions<"radar"> = {
     responsive: true,
@@ -67,7 +71,7 @@ export default function RadarChart({
         max: 5,
         // 1. Outer category labels (e.g., "Frontend", "Backend")
         pointLabels: {
-          display: true,
+          display: showlabels,
           color: "#f8fafc",
           font: {
             size: 18,
@@ -108,3 +112,34 @@ export default function RadarChart({
     </div>
   );
 }
+
+export function generateRadarChartData(wc: WordCloud, analytics: WCAnalytics) {
+  const massThresholds: number[] = [200, 700, 1600, 2800, 5000, 7000]
+  const traitsData: number[] = []
+  let massTracker: number = 0;
+  // Focus: the steepness of the count distribution of cloud words 0; ~0.01 5: 6
+  traitsData.push(clamp(inverseLerp(0.01, 6.0, analytics.cloudslope)) *5.0);
+  // Variety: percentage of unique words to total words; 0: <5%, 5: >= 88%
+  traitsData.push(clamp(inverseLerp(5, 88, analytics.uniquepercent)) *5.0);
+  // Complexity: cloud average length - (0.4*word average length); 0: <= 1, 5 >= 17
+  traitsData.push(clamp(inverseLerp(1.0, 12.0, (analytics.cloudcharavg - (0.4*analytics.wordcharavg)))) *5.0);
+  // Mass: source text total word count; 0 <= 200, 1 <= 700, 2 <= 1600, 3 <= 2800, 4 <= 5000 5 <= 7000
+  for (let i = 1; i < massThresholds.length; i++) {
+    if (analytics.totalwordcount <= massThresholds[i]) {
+      massTracker += clamp(inverseLerp(massThresholds[i-1], massThresholds[i], analytics.totalwordcount))
+    } else { massTracker += 1 }
+  };
+  traitsData.push(massTracker);
+  // Sampling: percentage of words in cloud out of total; 0 < 1%, 5 >= 30%
+  traitsData.push(clamp(inverseLerp(1, 30, analytics.cloudvaluepercent)) *5.0)
+
+  return {
+    label: wc.title,
+    data: traitsData,
+    backgroundColor: `hsla(${wc.displayColorHue}, ${wc.displayColorSat}%, ${wc.displayColorLit *0.7}%, 60%)`,
+    borderColor: `hsl(${wc.displayColorHue} ${wc.displayColorSat}% ${wc.displayColorLit}%)`,
+    pointBackgroundColor: `hsl(${wc.displayColorHue} ${wc.displayColorSat}% ${wc.displayColorLit}%)`,
+    borderWidth: 1.5,
+  }
+}
+

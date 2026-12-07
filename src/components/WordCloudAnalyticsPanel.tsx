@@ -5,7 +5,7 @@ import PieChart from "./PieChartComponent";
 import { ChartData } from "chart.js";
 import { Word, WordCloud } from "@prisma/client";
 import { calculateBestFitLine, DataPoint, ScatterWithTrendline } from "./ScatterPlotComponent";
-import RadarChart from "./RadarChartComponent";
+import RadarChart, { generateRadarChartData } from "./RadarChartComponent";
 
 
 const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnalytics, wcdata: WordCloud, words: Word[]}) => {
@@ -96,37 +96,9 @@ const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnaly
     ],
   };
 
-  const traitsData: number[] = []
-  const massThresholds: number[] = [200, 700, 1600, 2800, 5000, 7000]
-  let massTracker: number = 0;
-  // Focus: the steepness of the count distribution of cloud words 0; ~0.01 5: 6
-  traitsData.push(clamp(inverseLerp(0.01, 6.0, analytics.cloudslope)) *5.0);
-  // Variety: percentage of unique words to total words; 0: <5%, 5: >= 88%
-  traitsData.push(clamp(inverseLerp(5, 88, analytics.uniquepercent)) *5.0);
-  // Complexity: cloud average length - (0.4*word average length); 0: <= 1, 5 >= 17
-  traitsData.push(clamp(inverseLerp(1.0, 12.0, (analytics.cloudcharavg - (0.4*analytics.wordcharavg)))) *5.0);
-  // Mass: source text total word count; 0 <= 200, 1 <= 700, 2 <= 1600, 3 <= 2800, 4 <= 5000 5 <= 7000
-  for (let i = 1; i < massThresholds.length; i++) {
-    if (analytics.totalwordcount <= massThresholds[i]) {
-      massTracker += clamp(inverseLerp(massThresholds[i-1], massThresholds[i], analytics.totalwordcount))
-    } else { massTracker += 1 }
-  };
-  traitsData.push(massTracker);
-  // Sampling: percentage of words in cloud out of total; 0 < 1%, 5 >= 30%
-  traitsData.push(clamp(inverseLerp(1, 30, analytics.cloudvaluepercent)) *5.0)
-  
   const radardata: ChartData<"radar"> = {
     labels: ['Focus', 'Variety', 'Complexity', 'Mass', 'Sampling'],
-    datasets: [
-      {
-        label: wcdata.title,
-        data: traitsData,
-        backgroundColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.7}%)`,
-        borderColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit}%)`,
-        pointBackgroundColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit}%)`,
-        borderWidth: 1.5,
-      },
-    ],
+    datasets: [ generateRadarChartData(wcdata, analytics) ],
   };
   const dataColor1: string = `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.4}%)`
   const dataColor2: string = `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.6}%)`
