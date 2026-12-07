@@ -30,7 +30,7 @@ const AddCollection = async () => {
   return (
     <main>
       <AddCollectionForm 
-      wc={Array.from(new Set([...ownedwc,...markedwc.map((item) => item.wordcloud)]))}/>
+      wc={[...ownedwc,...markedwc.map((item) => item.wordcloud)]}/>
     </main>
   );
 };

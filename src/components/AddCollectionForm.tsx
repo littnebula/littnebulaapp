@@ -71,7 +71,7 @@ const AddCollectionForm = ({ wc }: { wc: WordCloud[] }) => {
     redirect('/auth/signin');
   }
 
-  const datasetOptions: CheckboxOption[] = wc.map((cloud) => ({
+  const datasetOptions: CheckboxOption[] = Array.from(new Set(wc)).map((cloud) => ({
     id: cloud.id,
     label: cloud.title,
   }));
