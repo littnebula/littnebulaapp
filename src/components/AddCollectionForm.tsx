@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { redirect } from 'next/navigation';
-import { Button, Card, Col, Container, Form, Row } from 'react-bootstrap';
+import { Card, Col, Container, Form, Row } from 'react-bootstrap';
 import { Resolver, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { WordCloud } from '@prisma/client';
@@ -207,21 +207,18 @@ const AddCollectionForm = ({ wc }: { wc: WordCloud[] }) => {
                 <Form.Group className="form-group">
                   <Row className="pt-3">
                     <Col xs='auto'>
-                      <Button 
-                      type="submit" 
-                      variant="primary"
-                      >
-                        Add Cluster
-                      </Button>
+                      <button type="submit" className="btn btn-primary">
+                        Add Territory
+                      </button>
                     </Col>
                     <Col>
-                      <Button
+                      <button
                         type="button"
-                        onClick={handleReset}
-                        variant="warning"
+                        onClick={() => handleReset()}
+                        className="btn btn-warning float-right"
                       >
                         Reset
-                      </Button>
+                      </button>
                     </Col>
                     <Col>
                       <Link 

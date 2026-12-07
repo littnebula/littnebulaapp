@@ -1,6 +1,6 @@
 'use client';
 import { useSession } from 'next-auth/react'; // v5 compatible
-import { Button, Card, Col, Container, Form, Row } from 'react-bootstrap';
+import { Card, Col, Container, Form, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import swal from 'sweetalert';
@@ -279,14 +279,18 @@ const AddWordCloudForm: React.FC = () => {
                 <Form.Group className="form-group">
                   <Row className="pt-3">
                     <Col xs='auto'>
-                      <Button type="submit" variant="primary">
+                      <button type="submit" className="btn btn-primary">
                         Add Territory
-                      </Button>
+                      </button>
                     </Col>
                     <Col>
-                      <Button type="button" onClick={() => reset()} variant="warning" className="float-right">
+                      <button
+                        type="button"
+                        onClick={() => reset()}
+                        className="btn btn-warning float-right"
+                      >
                         Reset
-                      </Button>
+                      </button>
                     </Col>
                     <Col>
                       <Link 
