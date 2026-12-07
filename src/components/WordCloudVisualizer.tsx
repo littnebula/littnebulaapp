@@ -87,19 +87,7 @@ const WordCloudVisualizer = ({
               {(cloudWords) =>
                 cloudWords.map((word) => {
                   const w = word as typeof word & { annotation?: string | null };
-                  return(
-                  <a
-                    key={w.text}
-                    href={
-                      disablelinks 
-                      ? undefined 
-                      : `https://google.com/search?q=${encodeURIComponent(
-                        w.annotation?.trim() ? w.annotation : `definition of ${w.text?.toLowerCase()}`
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ cursor: 'pointer', textDecoration: 'none' }}
-                  >
+                  const wordtext = (
                     <Text
                       key={w.text}
                       textAnchor="middle"
@@ -112,8 +100,25 @@ const WordCloudVisualizer = ({
                     >
                       {w.text}
                     </Text>
-                  </a>
-                )})
+                  )
+                  if (disablelinks) {
+                    return wordtext;
+                  } else {
+                    return(
+                      <a
+                        key={w.text}
+                        href={`https://google.com/search?q=${encodeURIComponent(
+                          w.annotation?.trim() ? w.annotation : `definition of ${w.text?.toLowerCase()}`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ cursor: 'pointer', textDecoration: 'none' }}
+                      >
+                        {wordtext}
+                      </a>
+                    )
+                  }
+                })
               }
             </Wordcloud>
           )}
