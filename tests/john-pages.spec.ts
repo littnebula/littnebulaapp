@@ -14,7 +14,7 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
 
   // Now check for navigation links and headings
   await expect(
-    customUserPage.getByRole('link', { name: 'My Profile' })
+    customUserPage.getByRole('link', { name: 'Dashboard' })
   ).toBeVisible({ timeout: 5000 });
   // await expect(
   //   customUserPage.getByRole('link', { name: 'List Stuff' })
@@ -29,8 +29,8 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
     customUserPage.getByRole('button', { name: 'Search' })
   ).toBeVisible({ timeout: 3000})
 
-  // Testing My Profile and navigation to add wordcloud page
-  await customUserPage.getByRole('link', { name: 'My Profile' }).click();
+  // Testing Dashboard and navigation to add wordcloud page
+  await customUserPage.getByRole('link', { name: 'Dashboard' }).click();
   await expect(
     customUserPage.getByRole('heading', { name: 'My Dashboard' })
   ).toBeVisible({ timeout: 5000 });
@@ -49,7 +49,7 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
   await customUserPage.locator('#titleinput').fill('Production Cluster A');
   await customUserPage.locator('#tagsinput').fill('Unit Testing');
   await customUserPage.locator('#descriptinput').fill('Sample Description');
-  await customUserPage.getByRole('button', { name: 'Add Territory' }).click(); 
+  await customUserPage.getByRole('button', { name: 'Submit' }).click(); 
   const swalModal = customUserPage.locator('.swal-modal');
   await expect(swalModal).toBeVisible();
   await expect(swalModal.locator('.swal-title')).toHaveText('Success');
@@ -81,7 +81,7 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
   ).toBeVisible({timeout: 5000})
   
   // Testing Cluster Creation page
-  await customUserPage.getByRole('link', { name: 'My Profile' }).click();
+  await customUserPage.getByRole('link', { name: 'Dashboard' }).click();
   await expect(
     customUserPage.getByRole('link', { name: "Organize a New Cluster"})
   ).toBeVisible({timeout: 5000});
@@ -92,7 +92,7 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
   ).toBeVisible({timeout: 5000});
 
   // testing Cluster view page
-  // await customUserPage.getByRole('link', { name: 'My Profile' }).click();
+  // await customUserPage.getByRole('link', { name: 'Dashboard' }).click();
   // await customUserPage.getByRole('tab', { name: 'Owned Clusters' }).click();
   // await customUserPage.locator('#ownedcollrow').getByText('Cluster 1').click();
   // await expect(

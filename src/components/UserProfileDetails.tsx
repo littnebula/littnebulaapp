@@ -58,20 +58,7 @@ const UserProfileDetails = async ({ id }: Props) => {
           <Row>
             {user.ownedWC.map((wordcloud) => (
               <Col md={6} lg={4} key={wordcloud.id} className="mb-3">
-                <WordCloudCard
-                  id={wordcloud.id}
-                  title={wordcloud.title}
-                  description={wordcloud.description}
-                  owner={user.email}
-                  views={wordcloud.views}
-                  bookmarks={wordcloud.bookmarks}
-                  language={wordcloud.language}
-                  tags={wordcloud.tags}
-                  displayColorHue={wordcloud.displayColorHue}
-                  displayColorSat={wordcloud.displayColorSat}
-                  displayColorLit={wordcloud.displayColorLit}
-                  displayIcon={wordcloud.displayIcon}
-                />
+                <WordCloudCard wc={wordcloud}/>
               </Col>
             ))}
           </Row>

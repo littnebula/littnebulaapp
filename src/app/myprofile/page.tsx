@@ -3,8 +3,6 @@ import { prisma } from '@/lib/prisma';
 import { loggedInProtectedPage } from '@/lib/page-protection';
 import { auth } from '@/lib/auth';
 import UserDashboard from '@/components/UserDashboard';
-import Link from 'next/link';
-import DynamicIcon from '@/components/DynamicIconDisplay';
 import UserProfileLink from '@/components/UserProfileLink';
 import { notFound } from 'next/navigation';
 
@@ -38,6 +36,13 @@ const ListPage = async () => {
       take: 10,
       include: { wordcloud: true },
   })
+  const sharedwc = await prisma.wordCloud.findMany({
+    where: {
+      editors: {
+        has: userdata.email
+      }
+    }
+  })
   const ownedcoll = await prisma.collection.findMany({
     where: { userId: ownerId }
   })
@@ -50,6 +55,13 @@ const ListPage = async () => {
     orderBy: { viewedAt: 'desc' },
       take: 10,
       include: { collection: true },
+  })
+  const sharedcoll = await prisma.collection.findMany({
+    where: {
+      editors: {
+        has: userdata.email
+      }
+    }
   })
   
   return (
@@ -70,9 +82,11 @@ const ListPage = async () => {
         ownedwc={ownedwc}
         bookmarkedwc={markedwc.map((bkm) => bkm.wordcloud)}
         recentwc={recentwc.map((rwc) => rwc.wordcloud)}
+        sharedwc={sharedwc}
         ownedcoll={ownedcoll}
         bookmarkedcoll={markedcoll.map((bkm) => bkm.collection)}
         recentcoll={recentcoll.map((rcl) => rcl.collection)}
+        sharedcoll={sharedcoll}
         />
       </Container>
     </main>

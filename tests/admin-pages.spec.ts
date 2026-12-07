@@ -26,7 +26,7 @@ test('test access to admin page', async ({ getUserPage }) => {
   ).toBeVisible({ timeout: 3000})
 
   await expect(
-    adminPage.getByRole('link', { name: 'My Profile' })
+    adminPage.getByRole('link', { name: 'Dashboard' })
   ).toBeVisible({ timeout: 5000 });
   
   await adminPage.getByAltText('Organization logo').click();

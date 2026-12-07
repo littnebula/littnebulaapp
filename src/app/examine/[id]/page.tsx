@@ -74,7 +74,7 @@ export default async function ExamineWordCloud({ params }: { params: { id: strin
               <hr/>
               <UserProfileLink 
               userData={creatorData} 
-              fontsize={16}
+              fontsize={18}
               icosize={24}
               />
             </Col>

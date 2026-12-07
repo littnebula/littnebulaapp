@@ -21,7 +21,7 @@ const NavBar: React.FC = () => {
             {currentUser && (
               <>
                 <Nav.Link id="my-profile-nav" href="/myprofile" active={pathName === '/myprofile'}>
-                  My Profile
+                  Dashboard
                 </Nav.Link>
               </>
             )}

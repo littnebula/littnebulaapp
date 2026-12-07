@@ -19,16 +19,16 @@ const UserProfileLink = ({
   const userColor = `hsla(${h} ${s}% ${l *0.7}% /${40}%)`;
   return (
     <Link href={`/user/${userData.id}`} className="text-decoration-none">
-        <Card
+      <Card
         className='px-2 py-1'
         style={{backgroundColor: userColor, borderColor: userColor, width: 'fit-content'}}>
         <span className='text-white' style={{fontSize:`${fontsize}px`}} >
-            <DynamicIcon
-            name={userData.displayIcon || 'user'}
-            size={icosize}/>
-            {userData.email}
+          <DynamicIcon
+          name={userData.displayIcon || 'user'}
+          size={icosize}/>
+          {`   ${userData.email}`}
         </span>
-        </Card>
+      </Card>
     </Link>
   )
 }

@@ -1,7 +1,8 @@
 import { Card } from 'react-bootstrap';
 import Link from 'next/link';
 import DynamicIcon from '@/components/DynamicIconDisplay';
-import { WordCloud } from '@prisma/client';
+import { Collection, WordCloud } from '@prisma/client';
+import { truncateString } from '@/lib/WordCloudActions';
 
 type Props = {
   id: number;
@@ -33,20 +34,7 @@ function stringToHslColor(
   return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
 }
 
-const CollectionCard = ({
-  id,
-  title,
-  description,
-  owner,
-  // views,
-  // bookmarks,
-  // language,
-  // tags,
-  displayColorHue,
-  displayColorSat,
-  displayColorLit,
-  displayIcon,
-}: Props) => {
+const CollectionCard = ({coll}: {coll: Collection}) => {
   // const iconColor = `hsl(${displayColorHue}, ${displayColorSat}%, ${displayColorLit}%)`;
 
   return (
@@ -54,64 +42,35 @@ const CollectionCard = ({
       className="h-100 text-light"
       style={{
         maxWidth: '400px',
-        background: `linear-gradient(210deg, hsl(${displayColorHue}, ${displayColorSat * 0.6}%, 10%), #00000067)`,
+        background: `linear-gradient(210deg, hsl(${coll.displayColorHue}, ${coll.displayColorSat * 0.6}%, 10%), #00000067)`,
         border: '4px solid #919191',
-        borderColor: `hsl(${displayColorHue}, ${(displayColorSat * 0.5)}%, ${(displayColorLit *0.8)}%)`,
+        borderColor: `hsl(${coll.displayColorHue}, ${(coll.displayColorSat * 0.5)}%, ${(coll.displayColorLit *0.8)}%)`,
         borderRadius: '0.375rem',
         borderStyle: 'inset',
       }}
     >
       <Link
-        href={`/analyze/${id}`}
+        href={`/analyze/${coll.id}`}
         className="text-decoration-none text-reset"
       >
         <div className="card-body">
           <div className="d-flex justify-content-between align-items-start mb-1">
             <h5 className="card-title mb-0">
-              {title}
+              {truncateString(coll.title, 32)}
             </h5>
 
             <span style={{ color: "white", flexShrink: 0, marginLeft: '8px' }}>
-              <DynamicIcon name={displayIcon} size={38} strokeWidth={1.6}/>
+              <DynamicIcon name={coll.displayIcon} size={38} strokeWidth={1.6}/>
             </span>
           </div>
 
-          {/* <p className="text-secondary mb-2">
-            <small>
-              {new Intl.DisplayNames(['en'], { type: 'language' }).of(language) ?? language}
-            </small>
-          </p> */}
-
           <p className="card-text text-secondary">
-            {description}
+            {truncateString(coll.description, 32)}
           </p>
 
           <p className="mb-2">
-            <small>Owner: {owner}</small>
+            <small>Owner: {coll.owner}</small>
           </p>
-
-          <p>
-            <small>Territories: {5}</small>
-          </p>
-          {/* <div className="d-flex justify-content-between mb-2">
-            <small>Views: {views}</small>
-            <small>Bookmarks: {bookmarks}</small>
-          </div> */}
-
-          {/* <div>
-            {[...new Set(tags)].map((tag) => (
-              <span
-                key={tag}
-                className="badge me-1 mb-1"
-                style={{
-                  backgroundColor: stringToHslColor(tag, 70, 40),
-                  color: '#ffffff',
-                }}
-              >
-                {tag}
-              </span>
-            ))}
-          </div> */}
         </div>
       </Link>
     </Card>
