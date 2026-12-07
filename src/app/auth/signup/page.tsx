@@ -88,29 +88,29 @@ const SignUp = () => {
                   <Form.Group className="form-group py-3">
                     <Row>
                       <Col>
-                        <Button
+                        <button
                           type="submit"
-                          className="text-light shadow"
+                          className="btn text-light shadow"
                           style={{
                             backgroundColor: 'rgba(0, 65, 130, 0.9)',
                             border: '1px solid #004182',
                           }}
                         >
                           Register
-                        </Button>
+                        </button>
                       </Col>
                       <Col>
-                        <Button
+                        <button
                           type="button"
                           onClick={() => reset()}
-                          className="text-light shadow float-right"
+                          className="btn text-light shadow float-right"
                           style={{
                             backgroundColor: 'rgba(52, 58, 64, 0.9)',
                             border: '1px solid #6c757d',
                           }}
                         >
                           Reset
-                        </Button>
+                        </button>
                       </Col>
                     </Row>
                   </Form.Group>

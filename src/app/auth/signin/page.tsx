@@ -50,16 +50,16 @@ const SignIn = () => {
                       className="form-control bg-dark text-light border-secondary"
                     />
                   </Form.Group>
-                  <Button
+                  <button
                     type="submit"
-                    className="mt-3 text-light shadow"
+                    className="btn mt-3 text-light shadow"
                     style={{
                       backgroundColor: 'rgba(0, 65, 130, 0.9)',
                       border: '1px solid #004182',
                     }}
                   >
                     Signin
-                  </Button>
+                  </button>
                 </Form>
               </Card.Body>
               <Card.Footer
