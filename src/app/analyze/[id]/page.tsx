@@ -1,4 +1,3 @@
-import { notFound } from 'next/navigation';
 import { VisibilityType, Word, } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/lib/auth';
@@ -36,7 +35,7 @@ export default async function AnalyzeCollection({ params }: { params: { id: stri
     }
   });
   if (!collectionResult) {
-    return notFound();
+    return NotFound();
   }
   const { dataset, comments, ...collection } = collectionResult;
   const creatorData = await prisma.user.findUnique({

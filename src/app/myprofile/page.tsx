@@ -1,8 +1,12 @@
-import { Container, } from 'react-bootstrap';
+import { Card, Col, Container, Row, } from 'react-bootstrap';
 import { prisma } from '@/lib/prisma';
 import { loggedInProtectedPage } from '@/lib/page-protection';
 import { auth } from '@/lib/auth';
 import UserDashboard from '@/components/UserDashboard';
+import Link from 'next/link';
+import DynamicIcon from '@/components/DynamicIconDisplay';
+import UserProfileLink from '@/components/UserProfileLink';
+import { notFound } from 'next/navigation';
 
 /** Render a list of stuff for the logged in user. */
 const ListPage = async () => {
@@ -15,21 +19,18 @@ const ListPage = async () => {
   );
   const owner = (session && session.user && session.user.email) || '';
   const ownerId: number = +(session?.user?.id || 0); 
+  const userdata = await prisma.user.findUnique({
+    where: { id: ownerId }
+  })
+  if (!userdata) {
+    return notFound();
+  }
   const ownedwc = await prisma.wordCloud.findMany({
-    where: {
-      owner,
-    },
+    where: { owner },
   });
   const markedwc = await prisma.bookmarkedWC.findMany({
-    where: {
-      userId: ownerId
-    },
+    where: { userId: ownerId },
     include: { wordcloud: true }
-  })
-  const ownedcoll = await prisma.collection.findMany({
-    where: {
-      userId: ownerId
-    }
   })
   const recentwc = await prisma.viewedWC.findMany({
     where: { userId: ownerId },
@@ -37,14 +38,42 @@ const ListPage = async () => {
       take: 10,
       include: { wordcloud: true },
   })
+  const ownedcoll = await prisma.collection.findMany({
+    where: { userId: ownerId }
+  })
+  const markedcoll = await prisma.bookmarkedColl.findMany({
+    where: { userId: ownerId },
+    include: { collection: true }
+  })
+  const recentcoll = await prisma.viewedColl.findMany({
+    where: { userId: ownerId },
+    orderBy: { viewedAt: 'desc' },
+      take: 10,
+      include: { collection: true },
+  })
+  
   return (
     <main>
       <Container id="list" fluid className="py-3 h-fit">
+        <Card className='p-2 darkcard1'>
+          <Row className='justify-content-between align-items-center'>
+            <Col xs='auto'>
+              <h2>My Dashboard</h2>
+            </Col>
+            <Col xs='auto'>
+              <UserProfileLink 
+              userData={userdata} />
+            </Col>
+          </Row>
+        </Card>
         <UserDashboard 
         ownedwc={ownedwc}
         bookmarkedwc={markedwc.map((bkm) => bkm.wordcloud)}
         recentwc={recentwc.map((rwc) => rwc.wordcloud)}
-        ownedcoll={ownedcoll}/>
+        ownedcoll={ownedcoll}
+        bookmarkedcoll={markedcoll.map((bkm) => bkm.collection)}
+        recentcoll={recentcoll.map((rcl) => rcl.collection)}
+        />
       </Container>
     </main>
   );

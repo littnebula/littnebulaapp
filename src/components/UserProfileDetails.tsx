@@ -33,12 +33,12 @@ const UserProfileDetails = async ({ id }: Props) => {
   return (
     <main>
       <Container className="py-3">
-        <h1>User Profile</h1>
-
         <Card
-          className="mb-4 text-light border-secondary"
+          className="mb-4 text-light"
           style={{
-            backgroundColor: 'rgba(20, 20, 20, 0.65)',
+            backgroundColor: `hsla(${user.displayColorHue},${user.displayColorSat *0.7}%,${user.displayColorLit *0.3}%, 70%)`,
+            borderColor: `hsl(${user.displayColorHue} ${user.displayColorSat}% ${user.displayColorLit}%)`,
+            borderWidth: '2px'
           }}
         >
           <div className="card-body">
