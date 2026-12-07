@@ -3,7 +3,6 @@ import { useOptimistic, useTransition } from "react";
 import { usePathname } from "next/navigation";
 import { revalidatepage, toggleCOLLBookmark, toggleWCBookmark } from "@/lib/dbActions";
 import { Bookmark, BookmarkCheckFill } from "react-bootstrap-icons";
-import { Button } from "react-bootstrap";
 
 interface BookmarkButtonProps {
   userId: number;
@@ -41,13 +40,13 @@ export function BookmarkToggleButton({
   };
 
   return (
-    <Button
+    <button
       onClick={handleToggle}
       disabled={isPending}
       aria-label={optimisticBookmarked ? "Remove bookmark" : "Bookmark post"}
-      className="p-2 rounded-full transition"
+      className="btn btn-primary p-2 rounded-full transition"
     >
       {optimisticBookmarked? <BookmarkCheckFill/> : <Bookmark/> }
-    </Button>
+    </button>
   );
 }

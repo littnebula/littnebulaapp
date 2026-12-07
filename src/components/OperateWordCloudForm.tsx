@@ -3,7 +3,7 @@ import { deleteLowValue, deleteText, onIgnoreValue, onIgnoreText, reEnableText, 
 import { OperatingOnWordsbyFilter, OperatingOnWordsbyText, OperatingOnWordsbyValue } from "@/lib/validationSchemas";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Word, WordCloud } from "@prisma/client";
-import { Button, Card, Col, Container, Form, Row } from "react-bootstrap";
+import { Card, Col, Container, Form, Row } from "react-bootstrap";
 import { useForm } from 'react-hook-form';
 import WordAnnotationForm from "./WordAnnotationForm";
 
@@ -32,10 +32,10 @@ const IgnoreOperationbyText = ({ wordcloudId }: { wordcloudId: number }) => {
       </Form.Group>
       <Form.Group className="form-group">
         <Col>
-          <Button type="submit" 
-          className="ignorebutton1">
+          <button type="submit" 
+          className="btn ignorebutton1">
             Ignore
-          </Button>
+          </button>
         </Col>
       </Form.Group>
     </Form>
@@ -67,10 +67,10 @@ const IgnoreOperationbyValue = ({ wordcloudId }: { wordcloudId: number }) => {
         <div className="invalid-feedback">{errors.threshold?.message}</div>
       </Form.Group><Form.Group className="form-group">
         <Col>
-          <Button type="submit" 
-          className="ignorebutton1">
+          <button type="submit" 
+          className="btn ignorebutton1">
             Ignore
-          </Button>
+          </button>
         </Col>
       </Form.Group>
     </Form>
@@ -102,9 +102,9 @@ const EnableOperationbyText = ({ wordcloudId }: { wordcloudId: number }) => {
       </Form.Group>
       <Form.Group className="form-group">
         <Col>
-          <Button type="submit" variant="success">
+          <button type="submit" className="btn btn-success">
             Enable
-          </Button>
+          </button>
         </Col>
       </Form.Group>
     </Form>
@@ -135,9 +135,9 @@ const EnableOperationbyValue = ({ wordcloudId }: { wordcloudId: number }) => {
         <div className="invalid-feedback">{errors.threshold?.message}</div>
       </Form.Group><Form.Group className="form-group">
         <Col>
-          <Button type="submit" variant="success">
+          <button type="submit" className="btn btn-success">
             Enable
-          </Button>
+          </button>
         </Col>
       </Form.Group>
     </Form>
@@ -168,9 +168,9 @@ const DeleteOperationbyText = ({ wordcloudId }: { wordcloudId: number }) => {
         <div className="invalid-feedback">{errors.words?.message}</div>
       </Form.Group><Form.Group className="form-group">
         <Col>
-          <Button type="submit" variant="danger">
+          <button type="submit" className="btn btn-danger">
             Delete
-          </Button>
+          </button>
         </Col>
       </Form.Group>
     </Form>
@@ -201,9 +201,9 @@ const DeleteOperationbyValue = ({ wordcloudId }: { wordcloudId: number }) => {
       </Form.Group>
       <Form.Group className="form-group">
         <Col>
-          <Button type="submit" variant="danger">
+          <button type="submit" className="btn btn-danger">
             Delete
-          </Button>
+          </button>
         </Col>
       </Form.Group>
     </Form>
@@ -233,9 +233,9 @@ const FilterWordsinCloud = ({ wordcloudId, language }: { wordcloudId: number, la
       </Form.Group>
       <Form.Group className="form-group">
         <Col>
-          <Button type="submit" variant="danger">
+          <button type="submit" className="btn ignorebutton1">
             Filter
-          </Button>
+          </button>
         </Col>
       </Form.Group>
     </Form>
