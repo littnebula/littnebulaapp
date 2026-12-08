@@ -25,9 +25,15 @@ const ListPage = async () => {
   }
   const ownedwc = await prisma.wordCloud.findMany({
     where: { owner },
+    orderBy: {
+      createdAt: 'desc'
+    }
   });
   const markedwc = await prisma.bookmarkedWC.findMany({
     where: { userId: ownerId },
+    orderBy: {
+      createdAt: 'desc'
+    },
     include: { wordcloud: true }
   })
   const recentwc = await prisma.viewedWC.findMany({
@@ -44,10 +50,16 @@ const ListPage = async () => {
     }
   })
   const ownedcoll = await prisma.collection.findMany({
-    where: { userId: ownerId }
+    where: { userId: ownerId },
+    orderBy: {
+      createdAt: 'desc'
+    },
   })
   const markedcoll = await prisma.bookmarkedColl.findMany({
     where: { userId: ownerId },
+    orderBy: {
+      createdAt: 'desc'
+    },
     include: { collection: true }
   })
   const recentcoll = await prisma.viewedColl.findMany({

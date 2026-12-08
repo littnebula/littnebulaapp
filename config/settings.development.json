@@ -31,7 +31,29 @@
         { "text": "3", "value": 20 },
         { "text": "2", "value": 10 },
         { "text": "1", "value": 10 }
-      ]
+      ],
+      "analytics": {
+        "totalwordcount": 100,
+        "uniquecount": 10,
+        "uniquepercent": 10.0,
+        "clouduniquepercent": 0,
+        "cloudtotalvalue": 0,
+        "cloudvaluepercent": 0,
+        "cloudvalueavg": 0,
+        "cloudvaluestd": 0,
+        "cloudcharavg": 0,
+        "cloudcharstd": 0,
+        "wordvalueavg": 0,
+        "wordvaluestd": 0,
+        "wordcharavg": 0,
+        "wordcharstd": 0,
+
+        "ignoredvaluetotal": 0,
+        "ignoredvalueavg": 0,
+        "ignoredvaluepercent": 0,
+
+        "cloudslope": 0
+      }
     },
     { 
       "id": 101,
@@ -54,7 +76,29 @@
         { "text": "3", "value": 20 },
         { "text": "2", "value": 10 },
         { "text": "1", "value": 10 }
-      ]
+      ],
+      "analytics": {
+        "totalwordcount": 100,
+        "uniquecount": 10,
+        "uniquepercent": 10.0,
+        "clouduniquepercent": 0,
+        "cloudtotalvalue": 0,
+        "cloudvaluepercent": 0,
+        "cloudvalueavg": 0,
+        "cloudvaluestd": 0,
+        "cloudcharavg": 0,
+        "cloudcharstd": 0,
+        "wordvalueavg": 0,
+        "wordvaluestd": 0,
+        "wordcharavg": 0,
+        "wordcharstd": 0,
+
+        "ignoredvaluetotal": 0,
+        "ignoredvalueavg": 0,
+        "ignoredvaluepercent": 0,
+
+        "cloudslope": 0
+      }
     }
   ],
   "JohnClusterData": [
@@ -95,7 +139,29 @@
         { "text": "3", "value": 20 },
         { "text": "2", "value": 10 },
         { "text": "1", "value": 10 }
-      ]
+      ],
+      "analytics": {
+        "totalwordcount": 100,
+        "uniquecount": 10,
+        "uniquepercent": 10.0,
+        "clouduniquepercent": 0,
+        "cloudtotalvalue": 0,
+        "cloudvaluepercent": 0,
+        "cloudvalueavg": 0,
+        "cloudvaluestd": 0,
+        "cloudcharavg": 0,
+        "cloudcharstd": 0,
+        "wordvalueavg": 0,
+        "wordvaluestd": 0,
+        "wordcharavg": 0,
+        "wordcharstd": 0,
+
+        "ignoredvaluetotal": 0,
+        "ignoredvalueavg": 0,
+        "ignoredvaluepercent": 0,
+
+        "cloudslope": 0
+      }
     },
     { 
       "id": 111,
@@ -118,7 +184,29 @@
         { "text": "3", "value": 20 },
         { "text": "2", "value": 10 },
         { "text": "1", "value": 10 }
-      ]
+      ],
+      "analytics": {
+        "totalwordcount": 100,
+        "uniquecount": 10,
+        "uniquepercent": 10.0,
+        "clouduniquepercent": 0,
+        "cloudtotalvalue": 0,
+        "cloudvaluepercent": 0,
+        "cloudvalueavg": 0,
+        "cloudvaluestd": 0,
+        "cloudcharavg": 0,
+        "cloudcharstd": 0,
+        "wordvalueavg": 0,
+        "wordvaluestd": 0,
+        "wordcharavg": 0,
+        "wordcharstd": 0,
+
+        "ignoredvaluetotal": 0,
+        "ignoredvalueavg": 0,
+        "ignoredvaluepercent": 0,
+
+        "cloudslope": 0
+      }
     }
   ]
 }

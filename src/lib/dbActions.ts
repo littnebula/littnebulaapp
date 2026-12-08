@@ -367,28 +367,28 @@ export async function reEnableValue({threshold, wcid}: {threshold: number, wcid:
   revalidatePath(`/edit/${wcid}`);
 }
 
-export async function deleteText({words, wcid}: {words: string, wcid: number }) {
-  const wordset: string[] = words.toUpperCase().split(' ').filter((str) => str.trim().length > 0);
-  await prisma.word.deleteMany({
-    where: {
-      wordcloudId: wcid,
-      text: { in: wordset },
-    }
-  });
-  await updateWordCloudAnalytics(wcid);
-  revalidatePath(`/edit/${wcid}`);
-}
+// export async function deleteText({words, wcid}: {words: string, wcid: number }) {
+//   const wordset: string[] = words.toUpperCase().split(' ').filter((str) => str.trim().length > 0);
+//   await prisma.word.deleteMany({
+//     where: {
+//       wordcloudId: wcid,
+//       text: { in: wordset },
+//     }
+//   });
+//   await updateWordCloudAnalytics(wcid);
+//   revalidatePath(`/edit/${wcid}`);
+// }
 
-export async function deleteLowValue({threshold, wcid}: {threshold: number, wcid: number }) {
-  await prisma.word.deleteMany({
-      where: {
-      wordcloudId: wcid,
-      value: {lt: threshold},
-    }
-  });
-  await updateWordCloudAnalytics(wcid);
-  revalidatePath(`/edit/${wcid}`);
-}
+// export async function deleteLowValue({threshold, wcid}: {threshold: number, wcid: number }) {
+//   await prisma.word.deleteMany({
+//       where: {
+//       wordcloudId: wcid,
+//       value: {lt: threshold},
+//     }
+//   });
+//   await updateWordCloudAnalytics(wcid);
+//   revalidatePath(`/edit/${wcid}`);
+// }
 
 export async function filterFillerWords({wcid, language, filterstyle}: { wcid: number, language: string, filterstyle: string}) {
   const fillerList: string[] = FillerWordsRef[language].map(str => str.toUpperCase());
