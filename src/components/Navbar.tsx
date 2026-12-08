@@ -3,7 +3,7 @@
 import { useSession } from 'next-auth/react'; // v5 compatible
 import { usePathname } from 'next/navigation';
 import { Container, Nav, Navbar, NavDropdown, Image } from 'react-bootstrap';
-import { BoxArrowRight, Lock, PersonFill, PersonPlusFill } from 'react-bootstrap-icons';
+import { BoxArrowRight, Brush, Lock, PersonFill, PersonPlusFill } from 'react-bootstrap-icons';
 
 const NavBar: React.FC = () => {
   const { data: session, status } = useSession();
@@ -44,6 +44,10 @@ const NavBar: React.FC = () => {
                 <NavDropdown.Item id="login-dropdown-change-password" href="/auth/change-password">
                   <Lock />
                   Change Password
+                </NavDropdown.Item>
+                <NavDropdown.Item id="login-dropdown-change-password" href="/auth/customize">
+                  <Brush />
+                  Customize
                 </NavDropdown.Item>
               </NavDropdown>
             ) : (

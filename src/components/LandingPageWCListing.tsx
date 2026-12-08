@@ -7,41 +7,37 @@ import WordCloudCard from "@/components/WordCloudCard";
 const LandingPageListing = async () => {
   const newestWordclouds = await prisma.wordCloud.findMany({
     where: {
-        visibility: VisibilityType.PUBLIC
+      visibility: VisibilityType.PUBLIC
     },
     include: {
-        creator: {
-            select: {
-                email: true
-            }
-        }
+      creator: {
+        select: { email: true }
+      }
     },
     orderBy: {
-        createdAt: 'desc'
+      createdAt: 'desc'
     },
     take: 10,
   });
 
   const popularWorclouds = await prisma.wordCloud.findMany({
     where: {
-        visibility: VisibilityType.PUBLIC
+      visibility: VisibilityType.PUBLIC
     },
     include: {
-        creator: {
-            select: {
-                email: true
-            }
-        }
+      creator: {
+        select: { email: true }
+      }
     },
     orderBy: {
-        bookmarks: "desc"
+      bookmarks: "desc"
     },
     take: 10,
   });
 
   return (
     <Container className="container-fluid d-flex flex-column">
-      <Row className="justify-content-evenly">
+      <Row className="justify-content-center">
         <Col xs={12} md={5}>
           <h3 className="text-center">Recent Territories</h3>
           {newestWordclouds.map((wordcloud) => (

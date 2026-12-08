@@ -38,6 +38,19 @@ export async function changePassword(credentials: { email: string; password: str
   });
 }
 
+export async function changeUserColorIcon(data: { id: number, icon: string, hue: number, sat: number, lit: number }) {
+  // console.log(`changePassword data: ${JSON.stringify(credentials, null, 2)}`);
+  await prisma.user.update({
+    where: { id: data.id },
+    data: {
+      displayIcon: data.icon,
+      displayColorHue: data.hue,
+      displayColorSat: data.sat,
+      displayColorLit: data.lit
+    },
+  });
+}
+
 export async function addNewWordCloud(wc: { 
   sourceText: string; 
   bibliography: string;
