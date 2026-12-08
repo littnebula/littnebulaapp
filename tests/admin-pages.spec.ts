@@ -30,10 +30,12 @@ test('test access to admin page', async ({ getUserPage }) => {
   ).toBeVisible({ timeout: 5000 });
   
   await adminPage.getByAltText('Organization logo').click();
-  const recentColumn = adminPage.getByRole('heading', { name: 'Recent Territories' });
-  const targetCard = recentColumn.locator('.mb-3', {
-    hasText: 'Story 1'
+  const recentSection = adminPage.locator('.darkcard2', {
+    has: adminPage.getByRole('heading', { name: 'Recent Territories' }),
   });
+
+  // 2. Click the specific WordCloudCard by its title link (e.g., "Story 1")
+  const targetCard = recentSection.getByRole('link', { name: 'Story 1' });
 
   await expect(targetCard).toBeVisible();
   await targetCard.getByRole('link').click();
