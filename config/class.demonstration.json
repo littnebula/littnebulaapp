@@ -1,0 +1,42 @@
+{
+  "defaultAccounts": [
+    { "email": "admin@foo.com", "password": "changeme", "role": "ADMIN" },
+    { "email": "au@uhm.edu", "password": "password", "role": "ADMIN" },
+    { "email": "kevin@uhm.edu", "password": "password", "role": "ADMIN" },
+
+    { "email": "brian@uhm.edu", "password": "changeme" },
+    { "email": "rees@uhm.edu", "password": "changeme" },
+    { "email": "mija@uhm.edu", "password": "changeme" },
+    { "email": "tishya@uhm.edu", "password": "changeme" },
+    { "email": "chance@uhm.edu", "password": "changeme" },
+    { "email": "jaymond@uhm.edu", "password": "changeme" },
+    { "email": "leihani@uhm.edu", "password": "changeme" },
+    { "email": "lourine@uhm.edu", "password": "changeme" },
+    { "email": "tomoki@uhm.edu", "password": "changeme" },
+    { "email": "tryant@uhm.edu", "password": "changeme" },
+    { "email": "john@foo.com", "password": "changeme" }
+  ],
+  "WordcloudData": [
+    { 
+      "id": 100,
+      "creatorId": 1,
+      "owner": "admin@foo.com",  
+      "sourceText": "The Midnight Train Maya had one job before the train left at 11:15 PM: grab her passport from the kitchen counter. She was already at the bottom of her apartment stairs when she felt her pocket—empty. Turning back meant risking the last train of the night, so she sprinted up four flights, snatched the passport off the table, and bolted back down. She tumbled onto the platform just as the doors chimed and slid shut, sliding into a seat out of breath with the blue booklet clutched tight in her hand.", 
+      "bibliography": "Random Generated story", 
+      "language": "en", 
+      "title": "Sample Story", 
+      "description": "No Description...", 
+      "tags": "SampleData", 
+      "visibility": "PUBLIC", 
+      "displayColorHue": 220, 
+      "displayColorSat": 90, 
+      "displayColorLit": 60, 
+      "displayIcon": "cloud", 
+      "filterstyle": "IgnoreFiller"
+    }
+  ],
+  "ClusterData": [
+    
+  ]
+  
+}

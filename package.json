@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "seed": "npx tsx src/seed.ts",
+    "seedClassDemo": "npx tsx src/classdemoseed.ts",
     "playwright": "npx playwright test"
   },
   "dependencies": {

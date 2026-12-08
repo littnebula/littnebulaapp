@@ -3,15 +3,10 @@
     { "email": "admin@foo.com", "password": "changeme", "role": "ADMIN" },
     { "email": "john@foo.com", "password": "changeme" }
   ],
-  "defaultData": [
-    { "name": "Basket", "quantity": 3, "owner": "john@foo.com", "condition": "excellent" },
-    { "name": "Bicycle", "quantity": 2, "owner": "john@foo.com", "condition": "poor" },
-    { "name": "Banana", "quantity": 2, "owner": "admin@foo.com", "condition": "good" },
-    { "name": "Boogie Board", "quantity": 2, "owner": "admin@foo.com", "condition": "excellent" }
-  ],
-  "JohnWordcloudData": [
+  "WordcloudData": [
     { 
       "id": 100,
+      "creatorId": 2,
       "owner": "john@foo.com",
       "title": "Story 1", 
       "description": "Some Short Story on the Internet",
@@ -57,6 +52,7 @@
     },
     { 
       "id": 101,
+      "creatorId": 2,
       "owner": "john@foo.com",
       "title": "Story 2", 
       "description": "Some Short Story on the Internet",
@@ -99,27 +95,10 @@
 
         "cloudslope": 0
       }
-    }
-  ],
-  "JohnClusterData": [
-    {
-        "id": 50,
-        "title": "Cluster 1",
-        "description": "Desc",
-        "visibility": "PUBLIC",
-        "wordcloudIds": [100, 101],
-        "trendingWords": "trending words",
-        
-        "displayColorHue": 0,
-        "displayColorSat": 0,
-        "displayColorLit": 100,
-
-        "owner": "john@foo.com"
-    }
-  ],
-  "AdminWordcloudData": [
+    },
     { 
       "id": 110,
+      "creatorId": 1,
       "owner": "admin@foo.com",
       "title": "Admin's wordcloud", 
       "description": "Some Short Story on the Internet",
@@ -165,6 +144,7 @@
     },
     { 
       "id": 111,
+      "creatorId": 1,
       "owner": "admin@foo.com",
       "title": "Admin's wordcloud 2", 
       "description": "Some Short Story on the Internet",
@@ -207,6 +187,23 @@
 
         "cloudslope": 0
       }
+    }
+  ],
+  "ClusterData": [
+    {
+        "id": 50,
+        "title": "Cluster 1",
+        "description": "Desc",
+        "visibility": "PUBLIC",
+        "wordcloudIds": [100, 101],
+        "trendingWords": "trending words",
+        
+        "displayColorHue": 0,
+        "displayColorSat": 0,
+        "displayColorLit": 100,
+
+        "owner": "john@foo.com",
+        "userId": 2
     }
   ]
 }

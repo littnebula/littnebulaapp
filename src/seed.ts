@@ -22,7 +22,7 @@ async function main() {
     });
   }
 
-  for (const wordcloud of config.JohnWordcloudData) {
+  for (const wordcloud of config.WordcloudData) {
     console.log(`  Creating WordCloud: ${wordcloud.title} owned by: ${wordcloud.owner}`);
     let visib: VisibilityType = "PRIVATE";
     if (wordcloud.visibility === "RESTRICTED") {visib = "RESTRICTED"}
@@ -39,7 +39,7 @@ async function main() {
         tags: wordcloud.tags,
         owner: wordcloud.owner,
         language: wordcloud.language,
-        creatorId: 2,
+        creatorId: wordcloud.creatorId,
         wordData:{
           createMany: {
             data: wordcloud.wordData
@@ -51,7 +51,7 @@ async function main() {
       },
     });
   }
-  for (const cluster of config.JohnClusterData) {
+  for (const cluster of config.ClusterData) {
     console.log(`  Creating Cluster: ${cluster.title} owned by: ${cluster.owner}`);
     let visib: VisibilityType = "PRIVATE";
     if (cluster.visibility === "RESTRICTED") {visib = "RESTRICTED"}
@@ -78,40 +78,11 @@ async function main() {
         displayColorLit: Math.floor(Math.random() * (70 - 50 + 1) + 50),
 
         owner: cluster.owner,
-        userId: 2,
+        userId: cluster.userId,
       }
     })
   }
-
-  for (const wordcloud of config.AdminWordcloudData) {
-    console.log(`  Creating WordCloud: ${wordcloud.title} owned by: ${wordcloud.owner}`);
-    let visib: VisibilityType = "PRIVATE";
-    if (wordcloud.visibility === "RESTRICTED") {visib = "RESTRICTED"}
-    else if (wordcloud.visibility === "PUBLIC") (visib = "PUBLIC") 
-    await prisma.wordCloud.upsert({
-      where: { id: wordcloud.id },
-      update: {},
-      create: {
-        id: wordcloud.id,
-        title: wordcloud.title,
-        description: wordcloud.description,
-        bibliography: wordcloud.bibliography,
-        visibility: visib,
-        tags: wordcloud.tags,
-        owner: wordcloud.owner,
-        language: wordcloud.language,
-        creatorId: 1,
-        wordData:{
-          createMany: {
-            data: wordcloud.wordData
-          }
-        },
-        analytics: {
-          create: wordcloud.analytics
-        }
-      },
-    });
-  }
+  
 }
 
 main()
