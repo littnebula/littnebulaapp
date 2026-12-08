@@ -49,7 +49,7 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
   await customUserPage.locator('#titleinput').fill('Production Cluster A');
   await customUserPage.locator('#tagsinput').fill('Unit Testing');
   await customUserPage.locator('#descriptinput').fill('Sample Description');
-  await customUserPage.getByRole('button', { name: 'Submit' }).click(); 
+  await customUserPage.getByRole('button', { name: 'Add Territory' }).click(); 
   const swalModal = customUserPage.locator('.swal-modal');
   await expect(swalModal).toBeVisible();
   await expect(swalModal.locator('.swal-title')).toHaveText('Success');
