@@ -38,7 +38,7 @@ test('test access to admin page', async ({ getUserPage }) => {
   const targetCard = recentSection.getByRole('link', { name: 'Story 1' });
 
   await expect(targetCard).toBeVisible();
-  await targetCard.getByRole('link').click();
+  await targetCard.click();
   
   await expect(
     adminPage.getByRole('link', { name: 'Edit' })

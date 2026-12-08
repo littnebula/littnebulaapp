@@ -63,7 +63,7 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
   const targetCard = recentSection.getByRole('link', { name: 'Story 1' });
 
   await expect(targetCard).toBeVisible();
-  await targetCard.getByRole('link').click();
+  await targetCard.click();
   
   // Testing Edit option
   await expect(
