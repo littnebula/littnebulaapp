@@ -55,7 +55,14 @@ export default async function ExamineWordCloud({ params }: { params: { id: strin
         wordcloudId: wcID
       }
     }
-  })
+  });
+  const savedanltcs = await prisma.cloudAnalytics.findUnique({
+    where: { wordcloudId: wordcloud.id }
+  });
+  if (!savedanltcs) {
+    return notFound()
+  }
+  // console.log(`Stored Analytics: ${savedanltcs}, wcId: ${wordcloud.id}`)
   // console.log(bookmarkFound);
   if (!(currentUser == wordcloud.owner || isEditor)) {
     incrementWordCloudViews(wordcloud.id);
@@ -63,7 +70,7 @@ export default async function ExamineWordCloud({ params }: { params: { id: strin
   if (currentUser !== ' ') {
     recordWordCloudView(currentUserId, wordcloud.id);
   }
-
+  
   return (
     <main>
       <Container>
@@ -124,6 +131,7 @@ export default async function ExamineWordCloud({ params }: { params: { id: strin
         wordclouddata={wordcloud}
         words={words}
         comments={comments}
+        analytics={savedanltcs}
         />
       </Container>
     </main>

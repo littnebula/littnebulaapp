@@ -1,6 +1,6 @@
 'use client';
 import { Card, Col, Container, Nav, Row, TabContainer, TabContent, TabPane } from "react-bootstrap";
-import { WordCloud, Word, Comment } from "@prisma/client";
+import { WordCloud, Word, Comment, CloudAnalytics } from "@prisma/client";
 import WordCloudVisualizer from "./WordCloudVisualizer";
 import { getFormattedData, getWordCloudAnalyticData, WCAnalytics } from "@/lib/WordCloudActions";
 import AddCommentForm from "./AddCommentForm";
@@ -8,9 +8,20 @@ import CommentItem from "./CommentItem";
 import WordPaginate from "./PaginateWordsFromCloud";
 import WordCloudAnalyticsPanel from "./WordCloudAnalyticsPanel";
 
-const WordCloudExaminer = ({wordclouddata, words, comments}: {wordclouddata: WordCloud, words: Word[], comments: Comment[]}) => {
-  const anlytcs: WCAnalytics = getWordCloudAnalyticData(wordclouddata, words);
-  // console.log(anlytcs)
+const WordCloudExaminer = ({
+  wordclouddata, 
+  words, 
+  comments,
+  analytics
+  }: {
+    wordclouddata: WordCloud, 
+    words: Word[], 
+    comments: Comment[]
+    analytics: CloudAnalytics
+  }) => {
+  // const anlytcs: WCAnalytics = getWordCloudAnalyticData(wordclouddata, words);
+  // console.log(`Calculated : ${anlytcs}`)
+  // console.log(`Stored : ${analytics}`)
   return (
     <Container fluid className="py-3">
       <Row>          
@@ -81,7 +92,7 @@ const WordCloudExaminer = ({wordclouddata, words, comments}: {wordclouddata: Wor
                 <TabPane eventKey="analytics">
                   <Container className='p-3'>
                     <WordCloudAnalyticsPanel 
-                    analytics={anlytcs}
+                    analytics={analytics}
                     wcdata={wordclouddata}
                     words={words}
                     />

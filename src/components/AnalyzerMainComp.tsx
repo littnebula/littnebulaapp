@@ -1,27 +1,30 @@
 'use client';
-import { Collection, Comment, VisibilityType, Word, WordCloud } from "@prisma/client";
+import { CloudAnalytics, Collection, Comment, VisibilityType, Word, WordCloud } from "@prisma/client";
 import { Card, Col, Container, Nav, Row, TabContainer, TabContent, TabPane } from "react-bootstrap";
 import WordCloudVisualizer from "./WordCloudVisualizer";
-import { getFormattedData, getWordCloudAnalyticData, stringToHslColor, WCAnalytics } from "@/lib/WordCloudActions";
+import { calculateCloudAnalytics, getFormattedData, stringToHslColor } from "@/lib/WordCloudActions";
 import AddCommentForm from "./AddCommentForm";
 import CommentItem from "./CommentItem";
 import WordCloudAnalyticsPanel from "./WordCloudAnalyticsPanel";
 import WordWeb, { generateWebData, webdataformat } from "./WordWebDisplay";
 import { HorizBarChart } from "./HorizBarChartComponent";
-import { truncateString } from "./WordcloudViewingLink";
+import { truncateString } from "@/lib/WordCloudActions";
 import { ChartData } from "chart.js";
 import WordCloudAnalyzedCard from "./WordCloudAnalyzedCard";
 import RadarChart, { generateRadarChartData } from "./RadarChartComponent";
+import PieChart, { generateClusterPieChartData } from "./PieChartComponent";
 
 const AnalyzerMainComponent = ({ 
     collData, 
     wordclouds, 
     words,
+    analytics,
     comments
     }: { 
     collData: Collection, 
     wordclouds: WordCloud[] 
     words: Word[][]
+    analytics: CloudAnalytics[]
     comments: Comment[]
   }) => {
   const mergeWCBuffer: WordCloud = {
@@ -49,7 +52,7 @@ const AnalyzerMainComponent = ({
     mergeWCBuffer.displayColorLit += wc.displayColorLit;
     mergeWCBuffer.randomseed += wc.randomseed;
   });
-  mergeWCBuffer.displayCount /= wordclouds.length;
+  mergeWCBuffer.displayCount = Math.ceil(mergeWCBuffer.displayCount /wordclouds.length);
   mergeWCBuffer.displayColorHue /= wordclouds.length;
   mergeWCBuffer.displayColorSat /= wordclouds.length;
   mergeWCBuffer.displayColorLit /= wordclouds.length;
@@ -97,7 +100,7 @@ const AnalyzerMainComponent = ({
   }
 
   // merged traits data display for split view
-  const analytics: WCAnalytics[] = wordclouds.map((wc,idx) => getWordCloudAnalyticData(wc, words[idx]));
+  // const analytics: WCAnalytics[] = wordclouds.map((wc,idx) => calculateCloudAnalytics(words[idx], wc.sourceTotal, wc.displayCount));
   const mergedradardata: ChartData<"radar"> = {
     labels: ['Focus', 'Variety', 'Complexity', 'Mass', 'Sampling'],
     datasets: wordclouds.map((wc, idx) => generateRadarChartData(wc, analytics[idx]))
@@ -140,7 +143,7 @@ const AnalyzerMainComponent = ({
                 <Row>
                   <Container className='p-4'>
                     <WordCloudAnalyticsPanel 
-                      analytics={getWordCloudAnalyticData(mergeWCBuffer, allwordSet)}
+                      analytics={calculateCloudAnalytics(allwordSet, mergeWCBuffer.sourceTotal, mergeWCBuffer.displayCount)}
                       wcdata={mergeWCBuffer}
                       words={allwordSet}
                     />
@@ -156,7 +159,16 @@ const AnalyzerMainComponent = ({
               </TabPane>
               <TabPane eventKey="split">
                 <Row>
-                  <RadarChart data={mergedradardata} />
+                  <Col>
+                    <PieChart data={generateClusterPieChartData(wordclouds)} />
+                  </Col>
+                  
+                </Row>
+                <Row>
+                  <Col>
+                    <RadarChart data={mergedradardata} />
+                  </Col>
+                  
                 </Row>
                 {wordclouds.map((wc, idx) => (
                   <Row key={wc.id} className="py-1 justify-content-center">

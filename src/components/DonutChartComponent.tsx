@@ -12,6 +12,8 @@ import {
 } from "chart.js";
 import { Doughnut } from "react-chartjs-2";
 import DynamicIcon from "./DynamicIconDisplay";
+import { CloudAnalytics, WordCloud } from "@prisma/client";
+import { WCAnalytics } from "@/lib/WordCloudActions";
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -105,4 +107,34 @@ export default function DonutChart({
       )}
     </div>
   );
+}
+
+export function generateCloudDonutChartData(wcdata: WordCloud, analytics: WCAnalytics | CloudAnalytics) {
+  const remainderCount: number = Math.max((analytics.totalwordcount -analytics.cloudtotalvalue -analytics.ignoredvaluetotal), 0);
+  const remainderPercent: number = remainderCount / analytics.totalwordcount *100;
+  const piedata: ChartData<"doughnut"> = {
+    labels: [
+      `Cloud [${(analytics.cloudvaluepercent).toFixed(2)}%]`,
+      `Remainder [${(remainderPercent).toFixed(2)}%]`,
+      `Ignored [${(analytics.ignoredvaluepercent).toFixed(2)}%]`
+    ],
+    datasets: [
+      {
+        label: "Word Count",
+        data:[analytics.cloudtotalvalue, remainderCount, analytics.ignoredvaluetotal],
+        backgroundColor: [
+          `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.9}%)`,
+          `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.2}% 60%)`,
+          `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.5}% ${wcdata.displayColorLit *0.5}%)`,
+        ],
+        borderColor: [
+          `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit}%)`,
+          `hsl(${wcdata.displayColorHue} 100% 100%)`,
+          `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.7}% ${wcdata.displayColorLit}%)`,
+        ],
+        borderWidth: 2,
+      },
+    ],
+  };
+  return piedata;
 }

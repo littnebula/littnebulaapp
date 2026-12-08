@@ -1,5 +1,7 @@
 "use client";
 
+import { WCAnalytics } from "@/lib/WordCloudActions";
+import { CloudAnalytics, WordCloud } from "@prisma/client";
 import {
   Chart as ChartJS,
   ArcElement,
@@ -20,7 +22,7 @@ const options: ChartOptions<"pie"> = {
   maintainAspectRatio: false,
   plugins: {
     legend: {
-      position: "bottom",
+      position: "top",
       labels: {
         color: "#ffffff",
         font: {
@@ -66,4 +68,53 @@ export default function PieChart({data}: {data: ChartData<'pie'>}) {
       <Pie data={data} options={options} />
     </div>
   );
+}
+
+export function generateCloudPieChartData(wcdata: WordCloud, analytics: WCAnalytics | CloudAnalytics) {
+  const remainderCount: number = Math.max((analytics.totalwordcount -analytics.cloudtotalvalue -analytics.ignoredvaluetotal), 0);
+  const remainderPercent: number = remainderCount / analytics.totalwordcount *100;
+  const piedata: ChartData<"pie"> = {
+    labels: [
+      `Cloud [${(analytics.cloudvaluepercent).toFixed(2)}%]`,
+      `Remainder [${(remainderPercent).toFixed(2)}%]`,
+      `Ignored [${(analytics.ignoredvaluepercent).toFixed(2)}%]`
+    ],
+    datasets: [
+      {
+        label: "Word Count",
+        data:[analytics.cloudtotalvalue, remainderCount, analytics.ignoredvaluetotal],
+        backgroundColor: [
+          `hsla(${wcdata.displayColorHue}, ${wcdata.displayColorSat}%, ${wcdata.displayColorLit *0.9}%, 50%)`,
+          `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.2}% 60%)`,
+          `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.5}% ${wcdata.displayColorLit *0.5}%)`,
+        ],
+        borderColor: [
+          `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit}%)`,
+          `hsl(${wcdata.displayColorHue} 100% 100%)`,
+          `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.7}% ${wcdata.displayColorLit}%)`,
+        ],
+        borderWidth: 2,
+      },
+    ],
+  };
+  return piedata;
+}
+
+export function generateClusterPieChartData(wordclouds: WordCloud[]) {
+  const totalwords: number = wordclouds.reduce((sum, wc) => sum + wc.sourceTotal, 0);
+  const piedata: ChartData<"pie"> = {
+    labels: wordclouds.map((wc) => `${wc.title} [ ${(wc.sourceTotal / totalwords *100).toFixed(2)}% ]`),
+    datasets: [
+      {
+        label: "Word Count",
+        data: wordclouds.map((wc) => wc.sourceTotal),
+        backgroundColor: 
+          wordclouds.map((wc) => `hsla(${wc.displayColorHue}, ${wc.displayColorSat}%, ${wc.displayColorLit *0.8}%, 50%)`),
+        borderColor: 
+          wordclouds.map((wc) => `hsl(${wc.displayColorHue} ${wc.displayColorSat}% ${wc.displayColorLit}%)`),
+        borderWidth: 2,
+      },
+    ],
+  };
+  return piedata;
 }

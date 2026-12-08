@@ -1,9 +1,9 @@
 'use server';
-import { VisibilityType, Prisma } from '@prisma/client';
+import { VisibilityType, Prisma, Word, CloudAnalytics } from '@prisma/client';
 import { hash } from 'bcrypt';
 import { redirect } from 'next/navigation';
 import { prisma } from './prisma';
-import { FillerWordsRef, generateWordCloudData, languageSet, WCGenData  } from './WordCloudActions';
+import { calculateCloudAnalytics, FillerWordsRef, generateWordCloudData, languageSet, WCGenData  } from './WordCloudActions';
 import { revalidatePath } from 'next/cache';
 import { ICON_DICTIONARY } from '@/components/DynamicIconDisplay';
 
@@ -74,13 +74,13 @@ export async function addNewWordCloud(wc: {
   }) {
   // console.log(`new cloud data: ${JSON.stringify(wc, null, 2)}`);
   const wordCloudGenResult: WCGenData = generateWordCloudData(wc.sourceText, wc.language, wc.filterstyle)
-  // console.log(wordCloudGenResult);
   const wordsToBeAdded: Prisma.WordCreateWithoutWordcloudInput[] = []
   wordCloudGenResult.wordcloud.forEach((word) => {
     wordsToBeAdded.push(
       { text: word.text, value: word.value }
     )
   })
+  const analytics = calculateCloudAnalytics(wordCloudGenResult.wordcloud, wordCloudGenResult.totalwords, 10)
   let vis: VisibilityType = 'PRIVATE';
   if (wc.visibility === 'RESTRICTED') {
     vis = 'RESTRICTED';
@@ -104,6 +104,9 @@ export async function addNewWordCloud(wc: {
     displayColorSat: wc.displayColorSat,
     displayColorLit: wc.displayColorLit,
     displayIcon: wc.displayIcon,
+    analytics: {
+      create: analytics
+    },
     owner: wc.owner,
     creatorId: wc.creatorId,
   }
@@ -139,13 +142,13 @@ export async function uploadNewWordCloudFromFiles(data: {
     if (wordCloudGenResult.totalwords === 0) {
       return [];
     }
-
     const wordsToBeAdded: Prisma.WordCreateWithoutWordcloudInput[] = 
       wordCloudGenResult.wordcloud.map((word) => ({
         text: word.text,
         value: word.value,
       }));
-
+    const analytics = calculateCloudAnalytics(wordCloudGenResult.wordcloud, wordCloudGenResult.totalwords, 10)
+    
     let vis: VisibilityType = 'PRIVATE';
     if (wc.visib === 'RESTRICTED') vis = 'RESTRICTED';
     else if (wc.visib === 'PUBLIC') vis = 'PUBLIC';
@@ -161,6 +164,9 @@ export async function uploadNewWordCloudFromFiles(data: {
         sourceTotal: wordCloudGenResult.totalwords,
         wordData: {
           create: wordsToBeAdded,
+        },
+        analytics: {
+          create: analytics,
         },
         displayCount: 10,
         bibliography: wc.biblio.slice(0, 3000),
@@ -261,7 +267,35 @@ export async function editWordCloud(wc: {
       creatorId: wc.creatorId
     },
   });
+  await updateWordCloudAnalytics(wc.id);
 }
+
+// update analytics calculation when wordlcoud is updated and created
+export async function updateWordCloudAnalytics(wordcloudId: number) {
+  const wordcloud = await prisma.wordCloud.findUnique({
+    where: {id: wordcloudId}
+  })
+  if (!wordcloud) {
+    throw new Error('WordCloud not found'); // Or return null / notFound()
+  }
+  const words: Word[] = await prisma.word.findMany({
+    where: {wordcloudId: wordcloud.id}
+  })
+  const analytics: CloudAnalytics = calculateCloudAnalytics(words, wordcloud.sourceTotal, wordcloud.displayCount) as CloudAnalytics
+  analytics.wordcloudId = wordcloudId
+  await prisma.cloudAnalytics.upsert({
+    where: { wordcloudId: wordcloud.id },
+    update: {
+      ...analytics, // Overwrites existing analytics if found
+    },
+    create: {
+      ...analytics,
+    },
+  })
+}
+
+
+
 
 export async function incrementWordCloudViews(id: number) {
   await prisma.wordCloud.update({
@@ -284,6 +318,8 @@ export async function onIgnoreText({words, wcid}: {words: string, wcid: number }
       value: { multiply: -1.0 }
     },
   });
+  
+  await updateWordCloudAnalytics(wcid);
   revalidatePath(`/edit/${wcid}`);
 }
 
@@ -297,6 +333,7 @@ export async function onIgnoreValue({threshold, wcid}: {threshold: number, wcid:
       value: { multiply: -1.0 }
     },
   });
+  await updateWordCloudAnalytics(wcid);
   revalidatePath(`/edit/${wcid}`);
 }
 
@@ -312,6 +349,7 @@ export async function reEnableText({words, wcid}: {words: string, wcid: number }
       value: { multiply: -1.0 }
     },
   });
+  await updateWordCloudAnalytics(wcid);
   revalidatePath(`/edit/${wcid}`);
 }
 
@@ -325,6 +363,7 @@ export async function reEnableValue({threshold, wcid}: {threshold: number, wcid:
       value: { multiply: -1.0 }
     },
   });
+  await updateWordCloudAnalytics(wcid);
   revalidatePath(`/edit/${wcid}`);
 }
 
@@ -336,6 +375,7 @@ export async function deleteText({words, wcid}: {words: string, wcid: number }) 
       text: { in: wordset },
     }
   });
+  await updateWordCloudAnalytics(wcid);
   revalidatePath(`/edit/${wcid}`);
 }
 
@@ -346,6 +386,7 @@ export async function deleteLowValue({threshold, wcid}: {threshold: number, wcid
       value: {lt: threshold},
     }
   });
+  await updateWordCloudAnalytics(wcid);
   revalidatePath(`/edit/${wcid}`);
 }
 
@@ -370,18 +411,19 @@ export async function filterFillerWords({wcid, language, filterstyle}: { wcid: n
       },
     });
   }
+  await updateWordCloudAnalytics(wcid);
   revalidatePath(`/edit/${wcid}`);
 }
 
 
-export async function increaseWord(id: number, add: number) {
-  await prisma.word.update({
-    where: { id },
-    data: {
-      value: { increment: add }
-    },
-  });
-}
+// export async function increaseWord(id: number, add: number) {
+//   await prisma.word.update({
+//     where: { id },
+//     data: {
+//       value: { increment: add }
+//     },
+//   });
+// }
 
 export async function setWordAnnotation(id: number, annot: string | null | undefined) {
   // console.log('annotating word: ', id, annot);
@@ -402,11 +444,11 @@ export async function deleteWordCloud(id: number) {
   redirect('/myprofile');
 }
 
-export async function deleteWord(id: number) {
-  await prisma.word.delete({
-    where: { id },
-  });
-}
+// export async function deleteWord(id: number) {
+//   await prisma.word.delete({
+//     where: { id },
+//   });
+// }
 
 export async function addComment({
   comment, 

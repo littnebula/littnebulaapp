@@ -1,100 +1,16 @@
 'use client';
 import { WCAnalytics } from "@/lib/WordCloudActions"
 import { Col, Container, Row } from "react-bootstrap"
-import PieChart from "./PieChartComponent";
+import PieChart, { generateCloudPieChartData } from "./PieChartComponent";
 import { ChartData } from "chart.js";
-import { Word, WordCloud } from "@prisma/client";
-import { calculateBestFitLine, DataPoint, ScatterWithTrendline } from "./ScatterPlotComponent";
+import { CloudAnalytics, Word, WordCloud } from "@prisma/client";
+import { generateScatterPlotData, ScatterWithTrendline } from "./ScatterPlotComponent";
 import RadarChart, { generateRadarChartData } from "./RadarChartComponent";
 
 
-const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnalytics, wcdata: WordCloud, words: Word[]}) => {
+const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnalytics | CloudAnalytics, wcdata: WordCloud, words: Word[]}) => {
   const remainderCount: number = Math.max((analytics.totalwordcount -analytics.cloudtotalvalue -analytics.ignoredvaluetotal), 0);
   const remainderPercent: number = remainderCount / analytics.totalwordcount *100;
-  const piedata: ChartData<"pie"> = {
-    labels: [
-      `Cloud [${(analytics.cloudvaluepercent).toFixed(2)}%]`,
-      `Remainder [${(remainderPercent).toFixed(2)}%]`,
-      `Ignored [${(analytics.ignoredvaluepercent).toFixed(2)}%]`
-    ],
-    datasets: [
-      {
-        label: "Word Count",
-        data:[analytics.cloudtotalvalue, remainderCount, analytics.ignoredvaluetotal],
-        backgroundColor: [
-          `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.9}%)`,
-          `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.2}% 60%)`,
-          `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.5}% ${wcdata.displayColorLit *0.5}%)`,
-        ],
-        borderColor: [
-          `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit}%)`,
-          `hsl(${wcdata.displayColorHue} 100% 100%)`,
-          `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.7}% ${wcdata.displayColorLit}%)`,
-        ],
-        borderWidth: 2,
-      },
-    ],
-  };
-
-  const ignoredSctrpoints: DataPoint[] = [];
-  const cloudSctrpoints: DataPoint[] = [];
-  const remainderpoints: DataPoint[] = [];
-  for (let i = 0; i < words.length; i++) {
-    if (words[i].value < 0) {
-      ignoredSctrpoints.push({x: words.length -1 -i, y: Math.abs(words[i].value)});
-    } else if (i < Math.min(wcdata.displayCount, words.length)) {
-      cloudSctrpoints.push({x: words.length -1 -i, y: Math.abs(words[i].value)});
-    } else {
-      remainderpoints.push({x: words.length -1 -i, y: Math.abs(words[i].value)});
-    }
-  }
-  const trendlinedata: DataPoint[] = calculateBestFitLine(cloudSctrpoints);
-  let slope: number = 0.000
-  let y_int: number = 0.000
-  if (trendlinedata.length == 2) {
-    slope = (trendlinedata[1].y - trendlinedata[0].y) / (trendlinedata[1].x - trendlinedata[0].x);
-    y_int = (trendlinedata[0].y -(slope *trendlinedata[0].x));
-  }
- 
-//   console.log(trendlinedata);
-  const trendedscatterdata: ChartData<'scatter' | 'line', DataPoint[]> = {
-    datasets: [
-    {
-        type: 'line',
-        label: `Cloud Words TrendLine: ${(slope).toFixed(3)}x + ${(y_int).toFixed(3)}`,
-        data: trendlinedata,
-        borderColor: 'rgba(255, 255, 255, 1)',
-        borderWidth: 2,
-        fill: false,
-        pointRadius: 0, // Hides the dots at the ends of the trendline
-        tension: 0,     // Keeps the line straight
-    },
-    {
-        type: 'scatter',
-        label: 'Ignored/Functional Words',
-        data: ignoredSctrpoints,
-        backgroundColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.3}%)`,
-        borderColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.4}%)`, 
-        pointRadius: 5,
-    },
-    {
-        type: 'scatter',
-        label: 'Remainder Words',
-        data: remainderpoints,
-        backgroundColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.6}%)`,
-        borderColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.7}%)`, 
-        pointRadius: 5,
-    },
-    {
-        type: 'scatter',
-        label: 'Cloud Words',
-        data: cloudSctrpoints,
-        backgroundColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit}%)`,
-        borderColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit}%)`, 
-        pointRadius: 5,
-    },
-    ],
-  };
 
   const radardata: ChartData<"radar"> = {
     labels: ['Focus', 'Variety', 'Complexity', 'Mass', 'Sampling'],
@@ -172,7 +88,7 @@ const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnaly
           </Row>
         </Col>
         <Col>
-          <PieChart data={piedata}/>
+          <PieChart data={generateCloudPieChartData(wcdata, analytics)}/>
         </Col>
       </Row>
       <Row><hr/></Row>
@@ -213,9 +129,9 @@ const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnaly
       <Row 
         className='darkcard1 d-flex mx-auto p-3 d-flex justify-content-center align-items-center flex-grow-1'
         style={{height: '450px'}}>
-        <ScatterWithTrendline data={trendedscatterdata}/>
+        <ScatterWithTrendline data={generateScatterPlotData(wcdata, words)}/>
       </Row>
-      <Row style={{height: '400px'}}>  
+      <Row style={{height: '500px'}}>  
         <RadarChart data={radardata}/>
       </Row>
     </Container>

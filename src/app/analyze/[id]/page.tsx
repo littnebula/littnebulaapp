@@ -1,4 +1,4 @@
-import { VisibilityType, Word, } from '@prisma/client';
+import { CloudAnalytics, VisibilityType, Word, } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/lib/auth';
 import { Card, Col, Container, Row } from 'react-bootstrap';
@@ -27,6 +27,7 @@ export default async function AnalyzeCollection({ params }: { params: { id: stri
           wordcloud: {
             include: {
               wordData: true,
+              analytics: true,
             }
           }
         }
@@ -45,7 +46,10 @@ export default async function AnalyzeCollection({ params }: { params: { id: stri
   const creatorColor = `hsla(${h} ${s}% ${l *0.7}% /${30}%)`;
   const wordclouds = dataset.map((item) => item.wordcloud);
   const words: Word[][] = dataset.map((item) => item.wordcloud.wordData)
-  // console.log(collection)
+  const analytics: CloudAnalytics[] = dataset.flatMap((item) =>
+    item.wordcloud.analytics ? [item.wordcloud.analytics] : []
+  );
+  // console.log(analytics)
   const isOwner: boolean = collection.owner === currentUser;
   const isEditor: boolean = collection.editors.includes(currentUser);
   if (collection.visibility == VisibilityType.PRIVATE && currentUser !== collection.owner && !isEditor) {
@@ -140,6 +144,7 @@ export default async function AnalyzeCollection({ params }: { params: { id: stri
         collData={collection}
         wordclouds={wordclouds}
         words={words}
+        analytics={analytics}
         comments={comments}
         />
       </Container>

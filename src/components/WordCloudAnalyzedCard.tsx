@@ -5,44 +5,15 @@ import { Word, WordCloud } from '@prisma/client';
 import { getFormattedData, truncateString, WCAnalytics } from '@/lib/WordCloudActions';
 import WordCloudVisualizer from './WordCloudVisualizer';
 import { ChartData } from 'chart.js';
-import DonutChart from './DonutChartComponent';
+import DonutChart, { generateCloudDonutChartData } from './DonutChartComponent';
 import RadarChart, { generateRadarChartData } from './RadarChartComponent';
 
 
 const WordCloudAnalyzedCard = ({wcdata, words, analytics}: {wcdata: WordCloud, words: Word[], analytics: WCAnalytics}) => {
-  // const iconColor = `hsl(${displayColorHue}, ${displayColorSat}%, ${displayColorLit}%)`;
-    const remainderCount: number = Math.max((analytics.totalwordcount -analytics.cloudtotalvalue -analytics.ignoredvaluetotal), 0);
-    const remainderPercent: number = remainderCount / analytics.totalwordcount *100;
-    const donutdata: ChartData<"doughnut"> = {
-      labels: [
-        `Cloud [${(analytics.cloudvaluepercent).toFixed(2)}%]`,
-        `Remainder [${(remainderPercent).toFixed(2)}%]`,
-        `Ignored [${(analytics.ignoredvaluepercent).toFixed(2)}%]`
-      ],
-      datasets: [
-        {
-          label: "Word Count",
-          data:[analytics.cloudtotalvalue, remainderCount, analytics.ignoredvaluetotal],
-          backgroundColor: [
-            `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.9}%)`,
-            `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.2}% 60%)`,
-            `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.5}% ${wcdata.displayColorLit *0.5}%)`,
-          ],
-          borderColor: [
-            `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit}%)`,
-            `hsl(${wcdata.displayColorHue} 100% 100%)`,
-            `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.7}% ${wcdata.displayColorLit}%)`,
-          ],
-          borderWidth: 2,
-        },
-      ],
-    };
-    
-    const radardata: ChartData<"radar"> = {
-      labels: ['Focus', 'Variety', 'Complexity', 'Mass', 'Sampling'],
-      datasets: [generateRadarChartData(wcdata, analytics)],
-    };
-
+  const radardata: ChartData<"radar"> = {
+    labels: ['Focus', 'Variety', 'Complexity', 'Mass', 'Sampling'],
+    datasets: [generateRadarChartData(wcdata, analytics)],
+  };
 
   return (
     <Card
@@ -85,7 +56,7 @@ const WordCloudAnalyzedCard = ({wcdata, words, analytics}: {wcdata: WordCloud, w
             <Row>
                 <Col xs='auto' style={{width: '160px'}}>
                     <DonutChart 
-                    data={donutdata}
+                    data={generateCloudDonutChartData(wcdata, analytics)}
                     iconstyle={wcdata.displayIcon}
                     iconsize={40}
                     showlegend={false}
