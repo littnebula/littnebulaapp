@@ -118,6 +118,7 @@ export default function RadarChart({
 }
 
 export function generateRadarChartData(wc: WordCloud, analytics: WCAnalytics | CloudAnalytics) {
+  // console.log(analytics)
   const massThresholds: number[] = [200, 700, 1600, 2800, 5000, 7000]
   const traitsData: number[] = []
   let massTracker: number = 0;

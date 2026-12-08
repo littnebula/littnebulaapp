@@ -101,6 +101,7 @@ const AnalyzerMainComponent = ({
 
   // merged traits data display for split view
   // const analytics: WCAnalytics[] = wordclouds.map((wc,idx) => calculateCloudAnalytics(words[idx], wc.sourceTotal, wc.displayCount));
+  // console.log(analytics)
   const mergedradardata: ChartData<"radar"> = {
     labels: ['Focus', 'Variety', 'Complexity', 'Mass', 'Sampling'],
     datasets: wordclouds.map((wc, idx) => generateRadarChartData(wc, analytics[idx]))
