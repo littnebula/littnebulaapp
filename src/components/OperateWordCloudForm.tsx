@@ -1,5 +1,5 @@
 'use client';
-import { deleteLowValue, deleteText, onIgnoreValue, onIgnoreText, reEnableText, reEnableValue, filterFillerWords } from "@/lib/dbActions";
+import { onIgnoreValue, onIgnoreText, reEnableText, reEnableValue, filterFillerWords } from "@/lib/dbActions";
 import { OperatingOnWordsbyFilter, OperatingOnWordsbyText, OperatingOnWordsbyValue } from "@/lib/validationSchemas";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Word, WordCloud } from "@prisma/client";
@@ -144,71 +144,71 @@ const EnableOperationbyValue = ({ wordcloudId }: { wordcloudId: number }) => {
   )
 }
 
-// removes all words found 
-const DeleteOperationbyText = ({ wordcloudId }: { wordcloudId: number }) => {
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm({
-    resolver: yupResolver(OperatingOnWordsbyText),
-  });
-  return (
-    <Form onSubmit={handleSubmit(deleteText)}>
-      <input type="hidden" {...register('wcid')} value={wordcloudId} />
-      <Form.Group>
-        <Form.Label>Words to be Deleted</Form.Label>
-        <input
-        type="text"
-        {...register('words')}
-        required
-        className={`form-control ${errors.words ? 'is-invalid' : ''} bg-dark text-light`}
-        placeholder="words separated by spaces... Cannot be Undone"
-        />
-        <div className="invalid-feedback">{errors.words?.message}</div>
-      </Form.Group><Form.Group className="form-group">
-        <Col>
-          <button type="submit" className="btn btn-danger">
-            Delete
-          </button>
-        </Col>
-      </Form.Group>
-    </Form>
-  )
-}
+// // removes all words found 
+// const DeleteOperationbyText = ({ wordcloudId }: { wordcloudId: number }) => {
+//   const {
+//     register,
+//     handleSubmit,
+//     formState: { errors },
+//   } = useForm({
+//     resolver: yupResolver(OperatingOnWordsbyText),
+//   });
+//   return (
+//     <Form onSubmit={handleSubmit(deleteText)}>
+//       <input type="hidden" {...register('wcid')} value={wordcloudId} />
+//       <Form.Group>
+//         <Form.Label>Words to be Deleted</Form.Label>
+//         <input
+//         type="text"
+//         {...register('words')}
+//         required
+//         className={`form-control ${errors.words ? 'is-invalid' : ''} bg-dark text-light`}
+//         placeholder="words separated by spaces... Cannot be Undone"
+//         />
+//         <div className="invalid-feedback">{errors.words?.message}</div>
+//       </Form.Group><Form.Group className="form-group">
+//         <Col>
+//           <button type="submit" className="btn btn-danger">
+//             Delete
+//           </button>
+//         </Col>
+//       </Form.Group>
+//     </Form>
+//   )
+// }
 
-// removes all words with a value equal or less than
-const DeleteOperationbyValue = ({ wordcloudId }: { wordcloudId: number }) => {
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm({
-    resolver: yupResolver(OperatingOnWordsbyValue),
-  });
-  return (
-    <Form onSubmit={handleSubmit(deleteLowValue)}>
-      <input type="hidden" {...register('wcid')} value={wordcloudId} />
-      <Form.Group>
-        <Form.Label>Delete Words below Value</Form.Label>
-        <input
-        type="number"
-        {...register('threshold')}
-        required
-        className={`form-control ${errors.threshold ? 'is-invalid' : ''} bg-dark text-light`}
-        />
-        <div className="invalid-feedback">{errors.threshold?.message}</div>
-      </Form.Group>
-      <Form.Group className="form-group">
-        <Col>
-          <button type="submit" className="btn btn-danger">
-            Delete
-          </button>
-        </Col>
-      </Form.Group>
-    </Form>
-  )
-}
+// // removes all words with a value equal or less than
+// const DeleteOperationbyValue = ({ wordcloudId }: { wordcloudId: number }) => {
+//   const {
+//     register,
+//     handleSubmit,
+//     formState: { errors },
+//   } = useForm({
+//     resolver: yupResolver(OperatingOnWordsbyValue),
+//   });
+//   return (
+//     <Form onSubmit={handleSubmit(deleteLowValue)}>
+//       <input type="hidden" {...register('wcid')} value={wordcloudId} />
+//       <Form.Group>
+//         <Form.Label>Delete Words below Value</Form.Label>
+//         <input
+//         type="number"
+//         {...register('threshold')}
+//         required
+//         className={`form-control ${errors.threshold ? 'is-invalid' : ''} bg-dark text-light`}
+//         />
+//         <div className="invalid-feedback">{errors.threshold?.message}</div>
+//       </Form.Group>
+//       <Form.Group className="form-group">
+//         <Col>
+//           <button type="submit" className="btn btn-danger">
+//             Delete
+//           </button>
+//         </Col>
+//       </Form.Group>
+//     </Form>
+//   )
+// }
 
 // removes all words with a value equal or less than
 const FilterWordsinCloud = ({ wordcloudId, language }: { wordcloudId: number, language: string }) => {
@@ -268,14 +268,14 @@ const OperateWordCloudForm = ({ wc, cloudwords }: { wc: WordCloud, cloudwords: W
                   <EnableOperationbyValue wordcloudId={wc.id} />
                 </Col>
               </Row>
-              <Row>
+              {/* <Row>
                 <Col>
                   <DeleteOperationbyText wordcloudId={wc.id} />
                 </Col>
                 <Col className="col-sm-4">
                   <DeleteOperationbyValue wordcloudId={wc.id} />
                 </Col>
-              </Row>
+              </Row> */}
               <hr/>
               <Row className="px-5">
                 {/* <h3>Annotating Word Links</h3> */}

@@ -1,18 +1,11 @@
 import * as Yup from 'yup';
 
-export const AddStuffSchema = Yup.object({
-  name: Yup.string().required(),
-  quantity: Yup.number().positive().required(),
-  condition: Yup.string().oneOf(['excellent', 'good', 'fair', 'poor']).required(),
-  owner: Yup.string().required(),
-});
-
-export const EditStuffSchema = Yup.object({
+export const EditUserDisplaySchema = Yup.object({
   id: Yup.number().required(),
-  name: Yup.string().required(),
-  quantity: Yup.number().positive().required(),
-  condition: Yup.string().oneOf(['excellent', 'good', 'fair', 'poor']).required(),
-  owner: Yup.string().required(),
+  icon: Yup.string().required(),
+  hue: Yup.number().required().min(0).max(360),
+  sat: Yup.number().required().min(0).max(100),
+  lit: Yup.number().required().min(0).max(100),
 });
 
 export const GenerateWordCloudSchema = Yup.object({

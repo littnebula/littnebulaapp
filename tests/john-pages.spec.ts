@@ -14,7 +14,7 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
 
   // Now check for navigation links and headings
   await expect(
-    customUserPage.getByRole('link', { name: 'My Profile' })
+    customUserPage.getByRole('link', { name: 'Dashboard' })
   ).toBeVisible({ timeout: 5000 });
   // await expect(
   //   customUserPage.getByRole('link', { name: 'List Stuff' })
@@ -29,8 +29,8 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
     customUserPage.getByRole('button', { name: 'Search' })
   ).toBeVisible({ timeout: 3000})
 
-  // Testing My Profile and navigation to add wordcloud page
-  await customUserPage.getByRole('link', { name: 'My Profile' }).click();
+  // Testing Dashboard and navigation to add wordcloud page
+  await customUserPage.getByRole('link', { name: 'Dashboard' }).click();
   await expect(
     customUserPage.getByRole('heading', { name: 'My Dashboard' })
   ).toBeVisible({ timeout: 5000 });
@@ -57,15 +57,13 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
 
   // Testing landing page and viewing WordCloud page
   await customUserPage.getByAltText('Organization logo').click();
-  const recentColumn = customUserPage.locator('.col-md-5', {
-    has: customUserPage.getByRole('heading', { name: 'Recent Territories' })
+  const recentSection = customUserPage.locator('.darkcard2', {
+    has: customUserPage.getByRole('heading', { name: 'Recent Territories' }),
   });
-  const targetCard = recentColumn.locator('div.py-1', {
-    hasText: 'Story 1'
-  });
+  const targetCard = recentSection.getByRole('link', { name: 'Story 1' });
 
   await expect(targetCard).toBeVisible();
-  await targetCard.getByRole('link').click();
+  await targetCard.click();
   
   // Testing Edit option
   await expect(
@@ -81,7 +79,7 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
   ).toBeVisible({timeout: 5000})
   
   // Testing Cluster Creation page
-  await customUserPage.getByRole('link', { name: 'My Profile' }).click();
+  await customUserPage.getByRole('link', { name: 'Dashboard' }).click();
   await expect(
     customUserPage.getByRole('link', { name: "Organize a New Cluster"})
   ).toBeVisible({timeout: 5000});
@@ -92,7 +90,7 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
   ).toBeVisible({timeout: 5000});
 
   // testing Cluster view page
-  // await customUserPage.getByRole('link', { name: 'My Profile' }).click();
+  // await customUserPage.getByRole('link', { name: 'Dashboard' }).click();
   // await customUserPage.getByRole('tab', { name: 'Owned Clusters' }).click();
   // await customUserPage.locator('#ownedcollrow').getByText('Cluster 1').click();
   // await expect(

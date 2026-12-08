@@ -1,4 +1,5 @@
 'use client';
+import { Word, WordCloud } from '@prisma/client';
 import {
   Chart as ChartJS,
   LinearScale,
@@ -133,3 +134,66 @@ export const ScatterWithTrendline = ({data}: {data: ChartData<'scatter' | 'line'
     <Scatter data={data as ChartData<'scatter'>} options={options} />
   );
 };
+
+export function generateScatterPlotData(wcdata: WordCloud, words: Word[]) {
+  const ignoredSctrpoints: DataPoint[] = [];
+  const cloudSctrpoints: DataPoint[] = [];
+  const remainderpoints: DataPoint[] = [];
+  for (let i = 0; i < words.length; i++) {
+    if (words[i].value < 0) {
+      ignoredSctrpoints.push({x: words.length -1 -i, y: Math.abs(words[i].value)});
+    } else if (i < Math.min(wcdata.displayCount, words.length)) {
+      cloudSctrpoints.push({x: words.length -1 -i, y: Math.abs(words[i].value)});
+    } else {
+      remainderpoints.push({x: words.length -1 -i, y: Math.abs(words[i].value)});
+    }
+  }
+  const trendlinedata: DataPoint[] = calculateBestFitLine(cloudSctrpoints);
+  let slope: number = 0.000
+  let y_int: number = 0.000
+  if (trendlinedata.length == 2) {
+    slope = (trendlinedata[1].y - trendlinedata[0].y) / (trendlinedata[1].x - trendlinedata[0].x);
+    y_int = (trendlinedata[0].y -(slope *trendlinedata[0].x));
+  }
+  
+  const trendedscatterdata: ChartData<'scatter' | 'line', DataPoint[]> = {
+    datasets: [
+    {
+        type: 'line',
+        label: `Cloud Words TrendLine: ${(slope).toFixed(3)}x + ${(y_int).toFixed(3)}`,
+        data: trendlinedata,
+        borderColor: 'rgba(255, 255, 255, 1)',
+        borderWidth: 2,
+        fill: false,
+        pointRadius: 0, // Hides the dots at the ends of the trendline
+        tension: 0,     // Keeps the line straight
+    },
+    {
+        type: 'scatter',
+        label: 'Ignored/Functional Words',
+        data: ignoredSctrpoints,
+        backgroundColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.3}%)`,
+        borderColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.4}%)`, 
+        pointRadius: 5,
+    },
+    {
+        type: 'scatter',
+        label: 'Remainder Words',
+        data: remainderpoints,
+        backgroundColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.6}%)`,
+        borderColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit *0.7}%)`, 
+        pointRadius: 5,
+    },
+    {
+        type: 'scatter',
+        label: 'Cloud Words',
+        data: cloudSctrpoints,
+        backgroundColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit}%)`,
+        borderColor: `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit}%)`, 
+        pointRadius: 5,
+    },
+    ],
+  };
+
+  return trendedscatterdata;
+}

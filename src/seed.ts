@@ -44,6 +44,9 @@ async function main() {
           createMany: {
             data: wordcloud.wordData
           }
+        },
+        analytics: {
+          create: wordcloud.analytics
         }
       },
     });
@@ -102,6 +105,9 @@ async function main() {
           createMany: {
             data: wordcloud.wordData
           }
+        },
+        analytics: {
+          create: wordcloud.analytics
         }
       },
     });

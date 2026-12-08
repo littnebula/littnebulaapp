@@ -1,6 +1,6 @@
 // Functions that operate on data to generate or modify word cloud data
-import { calculateBestFitLine, DataPoint } from "@/components/ScatterPlotComponent";
-import { Word, WordCloud } from "@prisma/client";
+import { DataPoint } from "@/components/ScatterPlotComponent";
+import { CloudAnalytics, Word } from "@prisma/client";
 
 export const languageSet: Record<string, string> = {
   'en': "English",
@@ -510,7 +510,7 @@ export function generateWordCloudData(sourceText: string, language: string, filt
     }
   }
   worddata.sort((a: Word, b: Word)=> b.value - a.value)
-  const totalcounter: number = words.length;
+  const totalcounter: number = worddata.reduce((sum, word) => sum + Math.abs(word.value), 0);
   // console.log(totalcounter);
   const newWCD: WCGenData = {
       wordcloud: worddata,
@@ -596,13 +596,13 @@ export interface WCAnalytics {
   cloudslope: number,
 }
 
-export function getWordCloudAnalyticData(wc: WordCloud, words: Word[]): WCAnalytics {
+export function calculateCloudAnalytics(words: Word[], sourceTotal: number, displayCount: number): WCAnalytics | CloudAnalytics {
   // initial sorting of word total word list
   words.sort((a: Word, b: Word)=> b.value - a.value);
   const result: WCAnalytics = {
-    totalwordcount: wc.sourceTotal,
+    totalwordcount: sourceTotal,
     uniquecount: words.length,
-    uniquepercent: words.length / wc.sourceTotal *100,
+    uniquepercent: words.length / sourceTotal *100,
     clouduniquepercent: 0,
     cloudtotalvalue: 0,
     cloudvaluepercent: 0,
@@ -621,7 +621,7 @@ export function getWordCloudAnalyticData(wc: WordCloud, words: Word[]): WCAnalyt
 
     cloudslope: 0,
   }
-  const cloudWordsCount: number =  Math.min(wc.displayCount, words.length);
+  const cloudWordsCount: number =  Math.min(displayCount, words.length);
   const valueTrack: number[] = [];
   const charTrack: number[] = [];
   const ignoredTrack: number[] = [];
@@ -633,11 +633,12 @@ export function getWordCloudAnalyticData(wc: WordCloud, words: Word[]): WCAnalyt
       charTrack.push(words[i].text.length) // per word instance not just each uniwue word
     }
   }
-  result.cloudvaluepercent = result.cloudtotalvalue / wc.sourceTotal *100
+  result.cloudvaluepercent = result.cloudtotalvalue / sourceTotal *100
   result.cloudvalueavg = valueTrack.reduce((sum, val) => sum + val, 0) / valueTrack.length;
   result.cloudvaluestd = getStandardDeviation(valueTrack, result.cloudvalueavg);
   result.cloudcharavg = charTrack.reduce((sum, val) => sum + val, 0) / charTrack.length;
   result.cloudcharstd = getStandardDeviation(charTrack, result.cloudcharavg);
+
   for (let i = cloudWordsCount; i < words.length; i++) {
     valueTrack.push(Math.abs(words[i].value))
     for (let j = 0; j < Math.abs(words[i].value); j++) {
@@ -655,35 +656,58 @@ export function getWordCloudAnalyticData(wc: WordCloud, words: Word[]): WCAnalyt
     result.ignoredvaluetotal = ignoredTrack.reduce((sum, val) => sum + val, 0);
     result.ignoredvalueavg = result.ignoredvaluetotal / ignoredTrack.length;
   }
-  result.ignoredvaluepercent = result.ignoredvaluetotal / wc.sourceTotal * 100;
+  result.ignoredvaluepercent = result.ignoredvaluetotal / sourceTotal * 100;
 
   const cloudpoints: DataPoint[] = words.slice(0, cloudWordsCount).map((w, i) => ({x: cloudWordsCount -1 -i, y: Math.abs(w.value)}))
   const trendlinedata: DataPoint[] = calculateBestFitLine(cloudpoints);
   if (trendlinedata.length == 2) {
     result.cloudslope = (trendlinedata[1].y - trendlinedata[0].y) / (trendlinedata[1].x - trendlinedata[0].x);
   }
-
   return result;
+}
+
+export function calculateBestFitLine(points: DataPoint[]): DataPoint[] {
+  const n = points.length;
+  if (n < 2) return [];
+
+  let sumX = 0;
+  let sumY = 0;
+  let sumXY = 0;
+  let sumXX = 0;
+
+  let minX = points[0].x;
+  let maxX = points[0].x;
+
+  for (const point of points) {
+    sumX += point.x;
+    sumY += point.y;
+    sumXY += point.x * point.y;
+    sumXX += point.x * point.x;
+
+    if (point.x < minX) minX = point.x;
+    if (point.x > maxX) maxX = point.x;
+  }
+
+  const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+  const intercept = (sumY - slope * sumX) / n;
+
+  return [
+    { x: minX, y: slope * minX + intercept },
+    { x: maxX, y: slope * maxX + intercept },
+  ];
 }
 
 function getStandardDeviation(values: number[], mean: number, useSample = false): number {
   const n = values.length;
   if (n === 0) return 0;
   if (useSample && n === 1) return 0;
-
-  // 1. Calculate the mean (average)
-  // const mean = values.reduce((sum, val) => sum + val, 0) / n;
-
-  // 2. Sum the squared differences from the mean
+  
   const squaredDiffSum = values.reduce((sum, val) => {
     const diff = val - mean;
     return sum + diff * diff;
   }, 0);
-
-  // 3. Divide by n (population) or n - 1 (sample) to get variance
+  
   const variance = squaredDiffSum / (useSample ? n - 1 : n);
-
-  // 4. Return the square root of the variance
   return Math.sqrt(variance);
 }
 

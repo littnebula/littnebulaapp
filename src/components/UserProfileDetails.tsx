@@ -33,12 +33,12 @@ const UserProfileDetails = async ({ id }: Props) => {
   return (
     <main>
       <Container className="py-3">
-        <h1>User Profile</h1>
-
         <Card
-          className="mb-4 text-light border-secondary"
+          className="mb-4 text-light"
           style={{
-            backgroundColor: 'rgba(20, 20, 20, 0.65)',
+            backgroundColor: `hsla(${user.displayColorHue},${user.displayColorSat *0.7}%,${user.displayColorLit *0.3}%, 70%)`,
+            borderColor: `hsl(${user.displayColorHue} ${user.displayColorSat}% ${user.displayColorLit}%)`,
+            borderWidth: '2px'
           }}
         >
           <div className="card-body">
@@ -58,20 +58,7 @@ const UserProfileDetails = async ({ id }: Props) => {
           <Row>
             {user.ownedWC.map((wordcloud) => (
               <Col md={6} lg={4} key={wordcloud.id} className="mb-3">
-                <WordCloudCard
-                  id={wordcloud.id}
-                  title={wordcloud.title}
-                  description={wordcloud.description}
-                  owner={user.email}
-                  views={wordcloud.views}
-                  bookmarks={wordcloud.bookmarks}
-                  language={wordcloud.language}
-                  tags={wordcloud.tags}
-                  displayColorHue={wordcloud.displayColorHue}
-                  displayColorSat={wordcloud.displayColorSat}
-                  displayColorLit={wordcloud.displayColorLit}
-                  displayIcon={wordcloud.displayIcon}
-                />
+                <WordCloudCard wc={wordcloud}/>
               </Col>
             ))}
           </Row>

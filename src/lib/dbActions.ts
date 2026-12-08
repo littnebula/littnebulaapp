@@ -1,13 +1,13 @@
 'use server';
-import { VisibilityType, Prisma } from '@prisma/client';
+import { VisibilityType, Prisma, Word, CloudAnalytics } from '@prisma/client';
 import { hash } from 'bcrypt';
 import { redirect } from 'next/navigation';
 import { prisma } from './prisma';
-import { FillerWordsRef, generateWordCloudData, languageSet, WCGenData  } from './WordCloudActions';
+import { calculateCloudAnalytics, FillerWordsRef, generateWordCloudData, languageSet, WCGenData  } from './WordCloudActions';
 import { revalidatePath } from 'next/cache';
-import { auth } from '@/lib/auth';
-import { adminProtectedPage } from '@/lib/page-protection';
-
+import { ICON_DICTIONARY } from '@/components/DynamicIconDisplay';
+import { auth } from './auth';
+import { adminProtectedPage } from './page-protection';
 
 
 /**
@@ -17,10 +17,15 @@ import { adminProtectedPage } from '@/lib/page-protection';
 export async function createUser(credentials: { email: string; password: string }) {
   // console.log(`createUser data: ${JSON.stringify(credentials, null, 2)}`);
   const password = await hash(credentials.password, 10);
+  const iconSet = Object.keys(ICON_DICTIONARY)
   await prisma.user.create({
     data: {
       email: credentials.email,
       password,
+      displayIcon: iconSet[Math.floor(Math.random() * iconSet.length)],
+      displayColorHue: Math.floor(Math.random() * 360),
+      displayColorSat: Math.floor(Math.random() * 21 + 80),
+      displayColorLit: Math.floor(Math.random() * 21 + 50),
     },
   });
 }
@@ -36,6 +41,19 @@ export async function changePassword(credentials: { email: string; password: str
     where: { email: credentials.email },
     data: {
       password,
+    },
+  });
+}
+
+export async function changeUserColorIcon(data: { id: number, icon: string, hue: number, sat: number, lit: number }) {
+  // console.log(`changePassword data: ${JSON.stringify(credentials, null, 2)}`);
+  await prisma.user.update({
+    where: { id: data.id },
+    data: {
+      displayIcon: data.icon,
+      displayColorHue: data.hue,
+      displayColorSat: data.sat,
+      displayColorLit: data.lit
     },
   });
 }
@@ -58,13 +76,13 @@ export async function addNewWordCloud(wc: {
   }) {
   // console.log(`new cloud data: ${JSON.stringify(wc, null, 2)}`);
   const wordCloudGenResult: WCGenData = generateWordCloudData(wc.sourceText, wc.language, wc.filterstyle)
-  // console.log(wordCloudGenResult);
   const wordsToBeAdded: Prisma.WordCreateWithoutWordcloudInput[] = []
   wordCloudGenResult.wordcloud.forEach((word) => {
     wordsToBeAdded.push(
       { text: word.text, value: word.value }
     )
   })
+  const analytics = calculateCloudAnalytics(wordCloudGenResult.wordcloud, wordCloudGenResult.totalwords, 10)
   let vis: VisibilityType = 'PRIVATE';
   if (wc.visibility === 'RESTRICTED') {
     vis = 'RESTRICTED';
@@ -88,6 +106,9 @@ export async function addNewWordCloud(wc: {
     displayColorSat: wc.displayColorSat,
     displayColorLit: wc.displayColorLit,
     displayIcon: wc.displayIcon,
+    analytics: {
+      create: analytics
+    },
     owner: wc.owner,
     creatorId: wc.creatorId,
   }
@@ -123,13 +144,13 @@ export async function uploadNewWordCloudFromFiles(data: {
     if (wordCloudGenResult.totalwords === 0) {
       return [];
     }
-
     const wordsToBeAdded: Prisma.WordCreateWithoutWordcloudInput[] = 
       wordCloudGenResult.wordcloud.map((word) => ({
         text: word.text,
         value: word.value,
       }));
-
+    const analytics = calculateCloudAnalytics(wordCloudGenResult.wordcloud, wordCloudGenResult.totalwords, 10)
+    
     let vis: VisibilityType = 'PRIVATE';
     if (wc.visib === 'RESTRICTED') vis = 'RESTRICTED';
     else if (wc.visib === 'PUBLIC') vis = 'PUBLIC';
@@ -145,6 +166,9 @@ export async function uploadNewWordCloudFromFiles(data: {
         sourceTotal: wordCloudGenResult.totalwords,
         wordData: {
           create: wordsToBeAdded,
+        },
+        analytics: {
+          create: analytics,
         },
         displayCount: 10,
         bibliography: wc.biblio.slice(0, 3000),
@@ -245,7 +269,35 @@ export async function editWordCloud(wc: {
       creatorId: wc.creatorId
     },
   });
+  await updateWordCloudAnalytics(wc.id);
 }
+
+// update analytics calculation when wordlcoud is updated and created
+export async function updateWordCloudAnalytics(wordcloudId: number) {
+  const wordcloud = await prisma.wordCloud.findUnique({
+    where: {id: wordcloudId}
+  })
+  if (!wordcloud) {
+    throw new Error('WordCloud not found'); // Or return null / notFound()
+  }
+  const words: Word[] = await prisma.word.findMany({
+    where: {wordcloudId: wordcloud.id}
+  })
+  const analytics: CloudAnalytics = calculateCloudAnalytics(words, wordcloud.sourceTotal, wordcloud.displayCount) as CloudAnalytics
+  analytics.wordcloudId = wordcloudId
+  await prisma.cloudAnalytics.upsert({
+    where: { wordcloudId: wordcloud.id },
+    update: {
+      ...analytics, // Overwrites existing analytics if found
+    },
+    create: {
+      ...analytics,
+    },
+  })
+}
+
+
+
 
 export async function incrementWordCloudViews(id: number) {
   await prisma.wordCloud.update({
@@ -268,6 +320,8 @@ export async function onIgnoreText({words, wcid}: {words: string, wcid: number }
       value: { multiply: -1.0 }
     },
   });
+  
+  await updateWordCloudAnalytics(wcid);
   revalidatePath(`/edit/${wcid}`);
 }
 
@@ -281,6 +335,7 @@ export async function onIgnoreValue({threshold, wcid}: {threshold: number, wcid:
       value: { multiply: -1.0 }
     },
   });
+  await updateWordCloudAnalytics(wcid);
   revalidatePath(`/edit/${wcid}`);
 }
 
@@ -296,6 +351,7 @@ export async function reEnableText({words, wcid}: {words: string, wcid: number }
       value: { multiply: -1.0 }
     },
   });
+  await updateWordCloudAnalytics(wcid);
   revalidatePath(`/edit/${wcid}`);
 }
 
@@ -309,29 +365,32 @@ export async function reEnableValue({threshold, wcid}: {threshold: number, wcid:
       value: { multiply: -1.0 }
     },
   });
+  await updateWordCloudAnalytics(wcid);
   revalidatePath(`/edit/${wcid}`);
 }
 
-export async function deleteText({words, wcid}: {words: string, wcid: number }) {
-  const wordset: string[] = words.toUpperCase().split(' ').filter((str) => str.trim().length > 0);
-  await prisma.word.deleteMany({
-    where: {
-      wordcloudId: wcid,
-      text: { in: wordset },
-    }
-  });
-  revalidatePath(`/edit/${wcid}`);
-}
+// export async function deleteText({words, wcid}: {words: string, wcid: number }) {
+//   const wordset: string[] = words.toUpperCase().split(' ').filter((str) => str.trim().length > 0);
+//   await prisma.word.deleteMany({
+//     where: {
+//       wordcloudId: wcid,
+//       text: { in: wordset },
+//     }
+//   });
+//   await updateWordCloudAnalytics(wcid);
+//   revalidatePath(`/edit/${wcid}`);
+// }
 
-export async function deleteLowValue({threshold, wcid}: {threshold: number, wcid: number }) {
-  await prisma.word.deleteMany({
-      where: {
-      wordcloudId: wcid,
-      value: {lt: threshold},
-    }
-  });
-  revalidatePath(`/edit/${wcid}`);
-}
+// export async function deleteLowValue({threshold, wcid}: {threshold: number, wcid: number }) {
+//   await prisma.word.deleteMany({
+//       where: {
+//       wordcloudId: wcid,
+//       value: {lt: threshold},
+//     }
+//   });
+//   await updateWordCloudAnalytics(wcid);
+//   revalidatePath(`/edit/${wcid}`);
+// }
 
 export async function filterFillerWords({wcid, language, filterstyle}: { wcid: number, language: string, filterstyle: string}) {
   const fillerList: string[] = FillerWordsRef[language].map(str => str.toUpperCase());
@@ -354,18 +413,19 @@ export async function filterFillerWords({wcid, language, filterstyle}: { wcid: n
       },
     });
   }
+  await updateWordCloudAnalytics(wcid);
   revalidatePath(`/edit/${wcid}`);
 }
 
 
-export async function increaseWord(id: number, add: number) {
-  await prisma.word.update({
-    where: { id },
-    data: {
-      value: { increment: add }
-    },
-  });
-}
+// export async function increaseWord(id: number, add: number) {
+//   await prisma.word.update({
+//     where: { id },
+//     data: {
+//       value: { increment: add }
+//     },
+//   });
+// }
 
 export async function setWordAnnotation(id: number, annot: string | null | undefined) {
   // console.log('annotating word: ', id, annot);
@@ -386,11 +446,11 @@ export async function deleteWordCloud(id: number) {
   redirect('/myprofile');
 }
 
-export async function deleteWord(id: number) {
-  await prisma.word.delete({
-    where: { id },
-  });
-}
+// export async function deleteWord(id: number) {
+//   await prisma.word.delete({
+//     where: { id },
+//   });
+// }
 
 export async function addComment({
   comment, 
@@ -627,6 +687,39 @@ export async function recordWordCloudView(userId: number, wordcloudId: number) {
         userId,
         wordcloudId: {
           notIn: recentViews.map((v) => v.wordcloudId),
+        },
+      },
+    });
+  });
+}
+
+
+export async function recordCollectionView(userId: number, collectionId: number) {
+  await prisma.$transaction(async (tx) => {
+    // 1. Insert or bump timestamp (@updatedAt refreshes viewedAt automatically)
+    await tx.viewedColl.upsert({
+      where: {
+        userId_collectionId: { userId, collectionId },
+      },
+      update: { viewedAt: new Date() }, // @updatedAt still updates viewedAt on an empty update
+      create: {
+        userId,
+        collectionId,
+      },
+    });
+    // 2. Get the top 10 most recent wordcloudIds for this user
+    const recentViews = await tx.viewedColl.findMany({
+      where: { userId },
+      orderBy: { viewedAt: 'desc' },
+      take: 10,
+      select: { collectionId: true },
+    });
+    // 3. Delete any older entries for this user
+    await tx.viewedColl.deleteMany({
+      where: {
+        userId,
+        collectionId: {
+          notIn: recentViews.map((v) => v.collectionId),
         },
       },
     });

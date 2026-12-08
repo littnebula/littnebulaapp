@@ -1,11 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Card, Col, Container, Row } from 'react-bootstrap';
 import { Wordcloud } from '@visx/wordcloud';
 import { Text } from '@visx/text';
 import { scaleLinear, scaleLog } from '@visx/scale';
 import { Word } from '@prisma/client';
+import { usePathname } from 'next/navigation';
+import { revalidatepage } from '@/lib/dbActions';
 
 const fixedRotate = () => 0;
 
@@ -56,6 +58,12 @@ const WordCloudVisualizer = ({
     range: [color, '#ffffff'],
     clamp: true,
   });
+
+  // revalidating to prevent cloud reshuffle on comments and bookmarks
+  const currentPath = usePathname();
+  useEffect(() => {
+    revalidatepage(currentPath);
+  }, [currentPath]);
 
   return (
     <Container>

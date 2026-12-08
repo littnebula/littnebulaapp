@@ -1,7 +1,7 @@
 "use client";
 
 import { clamp, inverseLerp, WCAnalytics } from "@/lib/WordCloudActions";
-import { WordCloud } from "@prisma/client";
+import { CloudAnalytics, WordCloud } from "@prisma/client";
 import {
   Chart as ChartJS,
   RadialLinearScale,
@@ -44,6 +44,10 @@ export default function RadarChart({
         display: showlegend,
         labels: {
           color: "#e2e8f0", // Legend text color
+          font: {
+            size: 16, // Default is 12 (in pixels)
+            weight: 'bold', // Optional
+          },
         },
       },
       tooltip: {
@@ -113,7 +117,8 @@ export default function RadarChart({
   );
 }
 
-export function generateRadarChartData(wc: WordCloud, analytics: WCAnalytics) {
+export function generateRadarChartData(wc: WordCloud, analytics: WCAnalytics | CloudAnalytics) {
+  // console.log(analytics)
   const massThresholds: number[] = [200, 700, 1600, 2800, 5000, 7000]
   const traitsData: number[] = []
   let massTracker: number = 0;

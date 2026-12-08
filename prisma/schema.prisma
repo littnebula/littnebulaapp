@@ -92,6 +92,7 @@ model WordCloud {
   visibility    VisibilityType  @default(PUBLIC)
   views         Int      @default(0)
   bookmarks     Int      @default(0)
+  analytics     CloudAnalytics?
 
   displayColorHue      Int @default(0)
   displayColorSat      Int @default(100)
@@ -109,6 +110,34 @@ model WordCloud {
   datasetLinks  DatasetWordClouds[]
 
   reports Report[]
+}
+
+model CloudAnalytics {
+  id            Int      @id @default(autoincrement())
+  wordcloud   WordCloud @relation(fields: [wordcloudId], references: [id], onDelete: Cascade)
+  wordcloudId Int       @unique
+
+  totalwordcount    Int @default(1)
+  uniquecount       Int @default(1)
+  uniquepercent     Float @default(0.0)
+  clouduniquepercent    Float @default(0.0)
+  cloudtotalvalue       Int @default(0)
+  cloudvaluepercent     Float @default(0.0)
+
+  cloudvalueavg     Float @default(0.0)
+  cloudvaluestd     Float @default(0.0)
+  cloudcharavg      Float @default(0.0)
+  cloudcharstd      Float @default(0.0)
+
+  wordvalueavg      Float @default(0.0)
+  wordvaluestd      Float @default(0.0)
+  wordcharavg       Float @default(0.0)
+  wordcharstd       Float @default(0.0)
+  ignoredvaluetotal   Int @default(0)
+  ignoredvalueavg     Float @default(0.0)
+  ignoredvaluepercent     Float @default(0.0)
+
+  cloudslope      Float @default(0.0)
 }
 
 model ViewedWC {
