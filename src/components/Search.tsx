@@ -113,26 +113,7 @@ const Search = async ({
                   },
                 }
               : {}),
-          },
-          select: {
-            id: true,
-            title: true,
-            description: true,
-            tags: true,
-            views: true,
-            bookmarks: true,
-            language: true,
-            createdAt: true,
-            displayColorHue: true,
-            displayColorSat: true,
-            displayColorLit: true,
-            displayIcon: true,
-            creator: {
-              select: {
-                email: true,
-              },
-            },
-          },
+          }
         })
       : [];
 
@@ -322,19 +303,7 @@ const Search = async ({
                 <Row>
                   {filteredWordClouds.map((wordcloud) => (
                     <Col xs={12} key={wordcloud.id} className="mb-3">
-                      <WordCloudCard
-                        id={wordcloud.id}
-                        title={wordcloud.title}
-                        description={wordcloud.description}
-                        owner={wordcloud.creator.email}
-                        views={wordcloud.views}
-                        bookmarks={wordcloud.bookmarks}
-                        language={wordcloud.language}
-                        tags={wordcloud.tags}
-                        displayColorHue={wordcloud.displayColorHue}
-                        displayColorSat={wordcloud.displayColorSat}
-                        displayColorLit={wordcloud.displayColorLit}
-                        displayIcon={wordcloud.displayIcon}
+                      <WordCloudCard wc={wordcloud}
                       />
                     </Col>
                   ))}
