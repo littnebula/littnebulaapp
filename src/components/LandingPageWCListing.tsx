@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { VisibilityType } from "@prisma/client";
-import { Col, Container, Row } from "react-bootstrap";
+import { Card, Col, Container, Row } from "react-bootstrap";
 import WordCloudCard from "@/components/WordCloudCard";
+import CollectionCard from "./CollectionCard";
 
 
 const LandingPageListing = async () => {
@@ -14,10 +15,8 @@ const LandingPageListing = async () => {
         select: { email: true }
       }
     },
-    orderBy: {
-      createdAt: 'desc'
-    },
-    take: 10,
+    orderBy: { createdAt: 'desc' },
+    take: 12,
   });
 
   const popularWorclouds = await prisma.wordCloud.findMany({
@@ -32,29 +31,53 @@ const LandingPageListing = async () => {
     orderBy: {
       bookmarks: "desc"
     },
-    take: 10,
+    take: 12,
+  });
+
+  const popularCollections = await prisma.collection.findMany({
+    where: {
+      visibility: VisibilityType.PUBLIC
+    },
+    orderBy: {
+      bookmarks: "desc"
+    },
+    take: 12,
   });
 
   return (
-    <Container className="container-fluid d-flex flex-column">
-      <Row className="justify-content-center">
-        <Col xs={12} md={5}>
+    <Container className="container-fluid flex-column p-4">
+      <Row>
+        <Card className="darkcard2 p-4 my-1">
           <h3 className="text-center">Recent Territories</h3>
-          {newestWordclouds.map((wordcloud) => (
-            <div key={wordcloud.id} className="py-1 mx-auto" style={{ width: '100%', maxWidth: '400px' }}>
-              <WordCloudCard wc={wordcloud} />
-            </div>
-          ))}
-        </Col>
-
-        <Col xs={12} md={5}>
+          <Row className="py-2">
+            {newestWordclouds.map((wordcloud) => (
+              <Col md={6} lg={4} key={wordcloud.id} className="mb-3">
+                <WordCloudCard wc={wordcloud} />
+              </Col>
+            ))}
+          </Row>
+        </Card>
+        <Card className="darkcard2 p-4 my-1">
           <h3 className="text-center">Popular Territories</h3>
-          {popularWorclouds.map((wordcloud) => (
-            <div key={wordcloud.id} className="py-1 mx-auto" style={{ width: '100%', maxWidth: '400px' }}>
-              <WordCloudCard wc={wordcloud}/>
-            </div>
-          ))}
-        </Col>
+          <Row className="py-2">
+            {popularWorclouds.map((wordcloud) => (
+              <Col md={6} lg={4} key={wordcloud.id} className="mb-3">
+                <WordCloudCard wc={wordcloud}/>
+              </Col>
+            ))}
+          </Row>
+          
+        </Card>
+        <Card className="darkcard2 p-4 my-1">
+          <h3 className="text-center">Popular Clusters</h3>
+          <Row className="py-2">
+            {popularCollections.map((collection) => (
+              <Col md={6} lg={4} key={collection.id} className="mb-3">
+                <CollectionCard coll={collection}/>
+              </Col>
+            ))}
+          </Row>
+        </Card>
       </Row>
     </Container>
   );
