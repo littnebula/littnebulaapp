@@ -15,10 +15,15 @@ import { ICON_DICTIONARY } from '@/components/DynamicIconDisplay';
 export async function createUser(credentials: { email: string; password: string }) {
   // console.log(`createUser data: ${JSON.stringify(credentials, null, 2)}`);
   const password = await hash(credentials.password, 10);
+  const iconSet = Object.keys(ICON_DICTIONARY)
   await prisma.user.create({
     data: {
       email: credentials.email,
       password,
+      displayIcon: iconSet[Math.floor(Math.random() * iconSet.length)],
+      displayColorHue: Math.floor(Math.random() * 360),
+      displayColorSat: Math.floor(Math.random() * 21 + 80),
+      displayColorLit: Math.floor(Math.random() * 21 + 50),
     },
   });
 }

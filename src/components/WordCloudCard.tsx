@@ -4,21 +4,6 @@ import DynamicIcon from '@/components/DynamicIconDisplay';
 import { truncateString } from '@/lib/WordCloudActions';
 import { WordCloud } from '@prisma/client';
 
-// type Props = {
-//   id: number;
-//   title: string;
-//   description: string;
-//   owner: string;
-//   views: number;
-//   bookmarks: number;
-//   language: string;
-//   tags: string[];
-//   displayColorHue: number;
-//   displayColorSat: number;
-//   displayColorLit: number;
-//   displayIcon: string;
-// };
-
 function stringToHslColor(
   seed: string,
   saturation: number = 70,
@@ -32,22 +17,7 @@ function stringToHslColor(
   return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
 }
 
-const WordCloudCard = ({
-  wc
-  // id,
-  // title,
-  // description,
-  // owner,
-  // views,
-  // bookmarks,
-  // language,
-  // tags,
-  // displayColorHue,
-  // displayColorSat,
-  // displayColorLit,
-  // displayIcon,
-}: {wc: WordCloud}) => {
-  // const iconColor = `hsl(${displayColorHue}, ${displayColorSat}%, ${displayColorLit}%)`;
+const WordCloudCard = ({wc}: {wc: WordCloud}) => {
   return (
     <Card
       className="h-100 text-light"
@@ -63,7 +33,7 @@ const WordCloudCard = ({
     >
       <Link
         href={`/examine/${wc.id}`}
-        className="text-decoration-none text-reset"
+        className="text-decoration-none text-reset stretched-link"
       >
         <div className="card-body">
           <div className="d-flex justify-content-between align-items-start mb-1">
@@ -84,10 +54,6 @@ const WordCloudCard = ({
 
           <p className="card-text" style={{color: '#b4b4b4'}}>
             {truncateString(wc.description, 32)}
-          </p>
-
-          <p className="mb-2">
-            <small>Owner: {wc.owner}</small>
           </p>
 
           <div className="d-flex justify-content-between mb-2">
@@ -111,6 +77,17 @@ const WordCloudCard = ({
           </div>
         </div>
       </Link>
+      <div className="my-auto text-center">
+        <small className="text-light-subtle">
+          Created by{': '}
+          <Link
+            href={`/user/${wc.creatorId}`}
+            className="text-info text-decoration-none position-relative z-2 text-light"
+          >
+            {truncateString(wc.owner, 16)}
+          </Link>
+        </small>
+      </div>
     </Card>
   );
 };
