@@ -2,7 +2,7 @@
 import { Card, Col, Container, Nav, Row, TabContainer, TabContent, TabPane } from "react-bootstrap";
 import { WordCloud, Word, Comment, CloudAnalytics } from "@prisma/client";
 import WordCloudVisualizer from "./WordCloudVisualizer";
-import { getFormattedData, getWordCloudAnalyticData, WCAnalytics } from "@/lib/WordCloudActions";
+import { getFormattedData } from "@/lib/WordCloudActions";
 import AddCommentForm from "./AddCommentForm";
 import CommentItem from "./CommentItem";
 import WordPaginate from "./PaginateWordsFromCloud";
