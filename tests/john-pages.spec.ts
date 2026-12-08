@@ -57,10 +57,8 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
 
   // Testing landing page and viewing WordCloud page
   await customUserPage.getByAltText('Organization logo').click();
-  const recentColumn = customUserPage.locator('.col-md-5', {
-    has: customUserPage.getByRole('heading', { name: 'Recent Territories' })
-  });
-  const targetCard = recentColumn.locator('div.py-1', {
+  const recentColumn = customUserPage.getByRole('heading', { name: 'Recent Territories' });
+  const targetCard = recentColumn.locator('.mb-3', {
     hasText: 'Story 1'
   });
 

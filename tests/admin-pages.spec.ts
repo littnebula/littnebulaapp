@@ -30,10 +30,8 @@ test('test access to admin page', async ({ getUserPage }) => {
   ).toBeVisible({ timeout: 5000 });
   
   await adminPage.getByAltText('Organization logo').click();
-  const recentColumn = adminPage.locator('.col-md-5', {
-    has: adminPage.getByRole('heading', { name: 'Recent Territories' })
-  });
-  const targetCard = recentColumn.locator('div.py-1', {
+  const recentColumn = adminPage.getByRole('heading', { name: 'Recent Territories' });
+  const targetCard = recentColumn.locator('.mb-3', {
     hasText: 'Story 1'
   });
 
