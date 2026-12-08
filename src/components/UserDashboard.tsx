@@ -52,6 +52,18 @@ const UserDashboard = ({
               <h5>Organize a New Cluster</h5>
             </Link>
           </Col>)}
+          <Col xs="auto" className="ms-auto">
+            <Link
+              href='/addByFiles'
+              className="btn btn-primary btn-lg my-2"
+              style={{
+                backgroundColor: 'rgba(112, 37, 156, 0.76)',
+                border: '1px solid #c300ff',
+              }}
+            >
+            <h5>Govern My Nebula</h5>
+            </Link>
+          </Col>
         </Row>
         <hr/>
         <h2 className="px-2">

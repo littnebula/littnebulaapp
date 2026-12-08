@@ -6,13 +6,15 @@ const Footer = () => (
     <Container>
       <Row>
         <Col className="text-center">
+          Visit our Homepage:
+          <br />
+          <a href="https://littnebula.github.io/">LittNebula Organization</a>
+          <hr/>
           Department of Information and Computer Sciences
           <br />
           University of Hawaii
           <br />
           Honolulu, HI 96822
-          <br />
-          <a href="https://littnebula.github.io/">LittNebula Organization</a>
         </Col>
         <Col className="text-center">
           Contact us: 

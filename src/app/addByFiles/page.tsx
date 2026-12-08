@@ -16,7 +16,12 @@ const AddWordCloudsByFilepage = async () => {
   // console.log(session)
   return (
     <main>
-      <Container className='my-6 p-6' style={{marginTop: '50px', marginBottom: '50px'}}>
+      <Container className='my-4'>
+        <Card className='darkcard2 py-4'>
+          <h1 className="text-center">Nubes Tuas Forma, Astra Tua Fac</h1>
+        </Card>
+      </Container>
+      <Container className='my-6 p-6' style={{marginTop: '20px', marginBottom: '20px'}}>
         <Card 
         className='darkcard1 p-8'
         >
