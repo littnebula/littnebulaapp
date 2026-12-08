@@ -6,6 +6,8 @@ import { prisma } from './prisma';
 import { calculateCloudAnalytics, FillerWordsRef, generateWordCloudData, languageSet, WCGenData  } from './WordCloudActions';
 import { revalidatePath } from 'next/cache';
 import { ICON_DICTIONARY } from '@/components/DynamicIconDisplay';
+import { auth } from './auth';
+import { adminProtectedPage } from './page-protection';
 
 
 /**
@@ -724,4 +726,36 @@ export async function recordCollectionView(userId: number, collectionId: number)
       },
     });
   });
+}
+
+// Report function
+export async function addReportComment(formData: FormData) {
+  const session = await auth();
+
+  adminProtectedPage(
+    session as {
+      user: { email: string; id: string; name: string };
+    } | null,
+  );
+
+  const reportId = Number(formData.get('reportId'));
+  const comment = String(formData.get('comment') || '').trim();
+
+  if (!Number.isInteger(reportId) || reportId <= 0 || !comment) {
+    return;
+  }
+
+  if (!session?.user?.email) {
+    return;
+  }
+
+  await prisma.comment.create({
+    data: {
+      owner: session.user.email,
+      comment,
+      reportId,
+    },
+  });
+
+  revalidatePath('/admin');
 }
