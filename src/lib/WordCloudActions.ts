@@ -510,7 +510,7 @@ export function generateWordCloudData(sourceText: string, language: string, filt
     }
   }
   worddata.sort((a: Word, b: Word)=> b.value - a.value)
-  const totalcounter: number = words.length;
+  const totalcounter: number = worddata.reduce((sum, word) => sum + Math.abs(word.value), 0);
   // console.log(totalcounter);
   const newWCD: WCGenData = {
       wordcloud: worddata,

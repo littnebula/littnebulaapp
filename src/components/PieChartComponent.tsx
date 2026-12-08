@@ -85,8 +85,8 @@ export function generateCloudPieChartData(wcdata: WordCloud, analytics: WCAnalyt
         data:[analytics.cloudtotalvalue, remainderCount, analytics.ignoredvaluetotal],
         backgroundColor: [
           `hsla(${wcdata.displayColorHue}, ${wcdata.displayColorSat}%, ${wcdata.displayColorLit *0.9}%, 50%)`,
-          `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.2}% 60%)`,
-          `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat *0.5}% ${wcdata.displayColorLit *0.5}%)`,
+          `hsla(${wcdata.displayColorHue}, ${wcdata.displayColorSat *0.2}%, 60%, 50%)`,
+          `hsla(${wcdata.displayColorHue}, ${wcdata.displayColorSat *0.5}%, ${wcdata.displayColorLit *0.3}%, 50%)`,
         ],
         borderColor: [
           `hsl(${wcdata.displayColorHue} ${wcdata.displayColorSat}% ${wcdata.displayColorLit}%)`,
