@@ -241,12 +241,15 @@ const AddCollectionForm = ({ wc }: { wc: WordCloud[] }) => {
                       </button>
                     </Col>
                     <Col>
-                      <Link 
-                      className='btn btn-success float-end'
-                      href="/addByFiles"
-                      >
-                        Add Many Territories
-                      </Link>
+                      {isSubmitting ? (
+                        <button className="btn btn-success float-end" disabled>
+                          Add Many Territories
+                        </button>
+                      ) : (
+                        <Link className="btn btn-success float-end" href="/addByFiles">
+                          Add Many Territories
+                        </Link>
+                      )}
                     </Col>
                   </Row>
                 </Form.Group>
