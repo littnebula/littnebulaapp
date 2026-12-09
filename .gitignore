@@ -59,4 +59,4 @@ package-lock.json
 tests/playwright-auth-sessions/
 
 # development and demo datasets
-/config/class.demonstration.json
+config/class.demonstration.json
