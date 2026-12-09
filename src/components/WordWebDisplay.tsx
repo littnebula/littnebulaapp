@@ -42,6 +42,8 @@ export function generateWebData(wordclouds: WordCloud[], words: Word[][]): webda
             id: `${edgeid}`,
             source: `${key}/${wordconnections[key][i]}`,
             target: `${key}/${wordconnections[key][j]}`,
+            fill: '#868686', // Sets individual edge color (hex, rgb, or hsl)
+            size: 1, 
           })
           edgeid++;
         }

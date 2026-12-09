@@ -1,13 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Card, Col, Container, Row } from 'react-bootstrap';
 import { Wordcloud } from '@visx/wordcloud';
 import { Text } from '@visx/text';
 import { scaleLinear, scaleLog } from '@visx/scale';
 import { Word } from '@prisma/client';
-import { usePathname } from 'next/navigation';
-import { revalidatepage } from '@/lib/dbActions';
 
 const fixedRotate = () => 0;
 
@@ -41,33 +39,53 @@ const WordCloudVisualizer = ({
 }) => {
   const [viewseed, setViewseed] = useState<number>(seed);
   const [viewsize, setViewsize] = useState<number>(sizing);
-  const values = FormattedWordCloudData.map((w) => w.value);
-  const min = values.length ? Math.max(1, Math.min(...values)) : 1;
-  const max = values.length ? Math.max(min, Math.max(...values)) : 1;
 
-  const minSize = 24 * viewsize;
-  const maxSize = 72 * viewsize;
+  // Create a primitive string key from the array's core values
+  const wordsSignature = FormattedWordCloudData.map(
+    (w) => `${w.id}:${w.text}:${w.value}`
+  ).join('|');
 
-  const fontScale = scaleLog({
-    domain: [min, max],
-    range: [minSize, maxSize],
-  });
+  // Keep the exact same array reference unless the signature changes
+  const stableWords = useMemo(
+    () => FormattedWordCloudData,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [wordsSignature]
+  );
 
-  const colorScale = scaleLinear<string>({
-    domain: [minSize, maxSize],
-    range: [color, '#ffffff'],
-    clamp: true,
-  });
+  // 2. Memoize scales and fontSize callback
+  const { minSize, fontScale, colorScale } = useMemo(() => {
+    const values = stableWords.map((w) => w.value);
+    const min = values.length ? Math.max(1, Math.min(...values)) : 1;
+    const max = values.length ? Math.max(min, Math.max(...values)) : 1;
 
-  // revalidating to prevent cloud reshuffle on comments and bookmarks
-  const currentPath = usePathname();
-  useEffect(() => {
-    revalidatepage(currentPath);
-  }, [currentPath]);
+    const computedMin = 24 * viewsize;
+    const computedMax = 72 * viewsize;
+
+    return {
+      minSize: computedMin,
+      fontScale: scaleLog({
+        domain: [min, max],
+        range: [computedMin, computedMax],
+      }),
+      colorScale: scaleLinear<string>({
+        domain: [computedMin, computedMax],
+        range: [color, '#ffffff'],
+        clamp: true,
+      }),
+    };
+  }, [stableWords, viewsize, color]);
+
+  const getFontSize = useCallback(
+    (datum: Word) => fontScale(Math.max(1, datum.value)),
+    [fontScale]
+  );
+
+  // 3. Memoize the seeded PRNG so it only resets when viewseed changes
+  const randomGenerator = useMemo(() => createSeededRandom(viewseed), [viewseed]);
 
   return (
     <Container>
-      <Card className='darkcard2'>
+      <Card className="darkcard2">
         <Container
           style={{
             width: `${viewWidth}px`,
@@ -78,19 +96,18 @@ const WordCloudVisualizer = ({
             justifyContent: 'center',
           }}
         >
-          {FormattedWordCloudData.length > 0 && (
+          {stableWords.length > 0 && (
             <Wordcloud
-              //key={cloudKey}
-              words={FormattedWordCloudData}
+              words={stableWords}
               width={viewWidth * 0.9}
               height={viewHeight * 0.9}
-              fontSize={(datum) => fontScale(Math.max(1, datum.value))}
+              fontSize={getFontSize}
               fontWeight="normal"
               font="Arial"
               padding={4}
               spiral="archimedean"
               rotate={fixedRotate}
-              random={createSeededRandom(viewseed)}
+              random={randomGenerator}
             >
               {(cloudWords) =>
                 cloudWords.map((word) => {
@@ -108,68 +125,69 @@ const WordCloudVisualizer = ({
                     >
                       {w.text}
                     </Text>
-                  )
+                  );
+
                   if (disablelinks) {
                     return wordtext;
-                  } else {
-                    return(
-                      <a
-                        key={w.text}
-                        href={`https://google.com/search?q=${encodeURIComponent(
-                          w.annotation?.trim() ? w.annotation : `definition of ${w.text?.toLowerCase()}`
-                        )}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{ cursor: 'pointer', textDecoration: 'none' }}
-                      >
-                        {wordtext}
-                      </a>
-                    )
                   }
+
+                  return (
+                    <a
+                      key={w.text}
+                      href={`https://google.com/search?q=${encodeURIComponent(
+                        w.annotation?.trim()
+                          ? w.annotation
+                          : `definition of ${w.text?.toLowerCase()}`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ cursor: 'pointer', textDecoration: 'none' }}
+                    >
+                      {wordtext}
+                    </a>
+                  );
                 })
               }
             </Wordcloud>
           )}
         </Container>
-        <Container>
-          {editable && (
-            <Row className='justify-content-start'>
+
+        {editable && (
+          <Container>
+            <Row className="justify-content-start">
               <Col xs="auto">
-                <label 
-                  htmlFor="my-slider" 
-                  style={{minWidth: '90px'}}
-                  >Seed: {viewseed}</label>
+                <label htmlFor="seed-slider" style={{ minWidth: '90px' }}>
+                  Seed: {viewseed}
+                </label>
                 <input
-                  id="my-slider"
+                  id="seed-slider"
                   type="range"
                   min={0}
                   max={100}
                   step={1}
                   value={viewseed}
                   onChange={(e) => setViewseed(Number(e.target.value))}
-                  style={{accentColor: color, backgroundColor: '#0000'}}
+                  style={{ accentColor: color, backgroundColor: '#0000' }}
                 />
               </Col>
               <Col>
-                <label 
-                  htmlFor="my-slider" 
-                  style={{minWidth: '90px'}}
-                  >Scale: {viewsize}</label>
+                <label htmlFor="scale-slider" style={{ minWidth: '90px' }}>
+                  Scale: {viewsize}
+                </label>
                 <input
-                  id="my-slider"
+                  id="scale-slider"
                   type="range"
                   min={0.1}
                   max={5.0}
                   step={0.01}
                   value={viewsize}
                   onChange={(e) => setViewsize(Number(e.target.value))}
-                  style={{accentColor: color, backgroundColor: '#0000'}}
+                  style={{ accentColor: color, backgroundColor: '#0000' }}
                 />
               </Col>
             </Row>
-          )}
-          
-        </Container>
+          </Container>
+        )}
       </Card>
     </Container>
   );
