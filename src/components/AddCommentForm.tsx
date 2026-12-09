@@ -23,6 +23,7 @@ interface CommentFormValues {
 const AddCommentForm = ({ wcid, collid }: { wcid?: number; collid?: number }) => {
   const { data: session, status } = useSession();
   const currentUser = session?.user?.email || '';
+  const currentUserId = +(session?.user?.id || '');
   const pathname = usePathname();
 
   const {
@@ -34,7 +35,7 @@ const AddCommentForm = ({ wcid, collid }: { wcid?: number; collid?: number }) =>
     resolver: yupResolver(AddCommentSchema),
     defaultValues: {
       comment: '',
-      userId: +(session?.user?.id || ''),
+      userId: currentUserId,
       owner: currentUser,
       wordcloudId: wcid ?? null,
       collectionId: collid ?? null,
@@ -45,10 +46,11 @@ const AddCommentForm = ({ wcid, collid }: { wcid?: number; collid?: number }) =>
     reset({
       comment: '',
       owner: currentUser,
+      userId: currentUserId,
       wordcloudId: wcid ?? null,
       collectionId: collid ?? null,
     });
-  }, [currentUser, wcid, collid, reset]);
+  }, [currentUser, currentUserId, wcid, collid, reset]);
 
   if (status === 'loading') {
     return <LoadingSpinner />;

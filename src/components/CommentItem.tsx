@@ -10,7 +10,7 @@ const CommentItem = ({ comment }: { comment: Comment }) => (
     <p>{comment.comment}</p>
     <p className="fw-lighter">
       <Link
-            href={`/user`}
+            href={`/user/${comment.userId}`}
             className="text-info text-decoration-none position-relative z-2 text-light"
           >
             {truncateString(comment.owner, 16)}
