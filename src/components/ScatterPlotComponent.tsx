@@ -5,6 +5,7 @@ import {
   LinearScale,
   PointElement,
   LineElement,
+  LineController,
   Tooltip,
   Legend,
   ChartData,
@@ -12,7 +13,7 @@ import {
 } from 'chart.js';
 import { Scatter } from 'react-chartjs-2';
 
-ChartJS.register(LinearScale, PointElement, LineElement, Tooltip, Legend);
+ChartJS.register(LinearScale, PointElement, LineElement, LineController,  Tooltip, Legend);
 
 export interface DataPoint {
   x: number;
