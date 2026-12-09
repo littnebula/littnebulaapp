@@ -6,10 +6,11 @@ import * as config from '../config/class.demonstration.json';
 
 async function main() {
   console.log('Seeding the database');
-  const password = await hash('changeme', 10);
+  // const password = await hash('changeme', 10);
 
   for (const account of config.defaultAccounts) {
     const role = (account.role as Role) || Role.USER;
+    const password = await hash(account.password, 10);
     console.log(`  Creating user: ${account.email} with role: ${role}`);
     await prisma.user.upsert({
       where: { email: account.email },
