@@ -175,8 +175,8 @@ export async function uploadNewWordCloudFromFiles(data: {
         tags: wc.tags.slice(0, 300).split(' ').filter((str) => str.trim().length > 0),
         visibility: vis,
         displayColorHue: Math.floor(Math.random() * 360),
-        displayColorSat: Math.floor(Math.random() * 21 + 80),
-        displayColorLit: Math.floor(Math.random() * 21 + 50),
+        displayColorSat: Math.floor(Math.random() * 80 + 20),
+        displayColorLit: Math.floor(Math.random() * 30 + 50),
         displayIcon: iconnames[Math.floor(Math.random() * iconnames.length)],
         owner: owner,
         creatorId: creatorId,
@@ -456,12 +456,14 @@ export async function addComment({
   comment, 
   wordcloudId, 
   collectionId,
-  owner
+  owner,
+  userId,
   }: { 
     comment: string, 
     wordcloudId?: number, 
     collectionId?: number,
-    owner: string 
+    owner: string,
+    userId: number
   }) {
   await prisma.comment.create({
     data: {
@@ -469,6 +471,7 @@ export async function addComment({
       wordcloudId,
       collectionId,
       owner,
+      userId
     },
   });
 
@@ -743,13 +746,14 @@ export async function addReportComment(formData: FormData) {
     return;
   }
 
-  if (!session?.user?.email) {
+  if (!session?.user?.email || !session?.user?.id) {
     return;
   }
 
   await prisma.comment.create({
     data: {
       owner: session.user.email,
+      userId: +session.user.id,
       comment,
       reportId,
     },
