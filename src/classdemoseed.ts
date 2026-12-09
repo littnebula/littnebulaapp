@@ -31,7 +31,7 @@ async function main() {
     wordcloud.displayColorSat = Math.floor(Math.random() * 60 + 40)
     wordcloud.displayColorLit = Math.floor(Math.random() * 30 + 50)
     wordcloud.displayIcon = iconnames[Math.floor(Math.random() * iconnames.length)]
-    await addNewWordCloud(wordcloud);
+    await addNewWordCloud(wordcloud, false);
   }
   // for (const cluster of config.ClusterData) {
   //   console.log(`  Creating Cluster: ${cluster.title} owned by: ${cluster.owner}`);

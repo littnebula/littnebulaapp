@@ -73,7 +73,7 @@ export async function addNewWordCloud(wc: {
   owner: string;
   creatorId: number;
   filterstyle: string;
-  }) {
+  }, redir: boolean = true) {
   // console.log(`new cloud data: ${JSON.stringify(wc, null, 2)}`);
   const wordCloudGenResult: WCGenData = generateWordCloudData(wc.sourceText, wc.language, wc.filterstyle)
   const wordsToBeAdded: Prisma.WordCreateWithoutWordcloudInput[] = []
@@ -116,7 +116,7 @@ export async function addNewWordCloud(wc: {
   const newWC = await prisma.wordCloud.create({
     data: wcdata
   });
-  redirect(`/examine/${newWC.id}`);
+  if (redir) { redirect(`/examine/${newWC.id}`) }
 }
 
 export async function uploadNewWordCloudFromFiles(data: { 
