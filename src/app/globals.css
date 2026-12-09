@@ -132,6 +132,31 @@ select.custom-select-dark option {
   padding: 1rem 2rem;
 }
 
+.hover-tooltip-box {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+  width: max-content;        /* Shrinks to fit short text */
+  max-width: 240px;          /* Caps width and forces wrapping for long text */
+  white-space: normal;       /* Allows text to wrap onto multiple lines */
+  text-align: left;          /* Keeps wrapped lines aligned cleanly */
+  line-height: 1.4; 
+  z-index: 1080;
+  font-size: 1.2rem;
+  transition: opacity 0.2s ease-in-out;
+}
+
+.hover-tooltip-trigger:hover .hover-tooltip-box {
+  opacity: 1;
+  visibility: visible;
+}
+
+.hover-tooltip-arrow {
+  border: 5px solid transparent;
+  border-top-color: #212529; /* Matches Bootstrap's .bg-dark */
+}
+
 .gradient-footer {
   background: linear-gradient(180deg, #000000dc, #00000076);
   border-top: 2px solide #ffffff;

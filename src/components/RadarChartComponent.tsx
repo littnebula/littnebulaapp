@@ -25,6 +25,17 @@ ChartJS.register(
   Legend
 );
 
+const labelDescriptions: Record<string, string> = {
+  Focus: "The Degree of disparity between the Frequencies of Words in the Cloud",
+  Variety: "The Ratio of the Unqiue Words count to the Total Word count",
+  Complexity: "The Adjusted Average of Word character lengths compared to a threshold",
+  Mass: "The Total Source text Word count compared to exponential thresholds",
+  Sampling: "The Ratio of the Word count in the Cloud to the Total Word count"
+  // Add your other radar axis labels here
+};
+
+
+
 export default function RadarChart({
   data,
   showlegend = true,
@@ -52,21 +63,22 @@ export default function RadarChart({
       },
       tooltip: {
         enabled: showtooltip,
-        padding: 14, // Use a number for all sides, or { top: 12, bottom: 12, left: 16, right: 16 }
-        titleFont: {
-          size: 16,
-          weight: "bold",
-        },
-        titleMarginBottom: 8, // Space between title and data rows
-        bodyFont: {
-          size: 15,
-        },
-        bodySpacing: 6, // Vertical space between multiple datasets in the tooltip
+        padding: 14,
+        titleFont: { size: 16, weight: "bold" },
+        titleMarginBottom: 8,
+        bodyFont: { size: 15 },
+        bodySpacing: 6,
         boxWidth: 14,
         boxHeight: 14,
-        boxPadding: 6, // Space between the color square and text
+        boxPadding: 6,
         cornerRadius: 8,
         caretSize: 8,
+        callbacks: {
+          afterTitle: (items) => {
+            const label = items[0]?.label ?? "";
+            return labelDescriptions[label] ?? "";
+          },
+        },
       },
     },
     scales: {

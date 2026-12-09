@@ -29,9 +29,9 @@ const AnalyzerMainComponent = ({
   }) => {
   const mergeWCBuffer: WordCloud = {
     id: -1,
-    displayColorHue: 0,
-    displayColorSat: 0,
-    displayColorLit: 0,
+    displayColorHue: collData.displayColorHue,
+    displayColorSat: collData.displayColorSat,
+    displayColorLit: collData.displayColorLit,
     displayCount: 0,
     sourceTotal: 0,
     randomseed: 0,
@@ -47,15 +47,9 @@ const AnalyzerMainComponent = ({
   wordclouds.forEach(wc => {
     mergeWCBuffer.displayCount += wc.displayCount;
     mergeWCBuffer.sourceTotal += wc.sourceTotal;
-    mergeWCBuffer.displayColorHue += wc.displayColorHue;
-    mergeWCBuffer.displayColorSat += wc.displayColorSat;
-    mergeWCBuffer.displayColorLit += wc.displayColorLit;
     mergeWCBuffer.randomseed += wc.randomseed;
   });
   mergeWCBuffer.displayCount = Math.ceil(mergeWCBuffer.displayCount /wordclouds.length);
-  mergeWCBuffer.displayColorHue /= wordclouds.length;
-  mergeWCBuffer.displayColorSat /= wordclouds.length;
-  mergeWCBuffer.displayColorLit /= wordclouds.length;
   mergeWCBuffer.randomseed /= wordclouds.length;
   const allwordSet: Word[] = structuredClone(words[0]);
   for (let i = 1; i < words.length; i++) {
