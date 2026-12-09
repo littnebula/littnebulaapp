@@ -46,13 +46,12 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
   // testing valid inputs
   await customUserPage.locator('#sourcetextinput').fill('Some Sample Source Text Input');
   await customUserPage.locator('#biblioinput').fill('Demo Bibliography');
-  await customUserPage.locator('#titleinput').fill('Production Cluster A');
+  await customUserPage.locator('#titleinput').fill('Production Territory A');
   await customUserPage.locator('#tagsinput').fill('Unit Testing');
   await customUserPage.locator('#descriptinput').fill('Sample Description');
   await customUserPage.getByRole('button', { name: 'Add Territory' }).click(); 
-  const swalModal = customUserPage.locator('.swal-modal');
-  await expect(swalModal).toBeVisible();
-  await expect(swalModal.locator('.swal-title')).toHaveText('Success');
+  const examinepage = customUserPage.getByRole('heading', { name: 'Production Territory A' });
+  await expect(examinepage).toBeVisible({ timeout: 5000 });
 
 
   // Testing landing page and viewing WordCloud page
