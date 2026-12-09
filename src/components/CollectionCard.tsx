@@ -1,38 +1,11 @@
 import { Card } from 'react-bootstrap';
 import Link from 'next/link';
 import DynamicIcon from '@/components/DynamicIconDisplay';
-import { Collection, WordCloud } from '@prisma/client';
+import { Collection } from '@prisma/client';
 import { truncateString } from '@/lib/WordCloudActions';
 
-type Props = {
-  id: number;
-  title: string;
-  description: string;
-  owner: string;
-  // views: number;
-  // bookmarks: number;
-  // language: string;
-  // tags: string[];
-  displayColorHue: number;
-  displayColorSat: number;
-  displayColorLit: number;
-  displayIcon: string;
-  // wordclouds: WordCloud[];
-};
 
-function stringToHslColor(
-  seed: string,
-  saturation: number = 70,
-  lightness: number = 40
-): string {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++) {
-    hash = seed.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const hue = Math.abs(hash) % 360;
 
-  return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
-}
 
 const CollectionCard = ({coll}: {coll: Collection}) => {
   // const iconColor = `hsl(${displayColorHue}, ${displayColorSat}%, ${displayColorLit}%)`;
@@ -51,7 +24,7 @@ const CollectionCard = ({coll}: {coll: Collection}) => {
     >
       <Link
         href={`/analyze/${coll.id}`}
-        className="text-decoration-none text-reset"
+        className="text-decoration-none text-reset stretched-link"
       >
         <div className="card-body">
           <div className="d-flex justify-content-between align-items-start mb-1">

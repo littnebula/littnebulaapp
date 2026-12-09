@@ -113,9 +113,10 @@ export async function addNewWordCloud(wc: {
     creatorId: wc.creatorId,
   }
   // console.log(wcdata);
-  await prisma.wordCloud.create({
+  const newWC = await prisma.wordCloud.create({
     data: wcdata
   });
+  redirect(`/examine/${newWC.id}`);
 }
 
 export async function uploadNewWordCloudFromFiles(data: { 
@@ -270,6 +271,7 @@ export async function editWordCloud(wc: {
     },
   });
   await updateWordCloudAnalytics(wc.id);
+  redirect(`/examine/${wc.id}`);
 }
 
 // update analytics calculation when wordlcoud is updated and created

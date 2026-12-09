@@ -87,16 +87,16 @@ const UserDashboard = ({
           <Col className="justify-content-center">
             <TabContent>
               <TabPane eventKey="owned">
-                <PaginateSpaces wordclouds={ownedwc} collections={ownedcoll} topTravelBar={false} />
+                <PaginateSpaces wordclouds={ownedwc} collections={ownedcoll} bottomTravelBar={false} />
               </TabPane>
               <TabPane eventKey="bookmarked">
-                <PaginateSpaces wordclouds={bookmarkedwc} collections={bookmarkedcoll} topTravelBar={false} />
+                <PaginateSpaces wordclouds={bookmarkedwc} collections={bookmarkedcoll} bottomTravelBar={false} />
               </TabPane>
               <TabPane eventKey="recent">
-                <PaginateSpaces wordclouds={recentwc} collections={recentcoll} topTravelBar={false} />
+                <PaginateSpaces wordclouds={recentwc} collections={recentcoll} bottomTravelBar={false} />
               </TabPane>
               <TabPane eventKey="shared">
-                <PaginateSpaces wordclouds={sharedwc} collections={sharedcoll} topTravelBar={false} />
+                <PaginateSpaces wordclouds={sharedwc} collections={sharedcoll} bottomTravelBar={false} />
               </TabPane>
             </TabContent>
           </Col>

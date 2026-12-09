@@ -29,6 +29,7 @@ interface CollectionFormValues {
 const AddCollectionForm = ({ wc }: { wc: WordCloud[] }) => {
   const [wcIds, setWCIds] = useState<number[]>([]);
   const [selectedIcon, setSelectedIcon] = useState('cloudy');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { data: session, status } = useSession();
 
   const currentUser = session?.user?.email || '';
@@ -83,12 +84,21 @@ const AddCollectionForm = ({ wc }: { wc: WordCloud[] }) => {
   }));
 
   const onSubmit = async (data: CollectionFormValues) => {
-    await createCollection({
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+    try {
+      await createCollection({
       ...data,
-    });
-    await swal('Success', 'Your item has been added', 'success', {
-      timer: 2000,
-    });
+      });
+      await swal('Success', 'Your Cluster has been made', 'success', {
+        timer: 2000,
+      });
+    } catch (error) {
+      console.error("Error Organizing Territories into Clusters:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleReset = () => {
@@ -213,14 +223,18 @@ const AddCollectionForm = ({ wc }: { wc: WordCloud[] }) => {
                 <Form.Group className="form-group">
                   <Row className="pt-3">
                     <Col xs='auto'>
-                      <button type="submit" className="btn btn-primary">
-                        Form Cluster
+                      <button 
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="btn btn-primary">
+                        {isSubmitting ? "Forming Cluster..." : "Form Cluster"}
                       </button>
                     </Col>
                     <Col>
                       <button
                         type="button"
                         onClick={() => handleReset()}
+                        disabled={isSubmitting}
                         className="btn btn-warning float-right"
                       >
                         Reset

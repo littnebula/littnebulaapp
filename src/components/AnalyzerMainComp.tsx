@@ -154,17 +154,23 @@ const AnalyzerMainComponent = ({
               </TabPane>
               <TabPane eventKey="split">
                 <Row>
-                  <Col>
-                    <PieChart data={generateClusterPieChartData(wordclouds)} />
-                  </Col>
-                  
+                  <h2 className="text-center">Territory Source Text Totals</h2>
                 </Row>
                 <Row>
-                  <Col>
+                  <Col style={{height:'360px'}}>
+                    <PieChart data={generateClusterPieChartData(wordclouds)} />
+                  </Col>
+                </Row>
+                <hr/>
+                <Row>
+                  <h2 className="text-center">Territory Compiled Astrus</h2>
+                </Row>
+                <Row>
+                  <Col style={{height:'500px'}}>
                     <RadarChart data={mergedradardata} />
                   </Col>
-                  
                 </Row>
+                <hr/>
                 {wordclouds.map((wc, idx) => (
                   <Row key={wc.id} className="py-1 justify-content-center">
                     <WordCloudAnalyzedCard 
