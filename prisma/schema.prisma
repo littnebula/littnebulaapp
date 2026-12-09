@@ -61,6 +61,7 @@ model User {
 
   submittedReports Report[] @relation("SubmittedReports")
   receivedReports  Report[] @relation("ReceivedReports")
+  commentsMade     Comment[]
 }
 
 model Word {
@@ -227,6 +228,8 @@ model DatasetWordClouds {
 model Comment {
   id          Int       @id @default(autoincrement())
 	owner       String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      Int
 	comment     String
 	timestamp   DateTime  @default(now())
   wordcloud   WordCloud? @relation(fields: [wordcloudId], references: [id], onDelete: Cascade)
