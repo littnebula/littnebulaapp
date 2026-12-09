@@ -82,6 +82,7 @@ export const AddCommentSchema = Yup.object({
     .nullable()
     .optional(),
   owner: Yup.string().required(),
+  userId: Yup.number().required(),
 })
 
 export const CreateCollectionSchema = Yup.object({

@@ -13,6 +13,7 @@ import Link from 'next/link';
 
 interface CommentFormValues {
   comment: string;
+  userId: number;
   wordcloudId?: number | null;
   collectionId?: number | null;
   reportId?: number | null;
@@ -33,6 +34,7 @@ const AddCommentForm = ({ wcid, collid }: { wcid?: number; collid?: number }) =>
     resolver: yupResolver(AddCommentSchema),
     defaultValues: {
       comment: '',
+      userId: +(session?.user?.id || ''),
       owner: currentUser,
       wordcloudId: wcid ?? null,
       collectionId: collid ?? null,
@@ -68,6 +70,7 @@ const AddCommentForm = ({ wcid, collid }: { wcid?: number; collid?: number }) =>
     await addComment({
       comment: data.comment,
       owner: data.owner,
+      userId: data.userId,
       wordcloudId: data.wordcloudId ?? undefined,
       collectionId: data.collectionId ?? undefined,
     });
