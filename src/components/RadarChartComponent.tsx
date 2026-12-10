@@ -130,6 +130,17 @@ export default function RadarChart({
 }
 
 export function generateRadarChartData(wc: WordCloud, analytics: WCAnalytics | CloudAnalytics) {
+  return {
+    label: wc.title,
+    data: getRawTraitsData(wc, analytics),
+    backgroundColor: `hsla(${wc.displayColorHue}, ${wc.displayColorSat}%, ${wc.displayColorLit *0.7}%, 60%)`,
+    borderColor: `hsl(${wc.displayColorHue} ${wc.displayColorSat}% ${wc.displayColorLit}%)`,
+    pointBackgroundColor: `hsl(${wc.displayColorHue} ${wc.displayColorSat}% ${wc.displayColorLit}%)`,
+    borderWidth: 1.5,
+  }
+}
+
+export function getRawTraitsData(wc: WordCloud, analytics: WCAnalytics | CloudAnalytics): number[] {
   // console.log(analytics)
   const massThresholds: number[] = [200, 700, 1600, 2800, 5000, 7000]
   const traitsData: number[] = []
@@ -149,14 +160,6 @@ export function generateRadarChartData(wc: WordCloud, analytics: WCAnalytics | C
   traitsData.push(massTracker);
   // Sampling: percentage of words in cloud out of total; 0 < 1%, 5 >= 30%
   traitsData.push(clamp(inverseLerp(1, 30, analytics.cloudvaluepercent)) *5.0)
-
-  return {
-    label: wc.title,
-    data: traitsData,
-    backgroundColor: `hsla(${wc.displayColorHue}, ${wc.displayColorSat}%, ${wc.displayColorLit *0.7}%, 60%)`,
-    borderColor: `hsl(${wc.displayColorHue} ${wc.displayColorSat}% ${wc.displayColorLit}%)`,
-    pointBackgroundColor: `hsl(${wc.displayColorHue} ${wc.displayColorSat}% ${wc.displayColorLit}%)`,
-    borderWidth: 1.5,
-  }
+  return traitsData;
 }
 

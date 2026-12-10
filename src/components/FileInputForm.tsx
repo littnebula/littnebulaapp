@@ -4,6 +4,7 @@ import { useState, ChangeEvent, useRef } from "react";
 import { FileText} from "lucide-react";
 import { Container, Col, Row } from "react-bootstrap";
 import { uploadNewWordCloudFromFiles } from "@/lib/dbActions";
+import swal from 'sweetalert';
 import Form from 'react-bootstrap/Form';
 
 export default function MultiTxtUploader({userId, userEmail}: {userId: number, userEmail: string}) {
@@ -47,15 +48,16 @@ export default function MultiTxtUploader({userId, userEmail}: {userId: number, u
 
   // Replace this body with your Server Action, fetch call, or custom logic
   async function processFiles(names: string[], contents: string[]) {
+    let resultmessage: string = ''
     // console.log("Names:", names);
     // console.log("Contents:", contents);
     // empty input handling
-    if (colltitle.trim().length == 0) { setcolltitle('New Cluster') }
-    if (colldesc.trim().length == 0) { setcolldesc('New Cluster Description') }
-    if (colltrends.trim().length == 0) { setcolltrends('CLUSTER') }
-
+    if (colltitle.trim().length === 0) { setcolltitle('New Cluster') }
+    if (colldesc.trim().length === 0) { setcolldesc('New Cluster Description') }
+    if (colltrends.trim().length === 0) { setcolltrends('CLUSTER') }
+    
     if (clusterTog && names.length > 1) {
-      await uploadNewWordCloudFromFiles(fileParser(names, contents), 
+      resultmessage = await uploadNewWordCloudFromFiles(fileParser(names, contents), 
       userEmail, 
       userId,
       {
@@ -65,9 +67,11 @@ export default function MultiTxtUploader({userId, userEmail}: {userId: number, u
         trends: colltrends
       })
     } else {
-      await uploadNewWordCloudFromFiles(fileParser(names, contents), userEmail, userId)
+      resultmessage = await uploadNewWordCloudFromFiles(fileParser(names, contents), userEmail, userId)
     }
-    
+    await swal('Results', resultmessage, 'success', {
+      timer: 2000,
+    });
   }
 
   const handleSubmit = async () => {

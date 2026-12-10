@@ -137,7 +137,7 @@ export async function uploadNewWordCloudFromFiles(data: {
     visib: string,
     trends: string,
   },
-  ) {
+  ): Promise<string> {
   const iconnames: string[] = Object.keys(ICON_DICTIONARY)
   const createOperations = data.flatMap((wc) => {
     const wordCloudGenResult: WCGenData = generateWordCloudData(wc.src, wc.lang, wc.filter);
@@ -216,7 +216,12 @@ export async function uploadNewWordCloudFromFiles(data: {
       }
     });
   }
-  
+
+  const resultMessage: string = `${createdWordClouds.length} / ${data.length} Territories Successfully Created.`
+  if (colldata && createdWordClouds.length > 1) {
+    return resultMessage + '\nNew Cluster Organized.'
+  }
+  return resultMessage
 }
 
 export async function editWordCloud(wc: { 
@@ -610,12 +615,10 @@ export async function editCollection(coll: {
   title: string;
   description: string;
   visibility: string;
-
   trendingWords: string;
   displayColorHue: number;
   displayColorSat: number;
   displayColorLit: number;
-
   displayIcon: string;
   }) {
   // console.log(`given cloud data: ${JSON.stringify(coll, null, 2)}`);
