@@ -22,28 +22,28 @@ test('searches for users', async ({ getUserPage }) => {
   ).toBeVisible();
 
   await expect(
-    page.getByRole('heading', { name: 'Public Word Clouds' })
+    page.getByRole('heading', { name: 'Public Territories' })
   ).toBeHidden();
 });
 
-test('searches for public Word Clouds', async ({ getUserPage }) => {
+test('searches for public Territories', async ({ getUserPage }) => {
   const page = await getUserPage('john@foo.com', 'changeme');
 
   await page.goto('/search');
 
-  await page.getByText('Word Clouds', { exact: true }).click();
+  await page.getByText('Territories', { exact: true }).click();
   await page.getByRole('button', { name: 'Search' }).click();
 
   await expect(page).toHaveURL(/submitted=true/);
 
   await expect(
-    page.getByRole('heading', { name: 'Public Word Clouds' })
+    page.getByRole('heading', { name: 'Public Territories' })
   ).toBeVisible();
 
   await expect(page.locator('.card').first()).toBeVisible();
 });
 
-test('filters Word Clouds by tag', async ({ getUserPage }) => {
+test('filters Territories by tag', async ({ getUserPage }) => {
   const page = await getUserPage('john@foo.com', 'changeme');
 
   await page.goto('/search');
