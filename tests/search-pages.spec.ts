@@ -55,28 +55,28 @@ test('filters Word Clouds by tag', async ({ getUserPage }) => {
   const firstTag = await tagSelect.locator('option').nth(1).getAttribute('value');
 
   if (!firstTag) {
-    throw new Error('No Word Cloud tags are available');
+    throw new Error('No Territory tags are available');
   }
 
   await tagSelect.selectOption(firstTag);
-  await page.getByText('Word Clouds', { exact: true }).click();
+  await page.getByText('Territories', { exact: true }).click();
   await page.getByRole('button', { name: 'Search' }).click();
 
   await expect(page).toHaveURL(/submitted=true/);
 
   await expect(
-    page.getByRole('heading', { name: 'Public Word Clouds' })
+    page.getByRole('heading', { name: 'Public Territories' })
   ).toBeVisible();
 
   await expect(page.locator('.card').first()).toBeVisible();
 });
 
-test('sorts Word Clouds using the available options', async ({ getUserPage }) => {
+test('sorts Territories using the available options', async ({ getUserPage }) => {
   const page = await getUserPage('john@foo.com', 'changeme');
 
   await page.goto('/search');
 
-  await page.getByText('Word Clouds', { exact: true }).click();
+  await page.getByText('Territories', { exact: true }).click();
 
   const sortOptions = ['recent', 'popular', 'views'];
 
@@ -87,7 +87,7 @@ test('sorts Word Clouds using the available options', async ({ getUserPage }) =>
     await expect(page).toHaveURL(new RegExp(`sort=${option}`));
 
     await expect(
-      page.getByRole('heading', { name: 'Public Word Clouds' })
+      page.getByRole('heading', { name: 'Public Territories' })
     ).toBeVisible();
   }
 });
@@ -104,5 +104,5 @@ test('shows messages when no search results are found', async ({ getUserPage }) 
 
   await expect(page.getByText('No users found.')).toBeVisible();
 
-  await expect(page.getByText('No public word clouds found.')).toBeVisible();
+  await expect(page.getByText('No public Territories found.')).toBeVisible();
 });

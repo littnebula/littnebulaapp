@@ -344,7 +344,7 @@ const Search = async ({
         {submitted &&
           (searchType === 'all' || searchType === 'wordclouds') && (
             <>
-              <h3 className="mt-4">Public Word Clouds</h3>
+              <h3 className="mt-4">Public Territories</h3>
 
               {filteredWordClouds.length > 0 ? (
                 <Row>
