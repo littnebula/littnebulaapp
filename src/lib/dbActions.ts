@@ -788,7 +788,24 @@ export async function submitContentReport(formData: FormData) {
     };
   }
 
-  const wordcloudId = Number(formData.get('wordcloudId'));
+  const hasWordcloudId = formData.has('wordcloudId');
+  const hasCollectionId = formData.has('collectionId');
+
+  if (hasWordcloudId === hasCollectionId) {
+    return {
+      success: false,
+      message: 'Invalid report target.',
+    };
+  }
+
+  const wordcloudId = hasWordcloudId
+    ? Number(formData.get('wordcloudId'))
+    : undefined;
+
+  const collectionId = hasCollectionId
+    ? Number(formData.get('collectionId'))
+    : undefined;
+
   const reason = String(formData.get('reason') || '').trim();
   const comment = String(formData.get('comment') || '').trim();
 
@@ -800,10 +817,12 @@ export async function submitContentReport(formData: FormData) {
     'Other',
   ];
 
-  if (!Number.isInteger(wordcloudId) || wordcloudId <= 0) {
+  const contentId = wordcloudId ?? collectionId;
+
+  if (!Number.isInteger(contentId) || contentId! <= 0) {
     return {
       success: false,
-      message: 'Invalid Territory.',
+      message: 'Invalid report target.',
     };
   }
 
@@ -821,35 +840,73 @@ export async function submitContentReport(formData: FormData) {
     };
   }
 
-  const wordcloud = await prisma.wordCloud.findUnique({
-    where: { id: wordcloudId },
-    select: { id: true, creatorId: true },
-  });
+  let ownerId: number;
 
-  if (!wordcloud) {
-    return {
-      success: false,
-      message: 'Territory not found.',
-    };
+  if (wordcloudId !== undefined) {
+    const wordcloud = await prisma.wordCloud.findUnique({
+      where: { id: wordcloudId },
+      select: { id: true, creatorId: true },
+    });
+
+    if (!wordcloud) {
+      return {
+        success: false,
+        message: 'Territory not found.',
+      };
+    }
+
+    if (wordcloud.creatorId === Number(session.user.id)) {
+      return {
+        success: false,
+        message: 'You cannot report your own Territory.',
+      };
+    }
+
+    ownerId = wordcloud.creatorId;
+
+    await prisma.report.create({
+      data: {
+        wordcloudId,
+        userId: ownerId,
+        reporterId: Number(session.user.id),
+        context: 'Territory report',
+        reason,
+        comment,
+      },
+    });
+  } else {
+    const collection = await prisma.collection.findUnique({
+      where: { id: collectionId! },
+      select: { id: true, userId: true },
+    });
+
+    if (!collection) {
+      return {
+        success: false,
+        message: 'Collection not found.',
+      };
+    }
+
+    if (collection.userId === Number(session.user.id)) {
+      return {
+        success: false,
+        message: 'You cannot report your own Collection.',
+      };
+    }
+
+    ownerId = collection.userId;
+
+    await prisma.report.create({
+      data: {
+        collectionId,
+        userId: ownerId,
+        reporterId: Number(session.user.id),
+        context: 'Collection report',
+        reason,
+        comment,
+      },
+    });
   }
-
-  if (wordcloud.creatorId === Number(session.user.id)) {
-    return {
-      success: false,
-      message: 'You cannot report your own Territory.',
-    };
-  }
-
-  await prisma.report.create({
-    data: {
-      wordcloudId,
-      userId: wordcloud.creatorId,
-      reporterId: Number(session.user.id),
-      context: 'Territory report',
-      reason,
-      comment,
-    },
-  });
 
   revalidatePath('/admin/reports');
 

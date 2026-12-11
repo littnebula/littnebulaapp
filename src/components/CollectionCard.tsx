@@ -3,13 +3,9 @@ import Link from 'next/link';
 import DynamicIcon from '@/components/DynamicIconDisplay';
 import { Collection } from '@prisma/client';
 import { truncateString } from '@/lib/WordCloudActions';
-
-
-
+import ReportButton from '@/components/ReportButton';
 
 const CollectionCard = ({coll, truncLimit = 32}: {coll: Collection, truncLimit?: number}) => {
-  // const iconColor = `hsl(${displayColorHue}, ${displayColorSat}%, ${displayColorLit}%)`;
-
   return (
     <Card
       className="w-100 h-100 text-light"
@@ -45,6 +41,15 @@ const CollectionCard = ({coll, truncLimit = 32}: {coll: Collection, truncLimit?:
           </p>
         </div>
       </Link>
+
+      <div className="position-relative text-center px-3 pb-2 mt-auto">
+        <div
+          className="position-absolute end-0 me-3"
+          style={{ zIndex: 5, top: '-10px' }}
+        >
+          <ReportButton collectionId={coll.id} />
+        </div>
+      </div>
     </Card>
   );
 };
