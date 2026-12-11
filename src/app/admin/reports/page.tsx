@@ -118,11 +118,9 @@ const AdminReportsPage = async ({
                     : 'Reports and Moderation History'}
                 </h1>
 
-                <Link href="/admin">
-                  <Button variant="secondary">
+                    <Link href="/admin" className="btn btn-secondary">
                     Back to User Management
-                  </Button>
-                </Link>
+                    </Link>
               </div>
 
               {userId && (
@@ -367,12 +365,12 @@ const AdminReportsPage = async ({
                                   />
                                 </div>
 
-                                <Button
-                                  type="submit"
-                                  className="darkbutton1 text-light"
-                                >
-                                  Add Comment
-                                </Button>
+                                    <button
+                                    type="submit"
+                                    className="btn darkbutton1 text-light"
+                                    >
+                                    Add Comment
+                                    </button>
                               </form>
                             </div>
                           </details>

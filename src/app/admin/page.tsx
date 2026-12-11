@@ -1,4 +1,4 @@
-import { Col, Container, Row, Button } from 'react-bootstrap';
+import { Col, Container, Row } from 'react-bootstrap';
 import Link from 'next/link';
 
 import { prisma } from '@/lib/prisma';
@@ -40,10 +40,8 @@ const AdminPage = async () => {
             <div className="d-flex justify-content-between align-items-center mb-3">
               <h1>User Management</h1>
 
-              <Link href="/admin/reports">
-                <Button variant="outline-primary">
-                  View All Reports
-                </Button>
+              <Link href="/admin/reports" className="btn btn-outline-primary">
+                View All Reports
               </Link>
             </div>
 
