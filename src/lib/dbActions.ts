@@ -1,5 +1,9 @@
 'use server';
+<<<<<<< Updated upstream
 import { VisibilityType, Prisma } from '@prisma/client';
+=======
+import { VisibilityType, Prisma, Word, CloudAnalytics, UserPrivileges } from '@prisma/client';
+>>>>>>> Stashed changes
 import { hash } from 'bcrypt';
 import { redirect } from 'next/navigation';
 import { prisma } from './prisma';
@@ -633,13 +637,56 @@ export async function recordWordCloudView(userId: number, wordcloudId: number) {
   });
 }
 
+<<<<<<< Updated upstream
 // Report function
+=======
+
+export async function recordCollectionView(userId: number, collectionId: number) {
+  await prisma.$transaction(async (tx) => {
+    // 1. Insert or bump timestamp (@updatedAt refreshes viewedAt automatically)
+    await tx.viewedColl.upsert({
+      where: {
+        userId_collectionId: { userId, collectionId },
+      },
+      update: { viewedAt: new Date() }, // @updatedAt still updates viewedAt on an empty update
+      create: {
+        userId,
+        collectionId,
+      },
+    });
+    // 2. Get the top 10 most recent wordcloudIds for this user
+    const recentViews = await tx.viewedColl.findMany({
+      where: { userId },
+      orderBy: { viewedAt: 'desc' },
+      take: 10,
+      select: { collectionId: true },
+    });
+    // 3. Delete any older entries for this user
+    await tx.viewedColl.deleteMany({
+      where: {
+        userId,
+        collectionId: {
+          notIn: recentViews.map((v) => v.collectionId),
+        },
+      },
+    });
+  });
+}
+
+// Admin report and ban functions
+>>>>>>> Stashed changes
 export async function addReportComment(formData: FormData) {
   const session = await auth();
 
   adminProtectedPage(
     session as {
-      user: { email: string; id: string; name: string };
+      user: {
+        email: string;
+        id: string;
+        name: string;
+        role?: string;
+        privilege?: string;
+      };
     } | null,
   );
 
@@ -654,13 +701,211 @@ export async function addReportComment(formData: FormData) {
     return;
   }
 
+  const report = await prisma.report.findUnique({
+    where: { id: reportId },
+  });
+
+  if (!report) return;
+
   await prisma.comment.create({
     data: {
       owner: session.user.email,
+<<<<<<< Updated upstream
+=======
+      userId: Number(session.user.id),
+>>>>>>> Stashed changes
       comment,
       reportId,
     },
   });
 
   revalidatePath('/admin');
+  revalidatePath('/admin/reports');
+}
+
+export async function banUser(formData: FormData) {
+  const session = await auth();
+
+  adminProtectedPage(
+    session as {
+      user: {
+        email: string;
+        id: string;
+        name: string;
+        role?: string;
+        privilege?: string;
+      };
+    } | null,
+  );
+
+  const userId = Number(formData.get('userId'));
+  const reason = String(formData.get('reason') || '').trim();
+
+  if (!Number.isInteger(userId) || userId <= 0 || !reason) {
+    return;
+  }
+
+  if (!session?.user?.id || !session.user.email) return;
+
+  const targetUser = await prisma.user.findUnique({
+    where: { id: userId },
+  });
+
+  if (!targetUser || targetUser.role === 'ADMIN') return;
+  if (targetUser.id === Number(session.user.id)) return;
+  if (targetUser.privilege === UserPrivileges.BANNED) return;
+
+  await prisma.$transaction([
+    prisma.user.update({
+      where: { id: userId },
+      data: {
+        previousPrivilege: targetUser.privilege,
+        privilege: UserPrivileges.BANNED,
+        banReason: reason,
+      },
+    }),
+    prisma.report.create({
+      data: {
+        userId,
+        reporterId: Number(session.user.id),
+        context: 'Account ban',
+        reason,
+      },
+    }),
+  ]);
+
+  revalidatePath('/admin');
+}
+
+export async function unbanUser(formData: FormData) {
+  const session = await auth();
+
+  adminProtectedPage(
+    session as {
+      user: {
+        email: string;
+        id: string;
+        name: string;
+        role?: string;
+        privilege?: string;
+      };
+    } | null,
+  );
+
+  const userId = Number(formData.get('userId'));
+
+  if (!Number.isInteger(userId) || userId <= 0) {
+    return;
+  }
+
+  const targetUser = await prisma.user.findUnique({
+    where: { id: userId },
+  });
+
+  if (!targetUser || targetUser.privilege !== UserPrivileges.BANNED) {
+    return;
+  }
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: {
+      privilege: targetUser.previousPrivilege ?? UserPrivileges.FULL,
+      previousPrivilege: null,
+      banReason: null,
+    },
+  });
+
+  revalidatePath('/admin');
+}
+
+
+export async function updateUserPrivilege(formData: FormData) {
+  const session = await auth();
+
+  adminProtectedPage(
+    session as {
+      user: {
+        email: string;
+        id: string;
+        name: string;
+        role?: string;
+        privilege?: string;
+      };
+    } | null,
+  );
+
+  const userId = Number(formData.get('userId'));
+  const requestedPrivilege = String(formData.get('privilege') || '');
+  const reason = String(formData.get('reason') || '').trim();
+
+  const allowedPrivileges = Object.values(UserPrivileges);
+
+  if (
+    !Number.isInteger(userId) ||
+    userId <= 0 ||
+    !allowedPrivileges.includes(requestedPrivilege as UserPrivileges)
+  ) {
+    return null;
+  }
+
+  if (!session?.user?.id || !session.user.email) return null;
+
+  const targetUser = await prisma.user.findUnique({
+    where: { id: userId },
+  });
+
+  if (!targetUser || targetUser.role === 'ADMIN') return null;
+  if (targetUser.id === Number(session.user.id)) return null;
+
+  if (targetUser.privilege === requestedPrivilege) return null;
+
+  // Restore the previous privilege when selecting FULL for a banned user.
+  const newPrivilege =
+    requestedPrivilege === UserPrivileges.FULL &&
+    targetUser.privilege === UserPrivileges.BANNED
+      ? targetUser.previousPrivilege ?? UserPrivileges.FULL
+      : (requestedPrivilege as UserPrivileges);
+
+  // Restrictions and bans require an explanation.
+  if (newPrivilege !== UserPrivileges.FULL && !reason) {
+    return null;
+  }
+
+  const reportReason =
+    reason ||
+    `Privilege changed from ${targetUser.privilege} to ${newPrivilege}.`;
+
+  await prisma.$transaction([
+    prisma.user.update({
+      where: { id: userId },
+      data: {
+        privilege: newPrivilege,
+        previousPrivilege:
+          newPrivilege === UserPrivileges.BANNED
+            ? targetUser.privilege
+            : null,
+        banReason:
+          newPrivilege === UserPrivileges.BANNED
+            ? reportReason
+            : null,
+      },
+    }),
+
+    prisma.report.create({
+      data: {
+        userId,
+        reporterId: Number(session.user.id),
+        context:
+          newPrivilege === UserPrivileges.BANNED
+            ? 'Account ban'
+            : 'Privilege change',
+        reason: reportReason,
+      },
+    }),
+  ]);
+
+  revalidatePath('/admin');
+  revalidatePath('/admin/reports');
+
+  return newPrivilege;
 }

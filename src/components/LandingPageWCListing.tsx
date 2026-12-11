@@ -42,7 +42,23 @@ const LandingPageListing = async () => {
     orderBy: {
         bookmarks: "desc"
     },
+<<<<<<< Updated upstream
     take: 10,
+=======
+    take: 12,
+  });
+
+  const popularCollections = await prisma.collection.findMany({
+    where: {
+      visibility: VisibilityType.PUBLIC,
+    },
+    orderBy: {
+      bookmarkedColl: {
+        _count: 'desc',
+      },
+    },
+    take: 12,
+>>>>>>> Stashed changes
   });
 
   return (

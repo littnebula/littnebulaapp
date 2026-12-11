@@ -19,9 +19,6 @@ enum Role {
 
 enum UserPrivileges {
   FULL
-  NOCOMMENTS
-  NOCOLLECTIONS
-  NOCLOUDS
   VIEWONLY
   BANNED
 }
@@ -39,45 +36,54 @@ enum ReportStatus {
 }
 
 model User {
-  id                   Int    @id @default(autoincrement())
-  displayIcon          String @default("user")
-  displayColorHue      Int @default(0)
-  displayColorSat      Int @default(100)
-  displayColorLit      Int @default(50)
-  email         String        @unique
-  password      String
-  role          Role          @default(USER)
-  privilege     UserPrivileges  @default(FULL)
-  secretScore   Int           @default(5)
-  ownedWC       WordCloud[]   @relation("OwnedWC")
-  editAccessWC  WordCloud[]   @relation("EditAccessWC")
-  bookmarkedWC  BookmarkedWC[] 
-	recentlyWC    ViewedWC[]
+  id                Int             @id @default(autoincrement())
+  displayIcon       String          @default("user")
+  displayColorHue   Int             @default(0)
+  displayColorSat   Int             @default(100)
+  displayColorLit   Int             @default(50)
+  email             String          @unique
+  password          String
+  role              Role            @default(USER)
+  privilege         UserPrivileges  @default(FULL)
+  previousPrivilege UserPrivileges?
+  banReason         String?
+  secretScore       Int             @default(5)
+  ownedWC           WordCloud[]     @relation("OwnedWC")
+  editAccessWC      WordCloud[]     @relation("EditAccessWC")
+  bookmarkedWC      BookmarkedWC[]
+  recentlyWC        ViewedWC[]
 
-  bookmarkedColl  BookmarkedColl[]
-  recentlyColl  ViewedColl[]
+  bookmarkedColl BookmarkedColl[]
+  recentlyColl   ViewedColl[]
 
-  collections   Collection[]
+  collections Collection[]
 
+<<<<<<< Updated upstream
   submittedReports Report[] @relation("SubmittedReports")
   receivedReports  Report[] @relation("ReceivedReports")
+=======
+  submittedReports Report[]  @relation("SubmittedReports")
+  receivedReports  Report[]  @relation("ReceivedReports")
+  commentsMade     Comment[]
+>>>>>>> Stashed changes
 }
 
 model Word {
   id          Int       @id @default(autoincrement())
-	text        String
+  text        String
   annotation  String?
-	value       Int
+  value       Int
   wordcloud   WordCloud @relation(fields: [wordcloudId], references: [id], onDelete: Cascade)
   wordcloudId Int
 }
 
 model WordCloud {
-  id            Int      @id @default(autoincrement())
-	owner         String
-  creatorId     Int
-  creator       User     @relation("OwnedWC", fields: [creatorId], references: [id])
+  id        Int    @id @default(autoincrement())
+  owner     String
+  creatorId Int
+  creator   User   @relation("OwnedWC", fields: [creatorId], references: [id])
 
+<<<<<<< Updated upstream
   language      String
   wordData      Word[]
   sourceTotal   Int     @default(1)
@@ -92,25 +98,73 @@ model WordCloud {
   visibility    VisibilityType  @default(PUBLIC)
   views         Int      @default(0)
   bookmarks     Int      @default(0)
+=======
+  language     String
+  wordData     Word[]
+  sourceTotal  Int             @default(1)
+  displayCount Int             @default(10)
+  randomseed   Int             @default(0)
+  displayScale Float           @default(1.0)
+  createdAt    DateTime        @default(now())
+  bibliography String
+  title        String
+  description  String
+  tags         String[]
+  visibility   VisibilityType  @default(PUBLIC)
+  views        Int             @default(0)
+  bookmarks    Int             @default(0)
+  analytics    CloudAnalytics?
+>>>>>>> Stashed changes
 
-  displayColorHue      Int @default(0)
-  displayColorSat      Int @default(100)
-  displayColorLit      Int @default(50)
-  displayIcon         String @default("cloud")
+  displayColorHue Int    @default(0)
+  displayColorSat Int    @default(100)
+  displayColorLit Int    @default(50)
+  displayIcon     String @default("cloud")
 
-  editors       String[]  @default([])
-  editingUsers  User[]    @relation("EditAccessWC")
+  editors      String[] @default([])
+  editingUsers User[]   @relation("EditAccessWC")
 
-  comments      Comment[]
+  comments Comment[]
 
-  viewedWC      ViewedWC[]
-  bookmarkedWC  BookmarkedWC[]
+  viewedWC     ViewedWC[]
+  bookmarkedWC BookmarkedWC[]
 
-  datasetLinks  DatasetWordClouds[]
+  datasetLinks DatasetWordClouds[]
 
   reports Report[]
 }
 
+<<<<<<< Updated upstream
+=======
+model CloudAnalytics {
+  id          Int       @id @default(autoincrement())
+  wordcloud   WordCloud @relation(fields: [wordcloudId], references: [id], onDelete: Cascade)
+  wordcloudId Int       @unique
+
+  totalwordcount     Int   @default(1)
+  uniquecount        Int   @default(1)
+  uniquepercent      Float @default(0.0)
+  clouduniquepercent Float @default(0.0)
+  cloudtotalvalue    Int   @default(0)
+  cloudvaluepercent  Float @default(0.0)
+
+  cloudvalueavg Float @default(0.0)
+  cloudvaluestd Float @default(0.0)
+  cloudcharavg  Float @default(0.0)
+  cloudcharstd  Float @default(0.0)
+
+  wordvalueavg        Float @default(0.0)
+  wordvaluestd        Float @default(0.0)
+  wordcharavg         Float @default(0.0)
+  wordcharstd         Float @default(0.0)
+  ignoredvaluetotal   Int   @default(0)
+  ignoredvalueavg     Float @default(0.0)
+  ignoredvaluepercent Float @default(0.0)
+
+  cloudslope Float @default(0.0)
+}
+
+>>>>>>> Stashed changes
 model ViewedWC {
   userId      Int
   wordcloudId Int
@@ -124,21 +178,22 @@ model ViewedWC {
 }
 
 model BookmarkedWC {
-  userId    Int
-  wordcloudId    Int
-  createdAt DateTime @default(now())
+  userId      Int
+  wordcloudId Int
+  createdAt   DateTime @default(now())
 
-  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  wordcloud WordCloud   @relation(fields: [wordcloudId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wordcloud WordCloud @relation(fields: [wordcloudId], references: [id], onDelete: Cascade)
+
   @@id([userId, wordcloudId])
 }
 
 model ViewedColl {
-  userId      Int
+  userId       Int
   collectionId Int
-  viewedAt    DateTime @updatedAt
+  viewedAt     DateTime @updatedAt
 
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
 
   @@id([userId, collectionId])
@@ -146,42 +201,43 @@ model ViewedColl {
 }
 
 model BookmarkedColl {
-  userId    Int
-  collectionId    Int
-  createdAt DateTime @default(now())
+  userId       Int
+  collectionId Int
+  createdAt    DateTime @default(now())
 
-  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  collection Collection   @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+
   @@id([userId, collectionId])
 }
 
 model Collection {
-  id        Int            @id @default(autoincrement())
-	owner     String
+  id        Int      @id @default(autoincrement())
+  owner     String
   userId    Int
-  user      User           @relation(fields: [userId], references: [id])
-  createdAt DateTime       @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
 
-  dataset   DatasetWordClouds[]
-  
-  title         String
-  description   String 
-  views         Int      @default(0)
-  bookmarks     Int      @default(0)
-  visibility    VisibilityType  @default(PUBLIC)
+  dataset DatasetWordClouds[]
 
-  displayColorHue      Int @default(0)
-  displayColorSat      Int @default(100)
-  displayColorLit      Int @default(50)
-  displayIcon         String @default("cloudy")
+  title       String
+  description String
+  views       Int            @default(0)
+  bookmarks   Int            @default(0)
+  visibility  VisibilityType @default(PUBLIC)
 
-  trendingWords     String[]
+  displayColorHue Int    @default(0)
+  displayColorSat Int    @default(100)
+  displayColorLit Int    @default(50)
+  displayIcon     String @default("cloudy")
+
+  trendingWords String[]
 
   bookmarkedColl BookmarkedColl[]
-  viewedColl  ViewedColl[]
+  viewedColl     ViewedColl[]
 
-  editors       String[]  @default([])
-  comments      Comment[]
+  editors  String[]  @default([])
+  comments Comment[]
 }
 
 model DatasetWordClouds {
@@ -189,13 +245,14 @@ model DatasetWordClouds {
   wordcloudId  Int
   addedAt      DateTime @default(now())
 
-  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
-  wordcloud    WordCloud  @relation(fields: [wordcloudId], references: [id], onDelete: Cascade)
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  wordcloud  WordCloud  @relation(fields: [wordcloudId], references: [id], onDelete: Cascade)
 
   @@id([collectionId, wordcloudId])
 }
 
 model Comment {
+<<<<<<< Updated upstream
   id          Int       @id @default(autoincrement())
 	owner       String
 	comment     String
@@ -207,24 +264,38 @@ model Comment {
   report    Report? @relation(fields: [reportId], references: [id], onDelete: Cascade)
   reportId  Int? 
 
+=======
+  id           Int         @id @default(autoincrement())
+  owner        String
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId       Int
+  comment      String
+  timestamp    DateTime    @default(now())
+  wordcloud    WordCloud?  @relation(fields: [wordcloudId], references: [id], onDelete: Cascade)
+  wordcloudId  Int?
+  collection   Collection? @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  collectionId Int?
+  report       Report?     @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  reportId     Int?
+>>>>>>> Stashed changes
 }
 
 model Report {
-  id          Int          @id @default(autoincrement())
+  id          Int        @id @default(autoincrement())
   wordcloudId Int?
-  wordcloud   WordCloud?   @relation(fields: [wordcloudId], references: [id], onDelete: SetNull)
+  wordcloud   WordCloud? @relation(fields: [wordcloudId], references: [id], onDelete: SetNull)
 
-  userId      Int?
-  reportedUser User?       @relation("ReceivedReports", fields: [userId], references: [id], onDelete: SetNull)
+  userId       Int?
+  reportedUser User? @relation("ReceivedReports", fields: [userId], references: [id], onDelete: SetNull)
 
-  reporterId  Int
-  reporter    User         @relation("SubmittedReports", fields: [reporterId], references: [id], onDelete: Cascade)
+  reporterId Int
+  reporter   User @relation("SubmittedReports", fields: [reporterId], references: [id], onDelete: Cascade)
 
-  context     String
-  reason      String
-  resolution  String       @default("")
-  status      ReportStatus @default(PENDING)
-  createdAt   DateTime     @default(now())
+  context    String
+  reason     String
+  resolution String       @default("")
+  status     ReportStatus @default(PENDING)
+  createdAt  DateTime     @default(now())
 
-  comments    Comment[]
+  comments Comment[]
 }
