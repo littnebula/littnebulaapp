@@ -777,6 +777,88 @@ export async function recordCollectionView(userId: number, collectionId: number)
   });
 }
 
+// Reports
+export async function submitContentReport(formData: FormData) {
+  const session = await auth();
+
+  if (!session?.user?.id || !session.user.email) {
+    return {
+      success: false,
+      message: 'You must be logged in to submit a report.',
+    };
+  }
+
+  const wordcloudId = Number(formData.get('wordcloudId'));
+  const reason = String(formData.get('reason') || '').trim();
+  const comment = String(formData.get('comment') || '').trim();
+
+  const allowedReasons = [
+    'Inappropriate content',
+    'Harassment or hateful content',
+    'Spam or misleading content',
+    'Copyright violation',
+    'Other',
+  ];
+
+  if (!Number.isInteger(wordcloudId) || wordcloudId <= 0) {
+    return {
+      success: false,
+      message: 'Invalid Territory.',
+    };
+  }
+
+  if (!allowedReasons.includes(reason)) {
+    return {
+      success: false,
+      message: 'Please select a valid report reason.',
+    };
+  }
+
+  if (!comment || comment.length > 2000) {
+    return {
+      success: false,
+      message: 'Please provide a comment of up to 2000 characters.',
+    };
+  }
+
+  const wordcloud = await prisma.wordCloud.findUnique({
+    where: { id: wordcloudId },
+    select: { id: true, creatorId: true },
+  });
+
+  if (!wordcloud) {
+    return {
+      success: false,
+      message: 'Territory not found.',
+    };
+  }
+
+  if (wordcloud.creatorId === Number(session.user.id)) {
+    return {
+      success: false,
+      message: 'You cannot report your own Territory.',
+    };
+  }
+
+  await prisma.report.create({
+    data: {
+      wordcloudId,
+      userId: wordcloud.creatorId,
+      reporterId: Number(session.user.id),
+      context: 'Territory report',
+      reason,
+      comment,
+    },
+  });
+
+  revalidatePath('/admin/reports');
+
+  return {
+    success: true,
+    message: 'Your report has been submitted.',
+  };
+}
+
 // Admin report and ban functions
 export async function addReportComment(formData: FormData) {
   const session = await auth();
@@ -820,6 +902,7 @@ export async function addReportComment(formData: FormData) {
   });
 
   revalidatePath('/admin');
+  revalidatePath('/admin/reports');
 }
 
 export async function banUser(formData: FormData) {

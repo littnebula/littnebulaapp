@@ -3,6 +3,7 @@ import Link from 'next/link';
 import DynamicIcon from '@/components/DynamicIconDisplay';
 import { truncateString } from '@/lib/WordCloudActions';
 import { WordCloud } from '@prisma/client';
+import ReportButton from '@/components/ReportButton';
 
 function stringToHslColor(
   seed: string,
@@ -75,7 +76,8 @@ const WordCloudCard = ({wc, truncLimit = 32, tagsLimit = 3}: {wc: WordCloud, tru
           </div>
         </div>
       </Link>
-      <div className="my-auto text-center">
+
+      <div className="position-relative text-center px-3 pb-2 mt-auto">
         <small className="text-light-subtle">
           Created by{': '}
           <Link
@@ -85,6 +87,13 @@ const WordCloudCard = ({wc, truncLimit = 32, tagsLimit = 3}: {wc: WordCloud, tru
             {truncateString(wc.owner, truncLimit)}
           </Link>
         </small>
+
+        <div
+          className="position-absolute end-0 top-50 translate-middle-y me-3"
+          style={{ zIndex: 5 }}
+        >
+          <ReportButton wordcloudId={wc.id} />
+        </div>
       </div>
     </Card>
   );
