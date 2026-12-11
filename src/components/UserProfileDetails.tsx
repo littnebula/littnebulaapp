@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { auth } from '@/lib/auth';
 import { notFound } from 'next/navigation';
 import { Container, Row, Col, Card, Badge } from 'react-bootstrap';
 import Link from 'next/link';
@@ -13,6 +14,9 @@ const UserProfileDetails = async ({ id }: Props) => {
     notFound();
   }
 
+  const session = await auth();
+  const isAdmin = session?.user?.role === 'ADMIN';
+
   const user = await prisma.user.findUnique({
     where: {
       id,
@@ -20,7 +24,7 @@ const UserProfileDetails = async ({ id }: Props) => {
     include: {
       ownedWC: {
         where: {
-          visibility: 'PUBLIC',
+          ...(isAdmin ? {} : { visibility: 'PUBLIC' }),
         },
       },
     },
@@ -47,12 +51,12 @@ const UserProfileDetails = async ({ id }: Props) => {
               Role: <Badge bg="secondary">{user.role}</Badge>
             </p>
             <p className="mb-0">
-              Public Word Clouds: {user.ownedWC.length}
+              {isAdmin ? 'All Word Clouds' : 'Public Word Clouds'}: {user.ownedWC.length}
             </p>
           </div>
         </Card>
 
-        <h3>Public Word Clouds</h3>
+        <h3>{isAdmin ? 'All Word Clouds' : 'Public Word Clouds'}</h3>
 
         {user.ownedWC.length > 0 ? (
           <Row>
@@ -63,7 +67,11 @@ const UserProfileDetails = async ({ id }: Props) => {
             ))}
           </Row>
         ) : (
-          <p>This user has no public word clouds.</p>
+          <p>
+            {isAdmin
+              ? 'This user has no word clouds.'
+              : 'This user has no public word clouds.'}
+          </p>
         )}
 
         <Link
