@@ -36,10 +36,12 @@ const LandingPageListing = async () => {
 
   const popularCollections = await prisma.collection.findMany({
     where: {
-      visibility: VisibilityType.PUBLIC
+      visibility: VisibilityType.PUBLIC,
     },
     orderBy: {
-      bookmarks: "desc"
+      bookmarkedColl: {
+        _count: 'desc',
+      },
     },
     take: 12,
   });

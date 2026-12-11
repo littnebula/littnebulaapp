@@ -19,9 +19,6 @@ enum Role {
 
 enum UserPrivileges {
   FULL
-  NOCOMMENTS
-  NOCOLLECTIONS
-  NOCLOUDS
   VIEWONLY
   BANNED
 }
@@ -48,6 +45,8 @@ model User {
   password      String
   role          Role          @default(USER)
   privilege     UserPrivileges  @default(FULL)
+  previousPrivilege UserPrivileges?
+  banReason         String?
   secretScore   Int           @default(5)
   ownedWC       WordCloud[]   @relation("OwnedWC")
   editAccessWC  WordCloud[]   @relation("EditAccessWC")
@@ -211,6 +210,7 @@ model Collection {
   viewedColl  ViewedColl[]
 
   editors       String[]  @default([])
+  reports       Report[]
   comments      Comment[]
 }
 
@@ -241,10 +241,15 @@ model Comment {
 
 }
 
+
 model Report {
   id          Int          @id @default(autoincrement())
+
   wordcloudId Int?
   wordcloud   WordCloud?   @relation(fields: [wordcloudId], references: [id], onDelete: SetNull)
+
+  collectionId Int?
+  collection   Collection? @relation(fields: [collectionId], references: [id], onDelete: SetNull)
 
   userId      Int?
   reportedUser User?       @relation("ReceivedReports", fields: [userId], references: [id], onDelete: SetNull)
@@ -254,6 +259,7 @@ model Report {
 
   context     String
   reason      String
+  comment     String       @default("")
   resolution  String       @default("")
   status      ReportStatus @default(PENDING)
   createdAt   DateTime     @default(now())

@@ -1,4 +1,3 @@
-
 import NextAuth, { type DefaultSession } from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
 import { prisma } from './prisma';
@@ -8,11 +7,12 @@ declare module 'next-auth' {
   interface Session {
     user: {
       role?: string;
+      privilege?: string;
+      id: string;
     } & DefaultSession['user'];
   }
 }
 
-// Export v5 handlers and helpers
 export const { auth, signIn, signOut, handlers } = NextAuth({
   providers: [
     Credentials({
@@ -21,7 +21,6 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
         password: { label: 'Password', type: 'password' },
       },
       async authorize(credentials) {
-        // Type guard for credentials
         if (
           !credentials ||
           typeof credentials.email !== 'string' ||
@@ -29,16 +28,27 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
         ) {
           return null;
         }
-        const user = await prisma.user.findUnique({ where: { email: credentials.email } });
+
+        const user = await prisma.user.findUnique({
+          where: { email: credentials.email },
+        });
+
         if (!user || typeof user.password !== 'string') return null;
-        const isValid = await bcrypt.compare(credentials.password, user.password);
+        if (user.privilege === 'BANNED') return null;
+
+        const isValid = await bcrypt.compare(
+          credentials.password,
+          user.password,
+        );
+
         if (!isValid) return null;
-        // Return user object for session
+
         return {
           id: user.id.toString(),
           email: user.email,
           name: user.email,
           role: user.role,
+          privilege: user.privilege,
         };
       },
     }),
@@ -48,23 +58,43 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
     signOut: '/auth/signout',
   },
   callbacks: {
+    jwt({ token, user }) {
+      const currentToken = token as typeof token & {
+        id?: string;
+        role?: string;
+        privilege?: string;
+      };
+
+      if (user) {
+        const authUser = user as typeof user & {
+          role?: string;
+          privilege?: string;
+        };
+
+        currentToken.id = user.id;
+        currentToken.role = authUser.role;
+        currentToken.privilege = authUser.privilege;
+      }
+
+      return currentToken;
+    },
+
     session({ session, token }) {
+      const currentToken = token as typeof token & {
+        id?: string;
+        role?: string;
+        privilege?: string;
+      };
+
       return {
         ...session,
         user: {
           ...session.user,
-          role: (token as { role?: string }).role,
-          id: token.id as string, // stores user database id
+          role: currentToken.role,
+          privilege: currentToken.privilege,
+          id: currentToken.id as string,
         },
       };
-    },
-    jwt({ token, user }) {
-      // user is type: { id?: string; email?: string; name?: string; role?: string }
-      if (user && typeof (user as { role?: string }).role === 'string') {
-        token.role = (user as { role?: string }).role;
-        token.id = user.id; // stores user database id
-      }
-      return token;
     },
   },
 });
