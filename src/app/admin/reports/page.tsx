@@ -1,4 +1,4 @@
-import { Col, Container, Row, Button, Table } from 'react-bootstrap';
+import { Col, Container, Row, Table } from 'react-bootstrap';
 import Link from 'next/link';
 
 import { prisma } from '@/lib/prisma';
