@@ -48,7 +48,6 @@ export const ModifyWordCloudSchema = Yup.object({
 export const OperatingOnWordsbyText = Yup.object({
   wcid: Yup.number().required(),
   words: Yup.string().required(),
-  pagepath: Yup.string()
 })
 
 export const OperatingOnWordsbyValue= Yup.object({
@@ -60,6 +59,12 @@ export const OperatingOnWordsbyFilter= Yup.object({
   wcid: Yup.number().required(),
   language: Yup.string().required(),
   filterstyle: Yup.string().required()
+})
+
+export const MergingWordSchema= Yup.object({
+  wcid: Yup.number().required(),
+  mergeWord: Yup.string().required(),
+  similarWords: Yup.string().required(),
 })
 
 export const AnnotatingWord= Yup.object({

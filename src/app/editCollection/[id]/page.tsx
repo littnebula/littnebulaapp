@@ -39,6 +39,9 @@ export default async function EditCollectionPage({ params }: { params: { id: str
             <Link
             href={`/analyze/${collection.id}`}
             className='btn btn-gradient-grn'
+            style={{background: `linear-gradient(170deg, 
+              hsl(${collection.displayColorHue} ${collection.displayColorSat}% ${collection.displayColorLit}%), 
+              #00102916)`}}
             >
               Return to Cluster View
             </Link>

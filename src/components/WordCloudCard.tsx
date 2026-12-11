@@ -17,18 +17,16 @@ function stringToHslColor(
   return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
 }
 
-const WordCloudCard = ({wc}: {wc: WordCloud}) => {
+const WordCloudCard = ({wc, truncLimit = 32, tagsLimit = 3}: {wc: WordCloud, truncLimit?: number, tagsLimit?: number}) => {
   return (
     <Card
-      className="h-100 text-light"
+      className="w-100 h-100 text-light"
       style={{
-        maxWidth: '400px',
         background: `linear-gradient(210deg, hsl(${wc.displayColorHue}, ${wc.displayColorSat * 0.6}%, 10%), #00000067)`,
         border: '2px solid #b9b9b9',
         borderColor: `hsl(${wc.displayColorHue}, ${(wc.displayColorSat * 0.5)}%, ${(wc.displayColorLit *0.8)}%)`,
         borderRadius: '0.375rem',
         borderStyle: 'outset',
-
       }}
     >
       <Link
@@ -38,7 +36,7 @@ const WordCloudCard = ({wc}: {wc: WordCloud}) => {
         <div className="card-body">
           <div className="d-flex justify-content-between align-items-start mb-1">
             <h5 className="card-title mb-0">
-              {truncateString(wc.title, 32)}
+              {truncateString(wc.title, truncLimit)}
             </h5>
 
             <span style={{ color: "white", flexShrink: 0, marginLeft: '8px' }}>
@@ -53,7 +51,7 @@ const WordCloudCard = ({wc}: {wc: WordCloud}) => {
           </p>
 
           <p className="card-text" style={{color: '#b4b4b4'}}>
-            {truncateString(wc.description, 32)}
+            {truncateString(wc.description, truncLimit)}
           </p>
 
           <div className="d-flex justify-content-between mb-2">
@@ -62,7 +60,7 @@ const WordCloudCard = ({wc}: {wc: WordCloud}) => {
           </div>
 
           <div>
-            {[...new Set(wc.tags.slice(0,3))].map((tag) => (
+            {[...new Set(wc.tags.slice(0,tagsLimit))].map((tag) => (
               <span
                 key={tag}
                 className="badge me-1 mb-1"
@@ -71,9 +69,9 @@ const WordCloudCard = ({wc}: {wc: WordCloud}) => {
                   color: '#ffffff',
                 }}
               >
-                {truncateString(tag, 10)}
+                {truncateString(tag, 20)}
               </span>
-            ))} {(wc.tags.length > 3 && ('...'))}
+            ))} {(wc.tags.length > tagsLimit && ('...'))}
           </div>
         </div>
       </Link>
@@ -84,7 +82,7 @@ const WordCloudCard = ({wc}: {wc: WordCloud}) => {
             href={`/user/${wc.creatorId}`}
             className="text-info text-decoration-none position-relative z-2 text-light"
           >
-            {truncateString(wc.owner, 16)}
+            {truncateString(wc.owner, truncLimit)}
           </Link>
         </small>
       </div>

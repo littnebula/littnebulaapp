@@ -181,7 +181,7 @@ const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnaly
                 As a measure of the desgree of disparity between the high frequency words present in the Word Cloud, 
                 Focus can be used to infer on the original text {'authors'} concentration on or divergence from a specific
                 topic(s). Depending on more detailed analyses, the use of synonyms or lack thereof can also be represented
-                using the Focus Attribute. <strong>{astraScoreDescriptions.focus[Math.floor(Math.min(traitsData[0], 4))]}</strong>
+                using the Focus Attribute. <strong><em>{astraScoreDescriptions.focus[Math.floor(Math.min(traitsData[0], 4))]}</em></strong>
               </p>
             </Col>
           </Row>
@@ -194,7 +194,7 @@ const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnaly
                 can only decrease. Within the average range for Mass (~2.5), an ideal Variety score should also be
                 around (~2.5). A very Low Variety score indicates a lower limit on the vocabulary employed in the source text,
                 while High Variety score may indicate the lack of focus on a specific topic / subjectmatter in the 
-                text or text that is more of a descriptive list rather than a cohesive narrative. <strong>{astraScoreDescriptions.variety[Math.floor(Math.min(traitsData[1], 4))]}</strong>
+                text or text that is more of a descriptive list rather than a cohesive narrative. <strong><em>{astraScoreDescriptions.variety[Math.floor(Math.min(traitsData[1], 4))]}</em></strong>
               </p>
             </Col>
           </Row>
@@ -208,7 +208,7 @@ const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnaly
                 both the writing style of the author(s) and its academic value.
                 A Low Complexity may indicate a overreliance on simple vocabulary, reminiscent of text
                 used to teach young children and an overly High Complexity may indicate a the overuse of
-                connecting symbols, compound words, and lack of abbreviations. <strong>{astraScoreDescriptions.complexity[Math.floor(Math.min(traitsData[2], 4))]}</strong>
+                connecting symbols, compound words, and lack of abbreviations. <strong><em>{astraScoreDescriptions.complexity[Math.floor(Math.min(traitsData[2], 4))]}</em></strong>
               </p>
             </Col>
           </Row>
@@ -221,7 +221,7 @@ const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnaly
                 convey their intended ideas and experiences. With a greater focus on academic, informative, and 
                 narrative based literature, Mass will be used to infer on the conciseness or effecient use of words.
                 A low Mass can show that a literary work is either extremely succinct or lacknig in elaborate, and 
-                conversely an overwhelming Mass could indicate repetitiveness or uncessaryily lengthy explanations. <strong>{astraScoreDescriptions.mass[Math.floor(Math.min(traitsData[3], 4))]}</strong>
+                conversely an overwhelming Mass could indicate repetitiveness or uncessaryily lengthy explanations. <strong><em>{astraScoreDescriptions.mass[Math.floor(Math.min(traitsData[3], 4))]}</em></strong>
               </p>
             </Col>
           </Row>
@@ -236,7 +236,7 @@ const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnaly
                 both the number of unique words it encompasses and the overall portion of the source text that 
                 words accumulate to. A deficient Sampling is incapable of presenting the Territory with sufficient
                 context while a Sampling that is too large loses the focus and conciseness that makes word clouds
-                useful to begin with. <strong>{astraScoreDescriptions.sampling[Math.floor(Math.min(traitsData[4], 4))]}</strong>
+                useful to begin with. <strong><em>{astraScoreDescriptions.sampling[Math.floor(Math.min(traitsData[4], 4))]}</em></strong>
               </p>
             </Col>
           </Row>

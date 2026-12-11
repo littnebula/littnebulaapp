@@ -1,6 +1,6 @@
 'use client';
-import { onIgnoreValue, onIgnoreText, reEnableText, reEnableValue, filterFillerWords } from "@/lib/dbActions";
-import { OperatingOnWordsbyFilter, OperatingOnWordsbyText, OperatingOnWordsbyValue } from "@/lib/validationSchemas";
+import { onIgnoreValue, onIgnoreText, reEnableText, reEnableValue, filterFillerWords, mergeSimilarsintoWord } from "@/lib/dbActions";
+import { MergingWordSchema, OperatingOnWordsbyFilter, OperatingOnWordsbyText, OperatingOnWordsbyValue } from "@/lib/validationSchemas";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Word, WordCloud } from "@prisma/client";
 import { Card, Col, Container, Form, Row } from "react-bootstrap";
@@ -77,7 +77,7 @@ const IgnoreOperationbyValue = ({ wordcloudId }: { wordcloudId: number }) => {
   )
 }
 
-// negates all words found in words for the current 
+// negates all negated words found in words for the current 
 const EnableOperationbyText = ({ wordcloudId }: { wordcloudId: number }) => {
   const {
     register,
@@ -111,7 +111,7 @@ const EnableOperationbyText = ({ wordcloudId }: { wordcloudId: number }) => {
   )
 }
 
-// negates all words with a value equal to or less than value
+// negates all negated words with a value equal to or less than value
 const EnableOperationbyValue = ({ wordcloudId }: { wordcloudId: number }) => {
   const {
     register,
@@ -144,71 +144,53 @@ const EnableOperationbyValue = ({ wordcloudId }: { wordcloudId: number }) => {
   )
 }
 
-// // removes all words found 
-// const DeleteOperationbyText = ({ wordcloudId }: { wordcloudId: number }) => {
-//   const {
-//     register,
-//     handleSubmit,
-//     formState: { errors },
-//   } = useForm({
-//     resolver: yupResolver(OperatingOnWordsbyText),
-//   });
-//   return (
-//     <Form onSubmit={handleSubmit(deleteText)}>
-//       <input type="hidden" {...register('wcid')} value={wordcloudId} />
-//       <Form.Group>
-//         <Form.Label>Words to be Deleted</Form.Label>
-//         <input
-//         type="text"
-//         {...register('words')}
-//         required
-//         className={`form-control ${errors.words ? 'is-invalid' : ''} bg-dark text-light`}
-//         placeholder="words separated by spaces... Cannot be Undone"
-//         />
-//         <div className="invalid-feedback">{errors.words?.message}</div>
-//       </Form.Group><Form.Group className="form-group">
-//         <Col>
-//           <button type="submit" className="btn btn-danger">
-//             Delete
-//           </button>
-//         </Col>
-//       </Form.Group>
-//     </Form>
-//   )
-// }
+// merges chosen duplicate words into a single word
+const MergeOperationbyText = ({ wordcloudId }: { wordcloudId: number }) => {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: yupResolver(MergingWordSchema),
+  });
+  return (
+    <Form onSubmit={handleSubmit(mergeSimilarsintoWord)}>
+      <input type="hidden" {...register('wcid')} value={wordcloudId} />
+      <Form.Group>
+        <Form.Label>Root Word</Form.Label>
+        <input
+        type="text"
+        {...register('mergeWord')}
+        required
+        className={`form-control ${errors.mergeWord ? 'is-invalid' : ''} bg-dark text-light`}
+        max={0}
+        />
+        <div className="invalid-feedback">{errors.mergeWord?.message}</div>
+      </Form.Group>
+      <Form.Group>
+        <Form.Label>Similar Words</Form.Label>
+        <input
+        type="text"
+        {...register('similarWords')}
+        required
+        placeholder="Similar Words separated by spaces"
+        className={`form-control ${errors.similarWords ? 'is-invalid' : ''} bg-dark text-light`}
+        max={0}
+        />
+        <div className="invalid-feedback">{errors.similarWords?.message}</div>
+      </Form.Group>
+      <Form.Group className="form-group">
+        <Col>
+          <button type="submit" className="btn btn-success">
+            Merge
+          </button>
+        </Col>
+      </Form.Group>
+    </Form>
+  )
+}
 
-// // removes all words with a value equal or less than
-// const DeleteOperationbyValue = ({ wordcloudId }: { wordcloudId: number }) => {
-//   const {
-//     register,
-//     handleSubmit,
-//     formState: { errors },
-//   } = useForm({
-//     resolver: yupResolver(OperatingOnWordsbyValue),
-//   });
-//   return (
-//     <Form onSubmit={handleSubmit(deleteLowValue)}>
-//       <input type="hidden" {...register('wcid')} value={wordcloudId} />
-//       <Form.Group>
-//         <Form.Label>Delete Words below Value</Form.Label>
-//         <input
-//         type="number"
-//         {...register('threshold')}
-//         required
-//         className={`form-control ${errors.threshold ? 'is-invalid' : ''} bg-dark text-light`}
-//         />
-//         <div className="invalid-feedback">{errors.threshold?.message}</div>
-//       </Form.Group>
-//       <Form.Group className="form-group">
-//         <Col>
-//           <button type="submit" className="btn btn-danger">
-//             Delete
-//           </button>
-//         </Col>
-//       </Form.Group>
-//     </Form>
-//   )
-// }
+
 
 // removes all words with a value equal or less than
 const FilterWordsinCloud = ({ wordcloudId, language }: { wordcloudId: number, language: string }) => {
@@ -307,6 +289,10 @@ const OperateWordCloudForm = ({ wc, cloudwords }: { wc: WordCloud, cloudwords: W
               <hr/>
               <Row>
                 <FilterWordsinCloud wordcloudId={wc.id} language={wc.language} />
+              </Row>
+              <hr/>
+              <Row>
+                <MergeOperationbyText wordcloudId={wc.id} />
               </Row>
             </Card.Body>
           </Card>

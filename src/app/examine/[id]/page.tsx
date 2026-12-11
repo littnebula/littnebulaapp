@@ -11,7 +11,12 @@ import { PencilSquare } from 'react-bootstrap-icons';
 import { BookmarkToggleButton } from '@/components/BookmarkToggleButton';
 import { stringToHslColor } from '@/lib/WordCloudActions';
 import UserProfileLink from '@/components/UserProfileLink';
+import type { Viewport } from 'next';
 
+export const viewport: Viewport = {
+  width: 1280, // Forces the mobile browser to render a 1280px wide desktop layout
+  initialScale: 0.3, // Optional: zooms out initially so the full width fits on screen
+};
 
 export default async function ExamineWordCloud({ params }: { params: { id: string | string[] } }) {
   const { id } = await params;
@@ -72,7 +77,7 @@ export default async function ExamineWordCloud({ params }: { params: { id: strin
   }
   
   return (
-    <main>
+    <main className="min-w-[1280px]">
       <Container>
         <Card className='p-3 my-2 darkcard2'>
           <Row>

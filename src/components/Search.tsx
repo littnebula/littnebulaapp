@@ -2,6 +2,8 @@ import { prisma } from '@/lib/prisma';
 import { Container, Row, Col, Card } from 'react-bootstrap';
 import Link from 'next/link';
 import WordCloudCard from '@/components/WordCloudCard';
+import CollectionCard from './CollectionCard';
+import DynamicIcon from './DynamicIconDisplay';
 
 type Props = {
   searchTerm: string;
@@ -92,6 +94,10 @@ const Search = async ({
           select: {
             id: true,
             email: true,
+            displayIcon: true,
+            displayColorHue: true,
+            displayColorSat: true,
+            displayColorLit: true
           },
         })
       : [];
@@ -140,6 +146,35 @@ const Search = async ({
     return b.createdAt.getTime() - a.createdAt.getTime();
   });
 
+  // Search for clusters
+  const collections =
+    submitted && (searchType === 'all' || searchType === 'clusters')
+      ? await prisma.collection.findMany({
+          where: {
+            visibility: 'PUBLIC',
+          }
+        })
+      : [];
+
+  const filteredCollections = term
+    ? collections.filter((collection) =>
+        matchesSearch(
+          `${collection.title} ${collection.description}`,
+          term,
+        ),
+      )
+    : collections;
+  
+  filteredCollections.sort((a, b) => {
+    if (sortBy === 'popular') {
+      return b.bookmarks - a.bookmarks;
+    }
+    if (sortBy === 'views') {
+      return b.views - a.views;
+    }
+    return b.createdAt.getTime() - a.createdAt.getTime();
+  });
+  
   return (
     <main>
       <Container className="py-3">
@@ -209,7 +244,21 @@ const Search = async ({
                   className="btn btn-outline-light"
                   htmlFor="search-wordclouds"
                 >
-                  Word Clouds
+                  Territories
+                </label>
+                <input
+                  type="radio"
+                  className="btn-check"
+                  name="type"
+                  id="search-clusters"
+                  value="clusters"
+                  defaultChecked={searchType === 'clusters'}
+                />
+                <label
+                  className="btn btn-outline-light"
+                  htmlFor="search-clusters"
+                >
+                  Clusters
                 </label>
               </div>
             </Col>
@@ -265,12 +314,13 @@ const Search = async ({
               {users.length > 0 ? (
                 <Row>
                   {users.map((user) => (
-                    <Col xs={12} key={user.id} className="mb-3">
+                    <Col md={6} lg={4} key={user.id} className="mb-3">
                       <Card
-                        className="h-100 text-light border-secondary"
+                        className="h-100 text-light"
                         style={{
                           maxWidth: '400px',
-                          backgroundColor: 'rgba(20, 20, 20, 0.65)',
+                          backgroundColor: `hsla(${user.displayColorHue}, ${user.displayColorSat}%, ${user.displayColorLit *0.3}%, 60%)`,
+                          borderColor: `hsl(${user.displayColorHue} ${user.displayColorSat}% ${user.displayColorLit}%)`,
                         }}
                       >
                         <Link
@@ -278,10 +328,7 @@ const Search = async ({
                           className="text-decoration-none text-reset"
                         >
                           <div className="card-body">
-                            <h5 className="card-title">{user.email}</h5>
-                            <p className="card-text text-secondary mb-0">
-                              View Profile
-                            </p>
+                            <h5 className="card-title"><DynamicIcon name={user.displayIcon}/>{user.email}</h5>
                           </div>
                         </Link>
                       </Card>
@@ -302,14 +349,33 @@ const Search = async ({
               {filteredWordClouds.length > 0 ? (
                 <Row>
                   {filteredWordClouds.map((wordcloud) => (
-                    <Col xs={12} key={wordcloud.id} className="mb-3">
-                      <WordCloudCard wc={wordcloud}
+                    <Col md={12} lg={6} key={wordcloud.id} className="mb-3">
+                      <WordCloudCard wc={wordcloud} truncLimit={160} tagsLimit={99}
                       />
                     </Col>
                   ))}
                 </Row>
               ) : (
-                <p>No public word clouds found.</p>
+                <p>No public Territories found.</p>
+              )}
+            </>
+          )}
+        {submitted &&
+          (searchType === 'all' || searchType === 'clusters') && (
+            <>
+              <h3 className="mt-4">Public Clusters</h3>
+
+              {filteredCollections.length > 0 ? (
+                <Row>
+                  {filteredCollections.map((coll) => (
+                    <Col xs={12} key={coll.id} className="mb-3">
+                      <CollectionCard coll={coll}
+                      />
+                    </Col>
+                  ))}
+                </Row>
+              ) : (
+                <p>No public Clusters found.</p>
               )}
             </>
           )}

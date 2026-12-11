@@ -46,12 +46,12 @@ const LandingPageListing = async () => {
 
   return (
     <Container className="container-fluid flex-column p-4">
-      <Row>
+      <Row className="py-2">
         <Card className="darkcard2 p-4 my-1">
           <h3 className="text-center">Recent Territories</h3>
-          <Row className="py-2">
+          <Row className="py-2 g-4">
             {newestWordclouds.map((wordcloud) => (
-              <Col md={6} lg={4} key={wordcloud.id} className="mb-3">
+              <Col md={6} lg={4} key={wordcloud.id} className="justify-content-center">
                 <WordCloudCard wc={wordcloud} />
               </Col>
             ))}

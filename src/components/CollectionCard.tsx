@@ -7,14 +7,13 @@ import { truncateString } from '@/lib/WordCloudActions';
 
 
 
-const CollectionCard = ({coll}: {coll: Collection}) => {
+const CollectionCard = ({coll, truncLimit = 32}: {coll: Collection, truncLimit?: number}) => {
   // const iconColor = `hsl(${displayColorHue}, ${displayColorSat}%, ${displayColorLit}%)`;
 
   return (
     <Card
-      className="h-100 text-light"
+      className="w-100 h-100 text-light"
       style={{
-        maxWidth: '400px',
         background: `linear-gradient(210deg, hsl(${coll.displayColorHue}, ${coll.displayColorSat * 0.6}%, 10%), #00000067)`,
         border: '4px solid #919191',
         borderColor: `hsl(${coll.displayColorHue}, ${(coll.displayColorSat * 0.5)}%, ${(coll.displayColorLit *0.8)}%)`,
@@ -29,7 +28,7 @@ const CollectionCard = ({coll}: {coll: Collection}) => {
         <div className="card-body">
           <div className="d-flex justify-content-between align-items-start mb-1">
             <h5 className="card-title mb-0">
-              {truncateString(coll.title, 32)}
+              {truncateString(coll.title, truncLimit)}
             </h5>
 
             <span style={{ color: "white", flexShrink: 0, marginLeft: '8px' }}>
@@ -38,11 +37,11 @@ const CollectionCard = ({coll}: {coll: Collection}) => {
           </div>
 
           <p className="card-text text-secondary">
-            {truncateString(coll.description, 32)}
+            {truncateString(coll.description, truncLimit)}
           </p>
 
           <p className="mb-2">
-            <small>Owner: {coll.owner}</small>
+            <small>Owner: {truncateString(coll.owner, truncLimit)}</small>
           </p>
         </div>
       </Link>

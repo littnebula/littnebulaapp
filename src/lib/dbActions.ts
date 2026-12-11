@@ -376,6 +376,49 @@ export async function reEnableValue({threshold, wcid}: {threshold: number, wcid:
   revalidatePath(`/edit/${wcid}`);
 }
 
+export async function mergeSimilarsintoWord({wcid, mergeWord, similarWords}: {wcid: number, mergeWord: string, similarWords: string}) {
+  const mergeFinal = await prisma.word.findFirst({
+    where: {
+      wordcloudId: wcid,
+      text: mergeWord.toUpperCase(),
+    }
+  })
+  if (!mergeFinal) {
+    return;
+  }
+  const targets = similarWords.toUpperCase().split(' ').filter((str) => (str.trim().length > 0) && (str !== mergeWord));
+  const totalValue = await prisma.$transaction(async (tx) => {
+    const whereClause = {
+      wordcloudId: wcid,
+      text: { in: targets },
+    };
+
+    // 1. Fetch matching words
+    const similars = await tx.word.findMany({ where: whereClause });
+
+    // 2. Sum the absolute value of each word's value
+    const totalValue = similars.reduce((sum, word) => sum + Math.abs(word.value), 0);
+
+    // 3. Delete all matching words
+    await tx.word.deleteMany({ where: whereClause });
+
+    return totalValue;
+  });
+
+  await prisma.word.update({
+    where: {
+      id: mergeFinal.id
+    },
+    data: {
+      value: {
+        increment: totalValue
+      }
+    }
+  })
+  await updateWordCloudAnalytics(wcid);
+  revalidatePath(`/edit/${wcid}`);
+}
+
 // export async function deleteText({words, wcid}: {words: string, wcid: number }) {
 //   const wordset: string[] = words.toUpperCase().split(' ').filter((str) => str.trim().length > 0);
 //   await prisma.word.deleteMany({
