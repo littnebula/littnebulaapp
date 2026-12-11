@@ -19,9 +19,6 @@ enum Role {
 
 enum UserPrivileges {
   FULL
-  NOCOMMENTS
-  NOCOLLECTIONS
-  NOCLOUDS
   VIEWONLY
   BANNED
 }
@@ -48,6 +45,8 @@ model User {
   password      String
   role          Role          @default(USER)
   privilege     UserPrivileges  @default(FULL)
+  previousPrivilege UserPrivileges?
+  banReason         String?
   secretScore   Int           @default(5)
   ownedWC       WordCloud[]   @relation("OwnedWC")
   editAccessWC  WordCloud[]   @relation("EditAccessWC")

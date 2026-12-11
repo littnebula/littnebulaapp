@@ -1,5 +1,5 @@
 'use server';
-import { VisibilityType, Prisma, Word, CloudAnalytics } from '@prisma/client';
+import { VisibilityType, Prisma, Word, CloudAnalytics, UserPrivileges } from '@prisma/client';
 import { hash } from 'bcrypt';
 import { redirect } from 'next/navigation';
 import { prisma } from './prisma';
@@ -777,13 +777,19 @@ export async function recordCollectionView(userId: number, collectionId: number)
   });
 }
 
-// Report function
+// Admin report and ban functions
 export async function addReportComment(formData: FormData) {
   const session = await auth();
 
   adminProtectedPage(
     session as {
-      user: { email: string; id: string; name: string };
+      user: {
+        email: string;
+        id: string;
+        name: string;
+        role?: string;
+        privilege?: string;
+      };
     } | null,
   );
 
@@ -798,14 +804,215 @@ export async function addReportComment(formData: FormData) {
     return;
   }
 
+  const report = await prisma.report.findUnique({
+    where: { id: reportId },
+  });
+
+  if (!report) return;
+
   await prisma.comment.create({
     data: {
       owner: session.user.email,
-      userId: +session.user.id,
+      userId: Number(session.user.id),
       comment,
       reportId,
     },
   });
 
   revalidatePath('/admin');
+}
+
+export async function banUser(formData: FormData) {
+  const session = await auth();
+
+  adminProtectedPage(
+    session as {
+      user: {
+        email: string;
+        id: string;
+        name: string;
+        role?: string;
+        privilege?: string;
+      };
+    } | null,
+  );
+
+  const userId = Number(formData.get('userId'));
+  const reason = String(formData.get('reason') || '').trim();
+
+  if (!Number.isInteger(userId) || userId <= 0 || !reason) {
+    return;
+  }
+
+  if (!session?.user?.id || !session.user.email) return;
+
+  const targetUser = await prisma.user.findUnique({
+    where: { id: userId },
+  });
+
+  if (!targetUser || targetUser.role === 'ADMIN') return;
+  if (targetUser.id === Number(session.user.id)) return;
+  if (targetUser.privilege === UserPrivileges.BANNED) return;
+
+  await prisma.$transaction([
+    prisma.user.update({
+      where: { id: userId },
+      data: {
+        previousPrivilege: targetUser.privilege,
+        privilege: UserPrivileges.BANNED,
+        banReason: reason,
+      },
+    }),
+    prisma.report.create({
+      data: {
+        userId,
+        reporterId: Number(session.user.id),
+        context: 'Account ban',
+        reason,
+      },
+    }),
+  ]);
+
+  revalidatePath('/admin');
+}
+
+export async function unbanUser(formData: FormData) {
+  const session = await auth();
+
+  adminProtectedPage(
+    session as {
+      user: {
+        email: string;
+        id: string;
+        name: string;
+        role?: string;
+        privilege?: string;
+      };
+    } | null,
+  );
+
+  const userId = Number(formData.get('userId'));
+
+  if (!Number.isInteger(userId) || userId <= 0) {
+    return;
+  }
+
+  const targetUser = await prisma.user.findUnique({
+    where: { id: userId },
+  });
+
+  if (!targetUser || targetUser.privilege !== UserPrivileges.BANNED) {
+    return;
+  }
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: {
+      privilege: targetUser.previousPrivilege ?? UserPrivileges.FULL,
+      previousPrivilege: null,
+      banReason: null,
+    },
+  });
+
+  revalidatePath('/admin');
+}
+
+// Update a user's privilege from the admin page
+export async function updateUserPrivilege(formData: FormData) {
+  const session = await auth();
+
+  adminProtectedPage(
+    session as {
+      user: { email: string; id: string; name: string };
+    } | null,
+  );
+
+  if (!session?.user?.id || !session?.user?.email) {
+    throw new Error('You must be an admin to update user privileges.');
+  }
+
+  const userId = Number(formData.get('userId'));
+  const requestedPrivilege = String(formData.get('privilege') || '');
+  const reason = String(formData.get('reason') || '').trim();
+  const adminId = Number(session.user.id);
+
+  if (!Number.isInteger(userId) || userId <= 0) {
+    throw new Error('Invalid user ID.');
+  }
+
+  if (!Object.values(UserPrivileges).includes(requestedPrivilege as UserPrivileges)) {
+    throw new Error('Invalid privilege.');
+  }
+
+  const targetUser = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      email: true,
+      role: true,
+      privilege: true,
+      previousPrivilege: true,
+    },
+  });
+
+  if (!targetUser) {
+    throw new Error('User not found.');
+  }
+
+  if (targetUser.role === 'ADMIN') {
+    throw new Error('Admin privileges cannot be changed.');
+  }
+
+  if (targetUser.id === adminId) {
+    throw new Error('You cannot change your own privileges.');
+  }
+
+  if (targetUser.privilege === requestedPrivilege) {
+    throw new Error('The user already has this privilege.');
+  }
+
+  if (requestedPrivilege !== UserPrivileges.FULL && !reason) {
+    throw new Error('A reason is required when restricting a user.');
+  }
+
+  let newPrivilege = requestedPrivilege as UserPrivileges;
+  let previousPrivilege = targetUser.previousPrivilege;
+
+  if (newPrivilege === UserPrivileges.BANNED) {
+    previousPrivilege = targetUser.privilege;
+  } else if (
+    newPrivilege === UserPrivileges.FULL &&
+    targetUser.privilege === UserPrivileges.BANNED
+  ) {
+    newPrivilege = targetUser.previousPrivilege ?? UserPrivileges.FULL;
+    previousPrivilege = null;
+  } else {
+    previousPrivilege = null;
+  }
+
+  const context = `Privilege change: ${targetUser.privilege} to ${newPrivilege}`;
+
+  await prisma.$transaction([
+    prisma.user.update({
+      where: { id: userId },
+      data: {
+        privilege: newPrivilege,
+        previousPrivilege,
+        banReason: newPrivilege === UserPrivileges.BANNED ? reason : null,
+      },
+    }),
+    prisma.report.create({
+      data: {
+        userId: targetUser.id,
+        reporterId: adminId,
+        context,
+        reason: reason || 'Privilege restored to full access.',
+      },
+    }),
+  ]);
+
+  revalidatePath('/admin');
+  revalidatePath('/admin/reports');
+
+  return newPrivilege;
 }
