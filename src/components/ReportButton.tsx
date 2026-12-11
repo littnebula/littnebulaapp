@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { Button, Modal, Form, Alert } from 'react-bootstrap';
+import { Modal, Form, Alert } from 'react-bootstrap';
 import { submitContentReport } from '@/lib/dbActions';
 
 const ReportButton = ({ wordcloudId }: { wordcloudId: number }) => {
@@ -52,14 +52,13 @@ const ReportButton = ({ wordcloudId }: { wordcloudId: number }) => {
 
   return (
     <>
-      <Button
-        variant="outline-danger"
-        size="sm"
-        className="position-relative z-2"
+      <button
+        type="button"
+        className="btn btn-outline-danger btn-sm position-relative z-2"
         onClick={() => setShow(true)}
       >
         Report
-      </Button>
+      </button>
 
       <Modal
         show={show}
@@ -130,26 +129,31 @@ const ReportButton = ({ wordcloudId }: { wordcloudId: number }) => {
 
           <Modal.Footer className="border-secondary">
             {message ? (
-              <Button variant="secondary" onClick={handleClose}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={handleClose}
+              >
                 Close
-              </Button>
+              </button>
             ) : (
               <>
-                <Button
-                  variant="outline-light"
+                <button
+                  type="button"
+                  className="btn btn-outline-light"
                   onClick={handleClose}
                   disabled={submitting}
                 >
                   Cancel
-                </Button>
+                </button>
 
-                <Button
-                  variant="danger"
+                <button
                   type="submit"
+                  className="btn btn-danger"
                   disabled={submitting || !reason || !comment.trim()}
                 >
                   {submitting ? 'Submitting...' : 'Submit Report'}
-                </Button>
+                </button>
               </>
             )}
           </Modal.Footer>
