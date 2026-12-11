@@ -45,7 +45,7 @@ const CollectionCard = ({coll, truncLimit = 32}: {coll: Collection, truncLimit?:
       <div className="position-relative text-center px-3 pb-2 mt-auto">
         <div
           className="position-absolute end-0 me-3"
-          style={{ zIndex: 5, top: '-10px' }}
+          style={{ zIndex: 5, top: '-40px' }}
         >
           <ReportButton collectionId={coll.id} />
         </div>
