@@ -182,7 +182,7 @@ const ReportDetailsModal = ({
               report.comments.map((comment) => (
                 <div
                   key={comment.id}
-                  className="border rounded p-3 mb-2"
+                  className="border rounded p-3 mb-2 bg-dark text-light"
                 >
                   <div className="d-flex align-items-center gap-2 mb-1 flex-wrap">
                     <strong>{comment.owner}</strong>
@@ -200,9 +200,11 @@ const ReportDetailsModal = ({
                     )}
                   </div>
 
-                  <p className="mb-1">{comment.comment}</p>
+                  <p className="mb-1 text-light">
+                    {comment.comment}
+                  </p>
 
-                  <small className="text-secondary">
+                  <small className="text-white-50">
                     {new Date(comment.timestamp).toLocaleString()}
                   </small>
                 </div>
@@ -226,7 +228,11 @@ const ReportDetailsModal = ({
 
                   <textarea
                     name="comment"
-                    className="form-control mb-2"
+                    className="form-control mb-2 text-light"
+                    style={{
+                      backgroundColor: '#3a4149',
+                      border: '1px solid #666',
+                    }}
                     rows={3}
                     placeholder="Enter an admin comment..."
                     required
@@ -261,7 +267,11 @@ const ReportDetailsModal = ({
                   <select
                     id={`status-${report.id}`}
                     name="status"
-                    className="form-select mb-3"
+                    className="form-select mb-3 text-light"
+                    style={{
+                      backgroundColor: '#3a4149',
+                      border: '1px solid #666',
+                    }}
                     defaultValue={report.status}
                   >
                     <option value={ReportStatus.PENDING}>
@@ -285,7 +295,11 @@ const ReportDetailsModal = ({
                   <textarea
                     id={`status-comment-${report.id}`}
                     name="comment"
-                    className="form-control mb-3"
+                    className="form-control mb-3 text-light"
+                    style={{
+                      backgroundColor: '#3a4149',
+                      border: '1px solid #666',
+                    }}
                     rows={3}
                     placeholder="Add a comment when updating the status..."
                   />
