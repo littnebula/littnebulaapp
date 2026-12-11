@@ -215,6 +215,7 @@ const AdminUserManagement = ({ users }: { users: AdminUser[] }) => {
               <th style={{ width: '1%' }}>#</th>
               <th>User</th>
               <th>Role</th>
+              <th>Territories & Clusters</th>
               <th>Manage Access</th>
             </tr>
           </thead>
@@ -238,6 +239,15 @@ const AdminUserManagement = ({ users }: { users: AdminUser[] }) => {
                 <td>{user.role}</td>
 
                 <td>
+                  <Link
+                    href={`/user/${user.id}`}
+                    className="text-info"
+                  >
+                    View Profile
+                  </Link>
+                </td>
+
+                <td>
                   <UserPrivilegeControl user={user} />
                 </td>
               </tr>
@@ -245,7 +255,7 @@ const AdminUserManagement = ({ users }: { users: AdminUser[] }) => {
 
             {slicedUsers.length === 0 && (
               <tr>
-                <td colSpan={4} className="text-center">
+                <td colSpan={5} className="text-center">
                   No users found.
                 </td>
               </tr>
