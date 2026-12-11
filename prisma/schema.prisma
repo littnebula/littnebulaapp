@@ -238,7 +238,7 @@ model Comment {
   collectionId  Int? 
   report    Report? @relation(fields: [reportId], references: [id], onDelete: Cascade)
   reportId  Int? 
-
+  reportStatus ReportStatus?
 }
 
 

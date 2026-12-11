@@ -1,17 +1,22 @@
 import { Col, Container, Row, Table } from 'react-bootstrap';
 import Link from 'next/link';
 
+import { Prisma, ReportStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { adminProtectedPage } from '@/lib/page-protection';
 import { auth } from '@/lib/auth';
-import { addReportComment } from '@/lib/dbActions';
+import ReportDetailsModal from './ReportDetails';
 
 const REPORTS_PER_PAGE = 10;
 
 const AdminReportsPage = async ({
   searchParams,
 }: {
-  searchParams: Promise<{ userId?: string; page?: string }>;
+  searchParams: Promise<{
+    userId?: string;
+    page?: string;
+    pastPage?: string;
+  }>;
 }) => {
   const session = await auth();
 
@@ -30,6 +35,7 @@ const AdminReportsPage = async ({
   const params = await searchParams;
   const parsedUserId = Number(params.userId);
   const parsedPage = Number(params.page);
+  const parsedPastPage = Number(params.pastPage);
 
   const userId =
     params.userId &&
@@ -43,43 +49,78 @@ const AdminReportsPage = async ({
       ? parsedPage
       : 1;
 
-  const where = userId ? { userId } : undefined;
+  const currentPastPage =
+    Number.isInteger(parsedPastPage) && parsedPastPage > 0
+      ? parsedPastPage
+      : 1;
 
-  const totalReports = await prisma.report.count({
-    where,
+  const activeWhere = {
+    ...(userId ? { userId } : {}),
+    status: {
+      in: [ReportStatus.PENDING, ReportStatus.REVIEWED],
+    },
+  };
+
+  const pastWhere = {
+    ...(userId ? { userId } : {}),
+    status: ReportStatus.RESOLVED,
+  };
+
+  const totalActiveReports = await prisma.report.count({
+    where: activeWhere,
   });
 
-  const totalPages = Math.max(
+  const totalPastReports = await prisma.report.count({
+    where: pastWhere,
+  });
+
+  const totalActivePages = Math.max(
     1,
-    Math.ceil(totalReports / REPORTS_PER_PAGE),
+    Math.ceil(totalActiveReports / REPORTS_PER_PAGE),
   );
 
-  const safePage = Math.min(currentPage, totalPages);
+  const totalPastPages = Math.max(
+    1,
+    Math.ceil(totalPastReports / REPORTS_PER_PAGE),
+  );
 
-  const reports = await prisma.report.findMany({
-    where,
-    include: {
-      reporter: {
-        select: {
-          email: true,
-          role: true,
-        },
-      },
-      reportedUser: {
-        select: { email: true },
-      },
-      wordcloud: {
-        select: { title: true },
-      },
-      collection: {
-        select: { title: true },
-      },
-      comments: {
-        orderBy: { timestamp: 'asc' },
+  const safePage = Math.min(currentPage, totalActivePages);
+  const safePastPage = Math.min(currentPastPage, totalPastPages);
+
+  const reportInclude = {
+    reporter: {
+      select: {
+        email: true,
+        role: true,
       },
     },
+    reportedUser: {
+      select: { email: true },
+    },
+    wordcloud: {
+      select: { title: true },
+    },
+    collection: {
+      select: { title: true },
+    },
+    comments: {
+      orderBy: { timestamp: 'asc' },
+    },
+  } satisfies Prisma.ReportInclude;
+
+  const activeReports = await prisma.report.findMany({
+    where: activeWhere,
+    include: reportInclude,
     orderBy: { createdAt: 'desc' },
     skip: (safePage - 1) * REPORTS_PER_PAGE,
+    take: REPORTS_PER_PAGE,
+  });
+
+  const pastReports = await prisma.report.findMany({
+    where: pastWhere,
+    include: reportInclude,
+    orderBy: { createdAt: 'desc' },
+    skip: (safePastPage - 1) * REPORTS_PER_PAGE,
     take: REPORTS_PER_PAGE,
   });
 
@@ -90,17 +131,182 @@ const AdminReportsPage = async ({
       })
     : null;
 
-  const getPageUrl = (page: number) => {
+  const getPageUrl = (page: number, past = false) => {
     const query = new URLSearchParams();
 
     if (userId) {
       query.set('userId', String(userId));
     }
 
-    query.set('page', String(page));
+    if (past) {
+      query.set('pastPage', String(page));
+    } else {
+      query.set('page', String(page));
+    }
 
     return `/admin/reports?${query.toString()}`;
   };
+
+  const renderReportTable = (
+    reports: typeof activeReports,
+    readOnly: boolean,
+  ) => (
+    <Table
+      striped
+      bordered
+      hover
+      responsive
+      className="table-dark align-middle"
+    >
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Report Type</th>
+          <th>Reported Item / User</th>
+          <th>Submitted By</th>
+          <th>Reason</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {reports.map((report) => (
+          <tr key={report.id}>
+            <td>{report.id}</td>
+
+            <td>
+              {report.reporter.role === 'ADMIN' ? (
+                <span className="badge bg-danger">
+                  Admin Report
+                </span>
+              ) : (
+                <span
+                  className="badge"
+                  style={{
+                    backgroundColor: '#164a7b',
+                    color: 'white',
+                  }}
+                >
+                  User Report
+                </span>
+              )}
+            </td>
+
+            <td>
+              {report.wordcloud && (
+                <div>
+                  Territory: {report.wordcloud.title}
+                </div>
+              )}
+
+              {report.collection && (
+                <div>
+                  Cluster: {report.collection.title}
+                </div>
+              )}
+
+              {report.reportedUser && (
+                <div>
+                  User: {report.reportedUser.email}
+                </div>
+              )}
+
+              {!report.wordcloud &&
+                !report.collection &&
+                !report.reportedUser && (
+                  <span className="text-secondary">
+                    Content or deleted user
+                  </span>
+                )}
+            </td>
+
+            <td>{report.reporter.email}</td>
+
+            <td>{report.reason}</td>
+
+            <td>
+              <span
+                className={`badge ${
+                  report.status === ReportStatus.PENDING
+                    ? 'bg-warning text-dark'
+                    : report.status === ReportStatus.REVIEWED
+                      ? 'bg-info text-dark'
+                      : 'bg-success'
+                }`}
+              >
+                {report.status}
+              </span>
+            </td>
+
+            <td>
+              {report.createdAt.toLocaleDateString()}
+            </td>
+
+            <td>
+              <ReportDetailsModal
+                report={report}
+                readOnly={readOnly}
+              />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </Table>
+  );
+
+  const renderPagination = (
+    page: number,
+    totalPages: number,
+    past = false,
+  ) => (
+    <div className="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+      <Link
+        href={getPageUrl(1, past)}
+        className={`btn darkbutton1 text-light ${
+          page === 1 ? 'disabled' : ''
+        }`}
+        aria-disabled={page === 1}
+      >
+        {'<<'}
+      </Link>
+
+      <Link
+        href={getPageUrl(Math.max(1, page - 1), past)}
+        className={`btn darkbutton1 text-light ${
+          page === 1 ? 'disabled' : ''
+        }`}
+        aria-disabled={page === 1}
+      >
+        Previous
+      </Link>
+
+      <span>
+        Page {page} of {totalPages}
+      </span>
+
+      <Link
+        href={getPageUrl(Math.min(totalPages, page + 1), past)}
+        className={`btn darkbutton1 text-light ${
+          page === totalPages ? 'disabled' : ''
+        }`}
+        aria-disabled={page === totalPages}
+      >
+        Next
+      </Link>
+
+      <Link
+        href={getPageUrl(totalPages, past)}
+        className={`btn darkbutton1 text-light ${
+          page === totalPages ? 'disabled' : ''
+        }`}
+        aria-disabled={page === totalPages}
+      >
+        {'>>'}
+      </Link>
+    </div>
+  );
 
   return (
     <main>
@@ -118,9 +324,9 @@ const AdminReportsPage = async ({
                     : 'Reports and Moderation History'}
                 </h1>
 
-                    <Link href="/admin" className="btn btn-secondary">
-                    Back to User Management
-                    </Link>
+                <Link href="/admin" className="btn btn-secondary">
+                  Back to User Management
+                </Link>
               </div>
 
               {userId && (
@@ -133,301 +339,72 @@ const AdminReportsPage = async ({
               )}
 
               <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h3 className="mb-0">Active Reports</h3>
+
                 <p className="mb-0">
-                  Showing {totalReports === 0 ? 0 : (safePage - 1) * REPORTS_PER_PAGE + 1}-
-                  {Math.min(safePage * REPORTS_PER_PAGE, totalReports)} of {totalReports} reports
+                  Showing{' '}
+                  {totalActiveReports === 0
+                    ? 0
+                    : (safePage - 1) * REPORTS_PER_PAGE + 1}
+                  -
+                  {Math.min(
+                    safePage * REPORTS_PER_PAGE,
+                    totalActiveReports,
+                  )}{' '}
+                  of {totalActiveReports} active reports
                 </p>
-
-                <div className="d-flex gap-2 flex-wrap">
-                  <span
-                    className="badge"
-                    style={{
-                      backgroundColor: '#164a7b',
-                      color: 'white',
-                    }}
-                  >
-                    User Report
-                  </span>
-
-                  <span className="badge bg-danger">
-                    Admin Report
-                  </span>
-                </div>
               </div>
 
-              {reports.length === 0 ? (
-                <p>No reports have been submitted.</p>
+              {activeReports.length === 0 ? (
+                <p>No active reports.</p>
               ) : (
-                <Table
-                  striped
-                  bordered
-                  hover
-                  responsive
-                  className="table-dark align-middle"
-                >
-                  <thead>
-                    <tr>
-                      <th>#</th>
-                      <th>Report Type</th>
-                      <th>Reported Item / User</th>
-                      <th>Submitted By</th>
-                      <th>Reason</th>
-                      <th>Status</th>
-                      <th>Date</th>
-                      <th>Details</th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    {reports.map((report) => (
-                      <tr key={report.id}>
-                        <td>{report.id}</td>
-
-                        <td>
-                          {report.reporter.role === 'ADMIN' ? (
-                            <span className="badge bg-danger">
-                              Admin Report
-                            </span>
-                          ) : (
-                            <span
-                              className="badge"
-                              style={{
-                                backgroundColor: '#164a7b',
-                                color: 'white',
-                              }}
-                            >
-                              User Report
-                            </span>
-                          )}
-                        </td>
-
-                        <td>
-                          {report.wordcloud && (
-                            <div>
-                              Territory: {report.wordcloud.title}
-                            </div>
-                          )}
-
-                          {report.collection && (
-                            <div>
-                              Cluster: {report.collection.title}
-                            </div>
-                          )}
-
-                          {report.reportedUser && (
-                            <div>
-                              User: {report.reportedUser.email}
-                            </div>
-                          )}
-
-                          {!report.wordcloud &&
-                            !report.collection &&
-                            !report.reportedUser && (
-                              <span className="text-secondary">
-                                Content or deleted user
-                              </span>
-                            )}
-                        </td>
-
-                        <td>{report.reporter.email}</td>
-
-                        <td>{report.reason}</td>
-
-                        <td>
-                          <span className="badge bg-secondary">
-                            {report.status}
-                          </span>
-                        </td>
-
-                        <td>
-                          {report.createdAt.toLocaleDateString()}
-                        </td>
-
-                        <td>
-                          <details>
-                            <summary style={{ cursor: 'pointer' }}>
-                              View Details
-                            </summary>
-
-                            <div
-                              className="p-3 mt-2 rounded"
-                              style={{
-                                backgroundColor: '#343a40',
-                                minWidth: '280px',
-                              }}
-                            >
-                              <p>
-                                <strong>Report Type:</strong>{' '}
-                                {report.reporter.role === 'ADMIN'
-                                  ? 'Admin Report'
-                                  : 'User Report'}
-                              </p>
-
-                              <p>
-                                <strong>Submitted By:</strong>{' '}
-                                {report.reporter.email}
-                              </p>
-
-                              <p>
-                                <strong>Reported User:</strong>{' '}
-                                {report.reportedUser?.email ??
-                                  (report.wordcloud || report.collection
-                                    ? 'Not an account report'
-                                    : 'User no longer exists')}
-                              </p>
-
-                              {report.wordcloud && (
-                                <p>
-                                  <strong>Territory:</strong>{' '}
-                                  {report.wordcloud.title}
-                                </p>
-                              )}
-
-                              {report.collection && (
-                                <p>
-                                  <strong>Cluster:</strong>{' '}
-                                  {report.collection.title}
-                                </p>
-                              )}
-
-                              <p>
-                                <strong>Context:</strong> {report.context}
-                              </p>
-
-                              <p>
-                                <strong>Reason:</strong> {report.reason}
-                              </p>
-
-                              {report.comment && (
-                                <div className="p-3 mb-3 rounded bg-dark">
-                                  <strong>Reporter Comment:</strong>
-                                  <p className="mb-0 mt-2">
-                                    {report.comment}
-                                  </p>
-                                </div>
-                              )}
-
-                              <p>
-                                <strong>Status:</strong> {report.status}
-                              </p>
-
-                              <p>
-                                <strong>Date:</strong>{' '}
-                                {report.createdAt.toLocaleString()}
-                              </p>
-
-                              <hr className="border-secondary" />
-
-                              <h5>Admin Comments</h5>
-
-                              {report.comments.length === 0 ? (
-                                <p>No admin comments yet.</p>
-                              ) : (
-                                report.comments.map((comment) => (
-                                  <div
-                                    key={comment.id}
-                                    className="p-3 mb-2 rounded bg-dark"
-                                  >
-                                    <strong>{comment.owner}</strong>
-
-                                    <p className="mb-1">
-                                      {comment.comment}
-                                    </p>
-
-                                    <small className="text-secondary">
-                                      {comment.timestamp.toLocaleString()}
-                                    </small>
-                                  </div>
-                                ))
-                              )}
-
-                              <form
-                                action={addReportComment}
-                                className="mt-3"
-                              >
-                                <input
-                                  type="hidden"
-                                  name="reportId"
-                                  value={report.id}
-                                />
-
-                                <div className="mb-2">
-                                  <label className="form-label">
-                                    Add Admin Comment
-                                  </label>
-
-                                  <textarea
-                                    name="comment"
-                                    rows={2}
-                                    placeholder="Enter an admin-only comment..."
-                                    required
-                                    className="form-control bg-dark text-light border-secondary"
-                                  />
-                                </div>
-
-                                    <button
-                                    type="submit"
-                                    className="btn darkbutton1 text-light"
-                                    >
-                                    Add Comment
-                                    </button>
-                              </form>
-                            </div>
-                          </details>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </Table>
+                renderReportTable(activeReports, false)
               )}
 
-              {totalReports > 0 && (
-                <div className="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
-                  <Link
-                    href={getPageUrl(1)}
-                    className={`btn darkbutton1 text-light ${
-                      safePage === 1 ? 'disabled' : ''
-                    }`}
-                    aria-disabled={safePage === 1}
-                  >
-                    {'<<'}
-                  </Link>
+              {totalActiveReports > 0 &&
+                renderPagination(safePage, totalActivePages)}
 
-                  <Link
-                    href={getPageUrl(Math.max(1, safePage - 1))}
-                    className={`btn darkbutton1 text-light ${
-                      safePage === 1 ? 'disabled' : ''
-                    }`}
-                    aria-disabled={safePage === 1}
-                  >
-                    Previous
-                  </Link>
+              <hr className="border-secondary my-4" />
 
+              <details>
+                <summary
+                  className="d-flex align-items-center justify-content-between"
+                  style={{
+                    cursor: 'pointer',
+                    fontSize: '1.25rem',
+                    fontWeight: 'bold',
+                  }}
+                >
                   <span>
-                    Page {safePage} of {totalPages}
+                    Resolved Reports ({totalPastReports})
                   </span>
 
-                  <Link
-                    href={getPageUrl(Math.min(totalPages, safePage + 1))}
-                    className={`btn darkbutton1 text-light ${
-                      safePage === totalPages ? 'disabled' : ''
-                    }`}
-                    aria-disabled={safePage === totalPages}
-                  >
-                    Next
-                  </Link>
+                  <span className="text-secondary">
+                    Expand / Collapse
+                  </span>
+                </summary>
 
-                  <Link
-                    href={getPageUrl(totalPages)}
-                    className={`btn darkbutton1 text-light ${
-                      safePage === totalPages ? 'disabled' : ''
-                    }`}
-                    aria-disabled={safePage === totalPages}
-                  >
-                    {'>>'}
-                  </Link>
+                <div className="mt-3">
+                  <p>
+                    These reports have been resolved. You can expand
+                    their details to review the original report and
+                    admin comments.
+                  </p>
+
+                  {pastReports.length === 0 ? (
+                    <p>No resolved reports.</p>
+                  ) : (
+                    renderReportTable(pastReports, true)
+                  )}
+
+                  {totalPastReports > 0 &&
+                    renderPagination(
+                      safePastPage,
+                      totalPastPages,
+                      true,
+                    )}
                 </div>
-              )}
+              </details>
             </div>
           </Col>
         </Row>
