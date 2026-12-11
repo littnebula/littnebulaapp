@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { auth } from '@/lib/auth';
 import { Container, Row, Col, Card } from 'react-bootstrap';
 import Link from 'next/link';
 import WordCloudCard from '@/components/WordCloudCard';
@@ -73,6 +74,11 @@ const Search = async ({
 }: Props) => {
   const term = searchTerm.trim();
 
+  const session = await auth();
+  const currentUserId = session?.user?.id
+    ? Number(session.user.id)
+    : null;
+
   // Getting the tags
   const publicWordClouds = await prisma.wordCloud.findMany({
     where: {
@@ -97,7 +103,7 @@ const Search = async ({
             displayIcon: true,
             displayColorHue: true,
             displayColorSat: true,
-            displayColorLit: true
+            displayColorLit: true,
           },
         })
       : [];
@@ -119,7 +125,7 @@ const Search = async ({
                   },
                 }
               : {}),
-          }
+          },
         })
       : [];
 
@@ -152,7 +158,7 @@ const Search = async ({
       ? await prisma.collection.findMany({
           where: {
             visibility: 'PUBLIC',
-          }
+          },
         })
       : [];
 
@@ -164,17 +170,19 @@ const Search = async ({
         ),
       )
     : collections;
-  
+
   filteredCollections.sort((a, b) => {
     if (sortBy === 'popular') {
       return b.bookmarks - a.bookmarks;
     }
+
     if (sortBy === 'views') {
       return b.views - a.views;
     }
+
     return b.createdAt.getTime() - a.createdAt.getTime();
   });
-  
+
   return (
     <main>
       <Container className="py-3">
@@ -246,6 +254,7 @@ const Search = async ({
                 >
                   Territories
                 </label>
+
                 <input
                   type="radio"
                   className="btn-check"
@@ -319,7 +328,7 @@ const Search = async ({
                         className="h-100 text-light"
                         style={{
                           maxWidth: '400px',
-                          backgroundColor: `hsla(${user.displayColorHue}, ${user.displayColorSat}%, ${user.displayColorLit *0.3}%, 60%)`,
+                          backgroundColor: `hsla(${user.displayColorHue}, ${user.displayColorSat}%, ${user.displayColorLit * 0.3}%, 60%)`,
                           borderColor: `hsl(${user.displayColorHue} ${user.displayColorSat}% ${user.displayColorLit}%)`,
                         }}
                       >
@@ -328,7 +337,10 @@ const Search = async ({
                           className="text-decoration-none text-reset"
                         >
                           <div className="card-body">
-                            <h5 className="card-title"><DynamicIcon name={user.displayIcon}/>{user.email}</h5>
+                            <h5 className="card-title">
+                              <DynamicIcon name={user.displayIcon} />
+                              {user.email}
+                            </h5>
                           </div>
                         </Link>
                       </Card>
@@ -350,7 +362,11 @@ const Search = async ({
                 <Row>
                   {filteredWordClouds.map((wordcloud) => (
                     <Col md={12} lg={6} key={wordcloud.id} className="mb-3">
-                      <WordCloudCard wc={wordcloud} truncLimit={160} tagsLimit={99}
+                      <WordCloudCard
+                        wc={wordcloud}
+                        truncLimit={160}
+                        tagsLimit={99}
+                        currentUserId={currentUserId}
                       />
                     </Col>
                   ))}
@@ -360,6 +376,7 @@ const Search = async ({
               )}
             </>
           )}
+
         {submitted &&
           (searchType === 'all' || searchType === 'clusters') && (
             <>
@@ -369,7 +386,9 @@ const Search = async ({
                 <Row>
                   {filteredCollections.map((coll) => (
                     <Col xs={12} key={coll.id} className="mb-3">
-                      <CollectionCard coll={coll}
+                      <CollectionCard
+                        coll={coll}
+                        currentUserId={currentUserId}
                       />
                     </Col>
                   ))}

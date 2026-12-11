@@ -18,14 +18,24 @@ function stringToHslColor(
   return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
 }
 
-const WordCloudCard = ({wc, truncLimit = 32, tagsLimit = 3}: {wc: WordCloud, truncLimit?: number, tagsLimit?: number}) => {
+const WordCloudCard = ({
+  wc,
+  truncLimit = 32,
+  tagsLimit = 3,
+  currentUserId,
+}: {
+  wc: WordCloud;
+  truncLimit?: number;
+  tagsLimit?: number;
+  currentUserId: number | null;
+}) => {
   return (
     <Card
       className="w-100 h-100 text-light"
       style={{
         background: `linear-gradient(210deg, hsl(${wc.displayColorHue}, ${wc.displayColorSat * 0.6}%, 10%), #00000067)`,
         border: '2px solid #b9b9b9',
-        borderColor: `hsl(${wc.displayColorHue}, ${(wc.displayColorSat * 0.5)}%, ${(wc.displayColorLit *0.8)}%)`,
+        borderColor: `hsl(${wc.displayColorHue}, ${(wc.displayColorSat * 0.5)}%, ${(wc.displayColorLit * 0.8)}%)`,
         borderRadius: '0.375rem',
         borderStyle: 'outset',
       }}
@@ -40,18 +50,18 @@ const WordCloudCard = ({wc, truncLimit = 32, tagsLimit = 3}: {wc: WordCloud, tru
               {truncateString(wc.title, truncLimit)}
             </h5>
 
-            <span style={{ color: "white", flexShrink: 0, marginLeft: '8px' }}>
-              <DynamicIcon name={wc.displayIcon} size={44} strokeWidth={1.6}/>
+            <span style={{ color: 'white', flexShrink: 0, marginLeft: '8px' }}>
+              <DynamicIcon name={wc.displayIcon} size={44} strokeWidth={1.6} />
             </span>
           </div>
 
-          <p className="mb-2" style={{color: '#b4b4b4'}}>
+          <p className="mb-2" style={{ color: '#b4b4b4' }}>
             <small>
               {new Intl.DisplayNames(['en'], { type: 'language' }).of(wc.language) ?? wc.language}
             </small>
           </p>
 
-          <p className="card-text" style={{color: '#b4b4b4'}}>
+          <p className="card-text" style={{ color: '#b4b4b4' }}>
             {truncateString(wc.description, truncLimit)}
           </p>
 
@@ -61,7 +71,7 @@ const WordCloudCard = ({wc, truncLimit = 32, tagsLimit = 3}: {wc: WordCloud, tru
           </div>
 
           <div>
-            {[...new Set(wc.tags.slice(0,tagsLimit))].map((tag) => (
+            {[...new Set(wc.tags.slice(0, tagsLimit))].map((tag) => (
               <span
                 key={tag}
                 className="badge me-1 mb-1"
@@ -72,7 +82,8 @@ const WordCloudCard = ({wc, truncLimit = 32, tagsLimit = 3}: {wc: WordCloud, tru
               >
                 {truncateString(tag, 20)}
               </span>
-            ))} {(wc.tags.length > tagsLimit && ('...'))}
+            ))}{' '}
+            {wc.tags.length > tagsLimit && '...'}
           </div>
         </div>
       </Link>
@@ -92,7 +103,11 @@ const WordCloudCard = ({wc, truncLimit = 32, tagsLimit = 3}: {wc: WordCloud, tru
           className="position-absolute end-0 me-3"
           style={{ zIndex: 5, top: '-10px' }}
         >
-          <ReportButton wordcloudId={wc.id} />
+          <ReportButton
+            wordcloudId={wc.id}
+            ownerId={wc.creatorId}
+            currentUserId={currentUserId}
+          />
         </div>
       </div>
     </Card>

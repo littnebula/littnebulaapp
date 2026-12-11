@@ -1,20 +1,22 @@
 'use client';
+
 import { Collection, WordCloud } from "@prisma/client";
 import Link from "next/link";
 import { Card, Col, Nav, Row, TabContainer, TabContent, TabPane } from "react-bootstrap";
 import PaginateSpaces from "./PaginateSpaces";
 
 const UserDashboard = ({
-  ownedwc, 
-  bookmarkedwc, 
+  ownedwc,
+  bookmarkedwc,
   recentwc,
   sharedwc,
   ownedcoll,
   bookmarkedcoll,
   recentcoll,
-  sharedcoll
-  }: {
-  ownedwc: WordCloud[], 
+  sharedcoll,
+  currentUserId
+}: {
+  ownedwc: WordCloud[],
   bookmarkedwc: WordCloud[],
   recentwc: WordCloud[],
   sharedwc: WordCloud[],
@@ -22,7 +24,8 @@ const UserDashboard = ({
   bookmarkedcoll: Collection[],
   recentcoll: Collection[],
   sharedcoll: Collection[],
-  }) => {
+  currentUserId: number
+}) => {
   return (
     <Card className="px-4 py-2 darkcard1">
       <TabContainer defaultActiveKey="owned">
@@ -36,22 +39,23 @@ const UserDashboard = ({
                 border: '1px solid #0399de',
               }}
             >
-            <h5>Embark on New Voyage</h5>
+              <h5>Embark on New Voyage</h5>
             </Link>
           </Col>
           {((ownedwc.length + bookmarkedwc.length) > 1) && (
-          <Col xs='auto'>
-            <Link 
-              href='/addCollection' 
-              className="btn btn-success btn-lg my-2"
-              style={{
-                backgroundColor: 'rgba(130, 65, 0, 0.9)',
-                border: '1px solid #ff9100',
-              }}
+            <Col xs='auto'>
+              <Link
+                href='/addCollection'
+                className="btn btn-success btn-lg my-2"
+                style={{
+                  backgroundColor: 'rgba(130, 65, 0, 0.9)',
+                  border: '1px solid #ff9100',
+                }}
               >
-              <h5>Organize a New Cluster</h5>
-            </Link>
-          </Col>)}
+                <h5>Organize a New Cluster</h5>
+              </Link>
+            </Col>
+          )}
           <Col xs="auto" className="ms-auto">
             <Link
               href='/addByFiles'
@@ -61,11 +65,11 @@ const UserDashboard = ({
                 border: '1px solid #c300ff',
               }}
             >
-            <h5>Govern My Nebula</h5>
+              <h5>Govern My Nebula</h5>
             </Link>
           </Col>
         </Row>
-        <hr/>
+        <hr />
         <h2 className="px-2">
           Accessible Sectors
         </h2>
@@ -87,23 +91,43 @@ const UserDashboard = ({
           <Col className="justify-content-center">
             <TabContent>
               <TabPane eventKey="owned">
-                <PaginateSpaces wordclouds={ownedwc} collections={ownedcoll} bottomTravelBar={false} />
+                <PaginateSpaces
+                  wordclouds={ownedwc}
+                  collections={ownedcoll}
+                  bottomTravelBar={false}
+                  currentUserId={currentUserId}
+                />
               </TabPane>
               <TabPane eventKey="bookmarked">
-                <PaginateSpaces wordclouds={bookmarkedwc} collections={bookmarkedcoll} bottomTravelBar={false} />
+                <PaginateSpaces
+                  wordclouds={bookmarkedwc}
+                  collections={bookmarkedcoll}
+                  bottomTravelBar={false}
+                  currentUserId={currentUserId}
+                />
               </TabPane>
               <TabPane eventKey="recent">
-                <PaginateSpaces wordclouds={recentwc} collections={recentcoll} bottomTravelBar={false} />
+                <PaginateSpaces
+                  wordclouds={recentwc}
+                  collections={recentcoll}
+                  bottomTravelBar={false}
+                  currentUserId={currentUserId}
+                />
               </TabPane>
               <TabPane eventKey="shared">
-                <PaginateSpaces wordclouds={sharedwc} collections={sharedcoll} bottomTravelBar={false} />
+                <PaginateSpaces
+                  wordclouds={sharedwc}
+                  collections={sharedcoll}
+                  bottomTravelBar={false}
+                  currentUserId={currentUserId}
+                />
               </TabPane>
             </TabContent>
           </Col>
         </Row>
       </TabContainer>
     </Card>
-  )
-}
+  );
+};
 
 export default UserDashboard;

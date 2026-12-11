@@ -16,6 +16,9 @@ const UserProfileDetails = async ({ id }: Props) => {
 
   const session = await auth();
   const isAdmin = session?.user?.role === 'ADMIN';
+  const currentUserId = session?.user?.id
+    ? Number(session.user.id)
+    : null;
 
   const user = await prisma.user.findUnique({
     where: {
@@ -40,7 +43,7 @@ const UserProfileDetails = async ({ id }: Props) => {
         <Card
           className="mb-4 text-light"
           style={{
-            backgroundColor: `hsla(${user.displayColorHue},${user.displayColorSat *0.7}%,${user.displayColorLit *0.3}%, 70%)`,
+            backgroundColor: `hsla(${user.displayColorHue},${user.displayColorSat * 0.7}%,${user.displayColorLit * 0.3}%, 70%)`,
             borderColor: `hsl(${user.displayColorHue} ${user.displayColorSat}% ${user.displayColorLit}%)`,
             borderWidth: '2px'
           }}
@@ -62,7 +65,10 @@ const UserProfileDetails = async ({ id }: Props) => {
           <Row>
             {user.ownedWC.map((wordcloud) => (
               <Col md={6} lg={4} key={wordcloud.id} className="mb-3">
-                <WordCloudCard wc={wordcloud}/>
+                <WordCloudCard
+                  wc={wordcloud}
+                  currentUserId={currentUserId}
+                />
               </Col>
             ))}
           </Row>

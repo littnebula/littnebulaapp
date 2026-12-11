@@ -7,9 +7,16 @@ import { submitContentReport } from '@/lib/dbActions';
 type ReportButtonProps = {
   wordcloudId?: number;
   collectionId?: number;
+  ownerId: number;
+  currentUserId: number | null;
 };
 
-const ReportButton = ({ wordcloudId, collectionId }: ReportButtonProps) => {
+const ReportButton = ({
+  wordcloudId,
+  collectionId,
+  ownerId,
+  currentUserId,
+}: ReportButtonProps) => {
   const [show, setShow] = useState(false);
   const [reason, setReason] = useState('');
   const [comment, setComment] = useState('');
@@ -20,6 +27,14 @@ const ReportButton = ({ wordcloudId, collectionId }: ReportButtonProps) => {
   const isCollection = collectionId !== undefined;
   const contentId = isCollection ? collectionId : wordcloudId;
   const contentType = isCollection ? 'Collection' : 'Territory';
+
+  if (
+    contentId === undefined ||
+    (wordcloudId !== undefined && collectionId !== undefined) ||
+    ownerId === currentUserId
+  ) {
+    return null;
+  }
 
   const handleClose = () => {
     if (submitting) return;
@@ -66,10 +81,6 @@ const ReportButton = ({ wordcloudId, collectionId }: ReportButtonProps) => {
       setSubmitting(false);
     }
   };
-
-  if (contentId === undefined || (wordcloudId !== undefined && collectionId !== undefined)) {
-    return null;
-  }
 
   return (
     <>
