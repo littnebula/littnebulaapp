@@ -2,6 +2,8 @@ import { loggedInProtectedPage } from '@/lib/page-protection';
 import { auth } from '@/lib/auth';
 import { Card, Container } from 'react-bootstrap';
 import MultiTxtUploader from '@/components/FileInputForm';
+import MultiDeleteSpaces, { Space } from '@/components/MultiDeleteSpacesForm';
+import { prisma } from '@/lib/prisma';
 
 const AddWordCloudsByFilepage = async () => {
   // Protect the page, only logged in users can access it.
@@ -13,7 +15,23 @@ const AddWordCloudsByFilepage = async () => {
   );
   const currentUser = session?.user?.email || '';
   const currentUserId = session?.user?.id || '';
-  // console.log(session)
+  
+  const ownedSpaces: Space[] = []
+  const wordclouds = await prisma.wordCloud.findMany({
+    where: { creatorId: +currentUserId }
+  })
+  wordclouds.forEach((wc) => {
+    ownedSpaces.push({idx: ownedSpaces.length, id: wc.id, title: wc.title, type: 'wordcloud'})
+  })
+  const collections = await prisma.collection.findMany({
+    where: { userId: +currentUserId }
+  })
+  collections.forEach((col) => {
+    ownedSpaces.push({idx: ownedSpaces.length, id: col.id, title: col.title, type: 'collection'})
+  })
+
+
+
   return (
     <main>
       <Container className='my-4'>
@@ -29,6 +47,11 @@ const AddWordCloudsByFilepage = async () => {
           userEmail={currentUser}
           userId={+currentUserId}
           />
+        </Card>
+        <Card
+        className='darkcard1 p-8'
+        >
+          <MultiDeleteSpaces spaceset={ownedSpaces}/>
         </Card>
       </Container>
     </main>

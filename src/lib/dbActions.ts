@@ -809,3 +809,17 @@ export async function addReportComment(formData: FormData) {
 
   revalidatePath('/admin');
 }
+
+export async function DeletionMultipleSpaces( wcIds: number[], collIds: number[]) {
+  await prisma.wordCloud.deleteMany({
+    where: {
+      id: { in: wcIds }
+    }
+  })
+
+  await prisma.wordCloud.deleteMany({
+    where: {
+      id: { in: collIds }
+    }
+  })
+}
