@@ -4,13 +4,37 @@ import { useState, type FormEvent } from 'react';
 import { Modal, Form, Alert } from 'react-bootstrap';
 import { submitContentReport } from '@/lib/dbActions';
 
-const ReportButton = ({ wordcloudId }: { wordcloudId: number }) => {
+type ReportButtonProps = {
+  wordcloudId?: number;
+  collectionId?: number;
+  ownerId: number;
+  currentUserId: number | null;
+};
+
+const ReportButton = ({
+  wordcloudId,
+  collectionId,
+  ownerId,
+  currentUserId,
+}: ReportButtonProps) => {
   const [show, setShow] = useState(false);
   const [reason, setReason] = useState('');
   const [comment, setComment] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  const isCollection = collectionId !== undefined;
+  const contentId = isCollection ? collectionId : wordcloudId;
+  const contentType = isCollection ? 'Collection' : 'Territory';
+
+  if (
+    contentId === undefined ||
+    (wordcloudId !== undefined && collectionId !== undefined) ||
+    ownerId === currentUserId
+  ) {
+    return null;
+  }
 
   const handleClose = () => {
     if (submitting) return;
@@ -29,7 +53,15 @@ const ReportButton = ({ wordcloudId }: { wordcloudId: number }) => {
     setMessage('');
 
     const formData = new FormData();
-    formData.set('wordcloudId', String(wordcloudId));
+
+    if (wordcloudId !== undefined) {
+      formData.set('wordcloudId', String(wordcloudId));
+    }
+
+    if (collectionId !== undefined) {
+      formData.set('collectionId', String(collectionId));
+    }
+
     formData.set('reason', reason);
     formData.set('comment', comment);
 
@@ -72,7 +104,7 @@ const ReportButton = ({ wordcloudId }: { wordcloudId: number }) => {
       >
         <Form onSubmit={handleSubmit}>
           <Modal.Header closeButton className="border-secondary">
-            <Modal.Title>Report Territory</Modal.Title>
+            <Modal.Title>Report {contentType}</Modal.Title>
           </Modal.Header>
 
           <Modal.Body>
@@ -114,7 +146,7 @@ const ReportButton = ({ wordcloudId }: { wordcloudId: number }) => {
                     rows={4}
                     value={comment}
                     onChange={(event) => setComment(event.target.value)}
-                    placeholder="Explain what is wrong with this Territory..."
+                    placeholder={`Explain what is wrong with this ${contentType}...`}
                     maxLength={2000}
                     required
                     className="bg-dark text-light border-secondary"
