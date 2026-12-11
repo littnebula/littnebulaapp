@@ -1,5 +1,5 @@
 'use server';
-import { VisibilityType, Prisma, Word, CloudAnalytics, UserPrivileges } from '@prisma/client';
+import { VisibilityType, Prisma, Word, CloudAnalytics, UserPrivileges, ReportStatus } from '@prisma/client';
 import { hash } from 'bcrypt';
 import { redirect } from 'next/navigation';
 import { prisma } from './prisma';
@@ -8,6 +8,7 @@ import { revalidatePath } from 'next/cache';
 import { ICON_DICTIONARY } from '@/components/DynamicIconDisplay';
 import { auth } from './auth';
 import { adminProtectedPage } from './page-protection';
+
 
 
 /**
@@ -1014,6 +1015,77 @@ export async function banUser(formData: FormData) {
   ]);
 
   revalidatePath('/admin');
+}
+
+export async function updateReportStatus(formData: FormData) {
+  const session = await auth();
+
+  adminProtectedPage(
+    session as {
+      user: {
+        email: string;
+        id: string;
+        name: string;
+        role?: string;
+        privilege?: string;
+      };
+    } | null,
+  );
+
+  const reportId = Number(formData.get('reportId'));
+  const status = String(formData.get('status') || '');
+  const comment = String(formData.get('comment') || '').trim();
+
+  if (!Number.isInteger(reportId) || reportId <= 0) {
+    return;
+  }
+
+  if (!Object.values(ReportStatus).includes(status as ReportStatus)) {
+    return;
+  }
+
+  const adminEmail = session?.user?.email;
+  const adminId = session?.user?.id;
+
+  if (!adminEmail || !adminId) {
+    return;
+  }
+
+  const report = await prisma.report.findUnique({
+    where: { id: reportId },
+  });
+
+  if (!report || report.status === ReportStatus.RESOLVED) {
+    return;
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.report.update({
+      where: { id: reportId },
+      data: {
+        status: status as ReportStatus,
+      },
+    });
+
+    if (comment) {
+      await tx.comment.create({
+        data: {
+          owner: adminEmail,
+          userId: Number(adminId),
+          comment,
+          reportId,
+          reportStatus:
+            status === ReportStatus.REVIEWED ||
+            status === ReportStatus.RESOLVED
+              ? (status as ReportStatus)
+              : null,
+        },
+      });
+    }
+  });
+
+  revalidatePath('/admin');
+  revalidatePath('/admin/reports');
 }
 
 export async function unbanUser(formData: FormData) {
