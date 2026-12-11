@@ -141,10 +141,17 @@ const AdminReportsPage = async ({
                 </p>
 
                 <div className="d-flex gap-2 flex-wrap">
-                  <span className="badge bg-info text-dark">
+                  <span
+                    className="badge"
+                    style={{
+                      backgroundColor: '#164a7b',
+                      color: 'white',
+                    }}
+                  >
                     User Report
                   </span>
-                  <span className="badge bg-warning text-dark">
+
+                  <span className="badge bg-danger">
                     Admin Report
                   </span>
                 </div>
@@ -180,11 +187,17 @@ const AdminReportsPage = async ({
 
                         <td>
                           {report.reporter.role === 'ADMIN' ? (
-                            <span className="badge bg-warning text-dark">
+                            <span className="badge bg-danger">
                               Admin Report
                             </span>
                           ) : (
-                            <span className="badge bg-info text-dark">
+                            <span
+                              className="badge"
+                              style={{
+                                backgroundColor: '#164a7b',
+                                color: 'white',
+                              }}
+                            >
                               User Report
                             </span>
                           )}
