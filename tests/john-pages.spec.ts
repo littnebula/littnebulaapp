@@ -103,6 +103,13 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
   await expect(
     customUserPage.getByRole('heading', { name: "Cluster 1"})
   ).toBeVisible({timeout: 5000});
+  await customUserPage.goto('/editCollection/50');
+  await expect(
+    customUserPage.getByRole('heading', { name: "Edit Cluster Aspects"})
+  ).toBeVisible({timeout: 5000});
+  await expect(
+    customUserPage.getByRole('button', { name: "Delete This Cluster"})
+  ).toBeVisible({timeout: 5000})
 
   // testing legal notice page
   await customUserPage.goto('/legalNotice');
