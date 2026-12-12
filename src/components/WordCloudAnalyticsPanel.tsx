@@ -6,6 +6,8 @@ import { ChartData } from "chart.js";
 import { CloudAnalytics, Word, WordCloud } from "@prisma/client";
 import { generateScatterPlotData, ScatterWithTrendline } from "./ScatterPlotComponent";
 import RadarChart, { generateRadarChartData, getRawTraitsData } from "./RadarChartComponent";
+import { useState } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 
 const tooltipBadge = (text: string | number, tltp: string, color: string) => (
   <span
@@ -70,6 +72,7 @@ const astraScoreDescriptions: {
 }
 
 const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnalytics | CloudAnalytics, wcdata: WordCloud, words: Word[]}) => {
+  const [astraCollapsed, setAstraCollapsed] = useState<boolean>(true);
   const remainderCount: number = Math.max((analytics.totalwordcount -analytics.cloudtotalvalue -analytics.ignoredvaluetotal), 0);
   const remainderPercent: number = remainderCount / analytics.totalwordcount *100;
 
@@ -172,8 +175,21 @@ const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnaly
         <Container>
           <hr/>
           <Row>
-          <h3>Astra Description:</h3>
+          <h3 className='px-4'>
+            Astra Analysis
+            <button
+              className='btn'
+              onClick={() => setAstraCollapsed(!astraCollapsed)}
+            >
+              {astraCollapsed? 
+              <ChevronDown style={{color: '#ffff'}}/>
+              :
+              <ChevronUp style={{color: '#ffff'}}/>}
+            </button>
+          </h3>
           </Row>
+          {!astraCollapsed && (
+          <Container>
           <Row>
             <Col style={{maxWidth: `${astraDescriptWidth}px`}}>Focus ({traitsData[0].toFixed(1)}):</Col>
             <Col>
@@ -240,6 +256,9 @@ const WordCloudAnalyticsPanel = ({analytics, wcdata, words}: {analytics: WCAnaly
               </p>
             </Col>
           </Row>
+          </Container>
+          )}
+          
           
           <hr/>
         </Container>

@@ -6,6 +6,25 @@ import { Container, Col, Row } from "react-bootstrap";
 import { uploadNewWordCloudFromFiles } from "@/lib/dbActions";
 import swal from 'sweetalert';
 import Form from 'react-bootstrap/Form';
+import { CircleQuestionMark } from "lucide-react";
+
+
+const infoTooltipBadge = (tltp: string, color: string) => (
+  <span
+    className="badge fs-6 mx-2 position-relative hover-tooltip-trigger"
+    style={{ backgroundColor: color, color: "#ffffff", cursor: "help" }}
+  >
+    <CircleQuestionMark />
+    <span
+      role="tooltip"
+      className="hover-tooltip-box position-absolute start-100 top-50 translate-middle-y ms-2 text-white rounded px-2 py-1 fw-normal shadow-sm"
+      style={{ backgroundColor: '#000000b7' }}
+    >
+      {tltp}
+      <span className="hover-tooltip-arrow position-absolute end-100 top-50 translate-middle-y" />
+    </span>
+  </span>
+)
 
 export default function MultiTxtUploader({userId, userEmail}: {userId: number, userEmail: string}) {
   const [fileContents, setFileContents] = useState<string[]>([]);
@@ -93,8 +112,7 @@ export default function MultiTxtUploader({userId, userEmail}: {userId: number, u
     <Container
       className="p-4"
       style={{minHeight: '500px'}}
-      >
-      
+    >  
       <input
         ref={fileInputRef}
         type="file"
@@ -106,20 +124,28 @@ export default function MultiTxtUploader({userId, userEmail}: {userId: number, u
 
         {/* Styled Bootstrap button */}
         <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => fileInputRef.current?.click()}
+          type="button"
+          className="btn btn-gradient-grn mx-4 px-4 btn-lg my-2"
+          style={{
+            background: `linear-gradient(180deg, #939393, #0000008a)`,
+            borderColor: '#ffffff',
+          }}
+          onClick={() => fileInputRef.current?.click()}
         >
-            Select Territory Data Files (.txt)
+          Select Territory Data Files (.txt)
         </button>
         <a
-            href="/TerritoryTemplate.txt"
-            download="template_starter.txt"
-            className="btn btn-primary"
-            style={{width: '300px', margin: '10px'}}
-            >
-            Download Territory Template
+          href="/TerritoryTemplate.txt"
+          download="template_starter.txt"
+          className="btn btn-gradient-grn mx-4 px-4 btn-lg my-2"
+          style={{
+            background: `linear-gradient(180deg, #0037ff, #050d318a)`,
+            borderColor: '#00ddff',
+          }}
+        >
+          Download Territory Template
         </a>
+        {infoTooltipBadge("Download Template File, Insert your Data into the relevant sections (advance instructions included in file), then Select and Upload Edited Data File", "#000000")}
       {/* Display file icon and file name */}
       <ul
         style={{
@@ -230,8 +256,11 @@ export default function MultiTxtUploader({userId, userEmail}: {userId: number, u
                 type="button"
                 onClick={handleSubmit}
                 disabled={isSubmitting}
-                className="btn btn-success"
-                style={{ padding: "0.5rem 1rem", cursor: "pointer" }}
+                className="btn btn-gradient-grn mx-4 px-4 btn-lg my-2"
+                style={{
+                  background: `linear-gradient(180deg, #00ff6e, #05311b77)`,
+                  borderColor: '#5eff00',
+                }}
                 >
                 {isSubmitting ? "Processing..." : "Process Files"}
               </button>
@@ -241,14 +270,16 @@ export default function MultiTxtUploader({userId, userEmail}: {userId: number, u
                 type="button"
                 onClick={handleClear}
                 disabled={isSubmitting}
-                className="btn btn-danger"
-                style={{ padding: "0.5rem 1rem", cursor: "pointer" }}
+                className="btn btn-gradient-grn mx-4 px-4 btn-lg my-2"
+                style={{
+                  background: `linear-gradient(180deg, #ffa600, #05311b77)`,
+                  borderColor: '#ffc400',
+                }}
                 >
                 Clear Files
               </button>
             </Col>
           </Row>
-          
         </Container>
       )}
     </Container>
