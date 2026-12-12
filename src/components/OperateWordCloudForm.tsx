@@ -32,8 +32,13 @@ const IgnoreOperationbyText = ({ wordcloudId }: { wordcloudId: number }) => {
       </Form.Group>
       <Form.Group className="form-group">
         <Col>
-          <button type="submit" 
-          className="btn ignorebutton1">
+          <button type="submit"
+            className="btn btn-gradient-grn px-4"
+            style={{
+              background: `linear-gradient(0deg, #e7b100, #6f00169e)`,
+              borderColor: '#d2cb00',
+            }}
+          >
             Ignore
           </button>
         </Col>
@@ -67,8 +72,13 @@ const IgnoreOperationbyValue = ({ wordcloudId }: { wordcloudId: number }) => {
         <div className="invalid-feedback">{errors.threshold?.message}</div>
       </Form.Group><Form.Group className="form-group">
         <Col>
-          <button type="submit" 
-          className="btn ignorebutton1">
+          <button type="submit"
+            className="btn btn-gradient-grn px-4"
+            style={{
+              background: `linear-gradient(0deg, #e7b100, #6f00169e)`,
+              borderColor: '#d2cb00',
+            }}
+          >
             Ignore
           </button>
         </Col>
@@ -102,7 +112,13 @@ const EnableOperationbyText = ({ wordcloudId }: { wordcloudId: number }) => {
       </Form.Group>
       <Form.Group className="form-group">
         <Col>
-          <button type="submit" className="btn btn-success">
+          <button type="submit"
+            className="btn btn-gradient-grn px-4"
+            style={{
+              background: `linear-gradient(0deg, #00e774, #0044586d)`,
+              borderColor: '#00e774',
+            }}
+          >
             Enable
           </button>
         </Col>
@@ -135,7 +151,13 @@ const EnableOperationbyValue = ({ wordcloudId }: { wordcloudId: number }) => {
         <div className="invalid-feedback">{errors.threshold?.message}</div>
       </Form.Group><Form.Group className="form-group">
         <Col>
-          <button type="submit" className="btn btn-success">
+          <button type="submit"
+            className="btn btn-gradient-grn px-4"
+            style={{
+              background: `linear-gradient(0deg, #00e774, #0044586d)`,
+              borderColor: '#00e774',
+            }}
+          >
             Enable
           </button>
         </Col>
@@ -181,7 +203,13 @@ const MergeOperationbyText = ({ wordcloudId }: { wordcloudId: number }) => {
       </Form.Group>
       <Form.Group className="form-group">
         <Col>
-          <button type="submit" className="btn btn-success">
+          <button type="submit"
+            className="btn btn-gradient-grn px-4"
+            style={{
+              background: `linear-gradient(0deg, #2fff00, #767e0275)`,
+              borderColor: '#2fff00',
+            }}
+          >
             Merge
           </button>
         </Col>
@@ -215,7 +243,13 @@ const FilterWordsinCloud = ({ wordcloudId, language }: { wordcloudId: number, la
       </Form.Group>
       <Form.Group className="form-group">
         <Col>
-          <button type="submit" className="btn ignorebutton1">
+          <button type="submit"
+            className="btn btn-gradient-grn px-4"
+            style={{
+              background: `linear-gradient(0deg, #e7b100, #6f00169e)`,
+              borderColor: '#d2cb00',
+            }}
+          >
             Filter
           </button>
         </Col>

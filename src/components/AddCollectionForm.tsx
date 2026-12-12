@@ -226,7 +226,12 @@ const AddCollectionForm = ({ wc }: { wc: WordCloud[] }) => {
                       <button 
                       type="submit"
                       disabled={isSubmitting}
-                      className="btn btn-primary">
+                      className="btn btn-gradient-grn mx-4 px-4 btn-lg my-2"
+                      style={{
+                        background: `linear-gradient(180deg, #ff6f00, #5d06006c)`,
+                        borderColor: '#ffbb00',
+                      }}
+                      >
                         {isSubmitting ? "Forming Cluster..." : "Form Cluster"}
                       </button>
                     </Col>
@@ -235,18 +240,32 @@ const AddCollectionForm = ({ wc }: { wc: WordCloud[] }) => {
                         type="button"
                         onClick={() => handleReset()}
                         disabled={isSubmitting}
-                        className="btn btn-warning float-right"
+                      className="btn btn-gradient-grn mx-4 px-4 btn-lg my-2 float-right"
+                      style={{
+                        background: `linear-gradient(180deg, #e1ff00, #5d2f0039)`,
+                        borderColor: '#e1ff00',
+                      }}
                       >
                         Reset
                       </button>
                     </Col>
                     <Col>
                       {isSubmitting ? (
-                        <button className="btn btn-success float-end" disabled>
+                        <button className="btn btn-gradient-grn mx-4 px-4 btn-lg my-2 float-end" disabled
+                        style={{
+                          background: `linear-gradient(180deg, #633183, #5d005c39)`,
+                          borderColor: '#662676',
+                        }}>
                           Add Many Territories
                         </button>
                       ) : (
-                        <Link className="btn btn-success float-end" href="/addByFiles">
+                        <Link 
+                        className="btn btn-gradient-grn mx-4 px-4 btn-lg my-2"
+                        style={{
+                          background: `linear-gradient(180deg, #9d00ff, #5d005c39)`,
+                          borderColor: '#cc00ff',
+                        }}
+                        href="/addByFiles">
                           Add Many Territories
                         </Link>
                       )}

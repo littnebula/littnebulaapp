@@ -207,7 +207,13 @@ const EditCollectionForm = ({ coll }: { coll: Collection }) => {
                 <Form.Group className="form-group">
                   <Row className="pt-3">
                     <Col>
-                      <button type="submit" className="btn btn-primary">
+                      <button type="submit"
+                        className='btn btn-gradient-grn mx-4 px-4'
+                        style={{
+                          background: `linear-gradient(0deg, #0077ff, #00102916)`,
+                          borderColor: '#0077ff',
+                        }}
+                     >
                         Save Changes
                       </button>
                     </Col>
@@ -215,7 +221,11 @@ const EditCollectionForm = ({ coll }: { coll: Collection }) => {
                       <button
                         type="button"
                         onClick={() => reset()}
-                        className="btn btn-warning float-right"
+                        className="btn btn-gradient-grn mx-4 px-4"
+                        style={{
+                          background: `linear-gradient(0deg, #d2cb00, #00102916)`,
+                          borderColor: '#d2cb00',
+                        }}
                       >
                         Revert Changes
                       </button>

@@ -87,10 +87,10 @@ const WordCloudCard = ({
           </div>
         </div>
       </Link>
-
       <div className="position-relative text-center px-3 pb-2 mt-auto">
-        <small className="text-light-subtle">
-          Created by{': '}
+        <div style={{ width: '24px' }} aria-hidden="true" />
+        <small className="text-light-subtle d-block px-5 px-4">
+          {'By: '}
           <Link
             href={`/user/${wc.creatorId}`}
             className="text-info text-decoration-none position-relative z-2 text-light"
@@ -98,7 +98,6 @@ const WordCloudCard = ({
             {truncateString(wc.owner, truncLimit)}
           </Link>
         </small>
-
         <div
           className="position-absolute end-0 me-3"
           style={{ zIndex: 5, top: '-10px' }}

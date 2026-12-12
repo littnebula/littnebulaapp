@@ -33,10 +33,10 @@ const UserDashboard = ({
           <Col xs='auto'>
             <Link
               href='/add'
-              className="btn btn-primary btn-lg my-2"
+              className="btn btn-gradient-grn mx-4 px-4 btn-lg my-2"
               style={{
-                backgroundColor: 'rgba(0, 65, 130, 0.9)',
-                border: '1px solid #0399de',
+                background: `linear-gradient(240deg, #0040ff, #0010296c)`,
+                borderColor: '#00ccff',
               }}
             >
               <h5>Embark on New Voyage</h5>
@@ -46,10 +46,10 @@ const UserDashboard = ({
             <Col xs='auto'>
               <Link
                 href='/addCollection'
-                className="btn btn-success btn-lg my-2"
+                className="btn btn-gradient-grn mx-4 px-4 btn-lg my-2"
                 style={{
-                  backgroundColor: 'rgba(130, 65, 0, 0.9)',
-                  border: '1px solid #ff9100',
+                  background: `linear-gradient(140deg, #ff6a00, #2902006c)`,
+                  borderColor: '#ffae00',
                 }}
               >
                 <h5>Organize a New Cluster</h5>
@@ -59,10 +59,10 @@ const UserDashboard = ({
           <Col xs="auto" className="ms-auto">
             <Link
               href='/addByFiles'
-              className="btn btn-primary btn-lg my-2"
+              className="btn btn-gradient-grn mx-4 px-4 btn-lg my-2"
               style={{
-                backgroundColor: 'rgba(112, 37, 156, 0.76)',
-                border: '1px solid #c300ff',
+                background: `linear-gradient(180deg, #c800ff, #05004f6c)`,
+                borderColor: '#b300ff',
               }}
             >
               <h5>Govern My Nebula</h5>

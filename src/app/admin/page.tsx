@@ -1,5 +1,4 @@
 import { Col, Container, Row } from 'react-bootstrap';
-import Link from 'next/link';
 
 import { prisma } from '@/lib/prisma';
 import { adminProtectedPage } from '@/lib/page-protection';
@@ -37,13 +36,7 @@ const AdminPage = async () => {
       <Container fluid className="py-3">
         <Row className="mb-4">
           <Col>
-            <div className="d-flex justify-content-between align-items-center mb-3">
-              <h1>User Management</h1>
-
-              <Link href="/admin/reports" className="btn btn-outline-primary">
-                View All Reports
-              </Link>
-            </div>
+            <h1 className="mb-3">User Management</h1>
 
             <AdminUserManagement users={users} />
           </Col>

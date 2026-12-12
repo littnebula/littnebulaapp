@@ -15,7 +15,9 @@ const NavBar: React.FC = () => {
     <Navbar bg="dark" expand="lg" className='clear-navbar'>
       <Container className="justify-content-center">
         <Navbar.Brand href="/"><Image src="/litneb_logo.svg" alt="Organization logo" height={40}/></Navbar.Brand>
-        <Navbar.Toggle aria-controls="basic-navbar-nav" />
+        <Navbar.Toggle aria-controls="basic-navbar-nav" className="border-0 shadow-none">
+          <span style={{ color: 'white', fontSize: '1.5rem', border: 'none' }}>☰</span>
+        </Navbar.Toggle>
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="me-auto justify-content-start">
             {currentUser && (

@@ -49,7 +49,7 @@ const AddWordCloudsByFilepage = async () => {
           />
         </Card>
         <Card
-        className='darkcard1 p-8'
+        className='darkcard1 p-8 my-1'
         >
           <MultiDeleteSpaces spaceset={ownedSpaces}/>
         </Card>

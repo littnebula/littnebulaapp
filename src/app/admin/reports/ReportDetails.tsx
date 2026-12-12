@@ -240,7 +240,11 @@ const ReportDetailsModal = ({
 
                   <button
                     type="submit"
-                    className="btn btn-primary mb-4"
+                    className="btn text-light mb-4"
+                    style={{
+                      backgroundColor: 'rgba(0, 65, 130, 0.9)',
+                      border: '1px solid #0399de',
+                    }}
                   >
                     Add Comment
                   </button>
@@ -304,7 +308,14 @@ const ReportDetailsModal = ({
                     placeholder="Add a comment when updating the status..."
                   />
 
-                  <button type="submit" className="btn btn-success">
+                  <button
+                    type="submit"
+                    className="btn text-light"
+                    style={{
+                      backgroundColor: 'rgba(0, 100, 40, 0.9)',
+                      border: '1px solid #00cc66',
+                    }}
+                  >
                     Update Status
                   </button>
                 </form>

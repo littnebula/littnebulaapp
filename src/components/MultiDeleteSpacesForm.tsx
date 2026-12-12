@@ -35,7 +35,8 @@ const MultiDeleteSpaces = ({ spaceset }: { spaceset: Space[] }) => {
 
   console.log(spaceset)
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 max-w-md p-4 border rounded">
+    <form onSubmit={handleSubmit} className="space-y-4 max-w-md p-4 my-2 rounded">
+      <hr/>
       <h2 className="text-lg font-semibold">Mark Territories and Clusters to be Culled:</h2>
 
       <div className="space-y-2">
@@ -53,13 +54,17 @@ const MultiDeleteSpaces = ({ spaceset }: { spaceset: Space[] }) => {
       </div>
 
       {/* Live preview of tracked state */}
-      <div className="text-sm text-gray-600 bg-gray-100 p-2 rounded">
+      <div className="text-sm text-gray-600 bg-gray-100 my-4 rounded">
         Currently checked: {selectedIds.length > 0 ? selectedIds.map((item) => item.title).join(', ') : 'None'}
       </div>
 
       <button
         type="submit"
-        className="px-4 py-2 bg-dark text-white rounded"
+        className="btn btn-gradient-grn text-light px-4 btn-lg my-2 rounded"
+        style={{
+          background: `linear-gradient(180deg, #ff0400, #31052653)`,
+          borderColor: '#ff0000',
+        }}
       >
         Exterminate
       </button>
