@@ -88,7 +88,7 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
     customUserPage.getByRole('heading', { name: "Create a New Cluster"})
   ).toBeVisible({timeout: 5000});
 
-  // testing Cluster view page
+  // testing Govern Nebula edit page
   await customUserPage.getByRole('link', { name: 'Dashboard' }).click();
   await expect(
     customUserPage.getByRole('link', { name: "Govern My Nebula"})
@@ -98,4 +98,24 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
     customUserPage.getByRole('heading', { name: "Nubes Tuas Forma, Astra Tua Fac"})
   ).toBeVisible({timeout: 5000});
 
+  // testing Collection View page
+  await customUserPage.goto('/analyze/50');
+  await expect(
+    customUserPage.getByRole('heading', { name: "Cluster 1"})
+  ).toBeVisible({timeout: 5000});
+  await customUserPage.goto('/editCollection/50');
+  await expect(
+    customUserPage.getByRole('heading', { name: "Edit Cluster Aspects"})
+  ).toBeVisible({timeout: 5000});
+  await expect(
+    customUserPage.getByRole('button', { name: "Delete This Cluster"})
+  ).toBeVisible({timeout: 5000})
+
+  // testing legal notice page
+  await customUserPage.goto('/legalNotice');
+  await expect(
+    customUserPage.getByRole('heading', { name: "Legal Disclaimer For Use of LittNebula Application"})
+  ).toBeVisible({timeout: 5000});
+
+  
 });
