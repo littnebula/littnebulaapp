@@ -324,8 +324,15 @@ const AdminReportsPage = async ({
                     : 'Reports and Moderation History'}
                 </h1>
 
-                <Link href="/admin" className="btn btn-secondary">
-                  Back to User Management
+                <Link
+                href="/admin"
+                className="btn text-light"
+                style={{
+                    backgroundColor: 'rgba(0, 65, 130, 0.9)',
+                    border: '1px solid #0399de',
+                }}
+                >
+                Back to User Management
                 </Link>
               </div>
 

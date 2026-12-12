@@ -75,22 +75,30 @@ const UserPrivilegeControl = ({ user }: { user: AdminUser }) => {
             />
 
             <button
-              type="submit"
-              className="btn darkbutton1 text-light me-2"
+            type="submit"
+            className="btn text-light me-2"
+            style={{
+                backgroundColor: 'rgba(0, 100, 40, 0.9)',
+                border: '1px solid #00cc66',
+            }}
             >
-              Confirm
+            Confirm
             </button>
 
             <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => {
+            type="button"
+            className="btn text-light"
+            style={{
+                backgroundColor: 'rgba(130, 0, 0, 0.9)',
+                border: '1px solid #ff3333',
+            }}
+            onClick={() => {
                 setSelectedPrivilege(currentPrivilege);
                 setReason('');
                 setError('');
-              }}
+            }}
             >
-              Cancel
+            Cancel
             </button>
           </div>
         )}
@@ -197,8 +205,23 @@ const AdminUserManagement = ({ users }: { users: AdminUser[] }) => {
 
   return (
     <Container className="p-3">
-      <Card id="darkcard1" className="p-3">
-        {traversalCtrls}
+    <Card id="darkcard1" className="p-3">
+    <Row className="mb-3">
+        <Col>
+        <Link
+            href="/admin/reports"
+            className="btn text-light"
+            style={{
+            backgroundColor: 'rgba(112, 37, 156, 0.76)',
+            border: '1px solid #c300ff',
+            }}
+        >
+            View All Reports
+        </Link>
+        </Col>
+    </Row>
+
+    {traversalCtrls}
 
         <Row className="py-2">
           <Col>
@@ -228,23 +251,31 @@ const AdminUserManagement = ({ users }: { users: AdminUser[] }) => {
                 <td>
                   {user.email}
                   <br />
-                  <Link
+                    <Link
                     href={`/admin/reports?userId=${user.id}`}
-                    className="text-info"
-                  >
+                    className="btn text-light btn-sm mt-1"
+                    style={{
+                        backgroundColor: 'rgba(130, 65, 0, 0.9)',
+                        border: '1px solid #ff9100',
+                    }}
+                    >
                     View User Reports
-                  </Link>
+                    </Link>
                 </td>
 
                 <td>{user.role}</td>
 
                 <td>
-                  <Link
+                    <Link
                     href={`/user/${user.id}`}
-                    className="text-info"
-                  >
+                    className="btn text-light btn-sm"
+                    style={{
+                        backgroundColor: 'rgba(0, 65, 130, 0.9)',
+                        border: '1px solid #0399de',
+                    }}
+                    >
                     View Profile
-                  </Link>
+                    </Link>
                 </td>
 
                 <td>

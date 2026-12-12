@@ -180,11 +180,15 @@ const ReportButton = ({
                 </button>
 
                 <button
-                  type="submit"
-                  className="btn btn-danger"
-                  disabled={submitting || !reason || !comment.trim()}
+                type="submit"
+                className="btn text-light"
+                style={{
+                    backgroundColor: 'rgba(130, 0, 0, 0.9)',
+                    border: '1px solid #ff3333',
+                }}
+                disabled={submitting || !reason || !comment.trim()}
                 >
-                  {submitting ? 'Submitting...' : 'Submit Report'}
+                {submitting ? 'Submitting...' : 'Submit Report'}
                 </button>
               </>
             )}
