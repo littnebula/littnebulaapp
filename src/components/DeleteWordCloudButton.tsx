@@ -18,7 +18,12 @@ export default function DeleteWordCloudButton({ wordcloudId }: { wordcloudId: nu
   return (
     <button
       type="button"
-      className="btn btn-danger btn-lg float-right" 
+      className="btn btn-gradient-grn px-4"
+      style={{
+        background: `linear-gradient(180deg, #ff0000, #4900479e)`,
+        borderColor: 'rgb(255, 134, 134)',
+        fontSize: '24px'
+      }}
       onClick={handleDelete}
       disabled={isPending}
     >

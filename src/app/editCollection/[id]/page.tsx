@@ -30,7 +30,7 @@ export default async function EditCollectionPage({ params }: { params: { id: str
   if (usermail !== collection?.owner) {
     return NotAuthorized();
   }
-
+  const collectionColor: string = `hsl(${collection.displayColorHue} ${collection.displayColorSat}% ${collection.displayColorLit}%)`;
   return (
     <main>
       <Container className='p-2'>
@@ -39,9 +39,10 @@ export default async function EditCollectionPage({ params }: { params: { id: str
             <Link
             href={`/analyze/${collection.id}`}
             className='btn btn-gradient-grn'
-            style={{background: `linear-gradient(170deg, 
-              hsl(${collection.displayColorHue} ${collection.displayColorSat}% ${collection.displayColorLit}%), 
-              #00102916)`}}
+            style={{
+              background: `linear-gradient(170deg, ${collectionColor}, #00102916)`,
+              borderColor: collectionColor,
+            }}
             >
               Return to Cluster View
             </Link>

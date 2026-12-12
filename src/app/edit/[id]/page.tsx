@@ -38,7 +38,7 @@ export default async function EditWordCloudPage({ params }: { params: { id: stri
       value: "desc",
     }
   })
-  
+  const wordcloudColor: string = `hsl(${wordcloud.displayColorHue} ${wordcloud.displayColorSat}% ${wordcloud.displayColorLit}%)`;
   return (
     <main>
       <Container className='p-2'>
@@ -47,9 +47,10 @@ export default async function EditWordCloudPage({ params }: { params: { id: stri
             <Link
             href={`/examine/${wordcloud.id}`}
             className='btn btn-gradient-grn'
-            style={{background: `linear-gradient(170deg, 
-              hsl(${wordcloud.displayColorHue} ${wordcloud.displayColorSat}% ${wordcloud.displayColorLit}%), 
-              #00102916)`}}
+            style={{
+              background: `linear-gradient(170deg, ${wordcloudColor}, #00102916)`,
+              borderColor: wordcloudColor,
+            }}
             >
               Return to Territory View
             </Link>
@@ -62,7 +63,7 @@ export default async function EditWordCloudPage({ params }: { params: { id: stri
           <OperateWordCloudForm wc={wordcloud} cloudwords={words.slice(0, wordcloud.displayCount)} />
           <WordPaginate words={words} sourceTotal={0}/>
         </Row>
-        <Row className='mx-5'>
+        <Row xs='auto' className='mx-2'>
           {(usermail === wordcloud.owner) && (
             <Container className=''>
               <DeleteWordCloudButton wordcloudId={wordcloud.id}/>

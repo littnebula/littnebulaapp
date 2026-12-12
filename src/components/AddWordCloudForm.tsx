@@ -279,23 +279,37 @@ const AddWordCloudForm: React.FC = () => {
                 <Form.Group className="form-group">
                   <Row className="pt-3">
                     <Col xs='auto'>
-                      <button type="submit" className="btn btn-primary">
+                      <button type="submit"
+                      className="btn btn-gradient-grn mx-4 px-4 btn-lg my-2"
+                      style={{
+                        background: `linear-gradient(180deg, #006aff, #06005d39)`,
+                        borderColor: '#00b3ff',
+                      }}
+                      >
                         Add Territory
                       </button>
                     </Col>
                     <Col>
                       <button
-                        type="button"
-                        onClick={() => reset()}
-                        className="btn btn-warning float-right"
+                      type="button"
+                      onClick={() => reset()}
+                      className="btn btn-gradient-grn mx-4 px-4 btn-lg my-2 float-right"
+                      style={{
+                        background: `linear-gradient(180deg, #e1ff00, #5d2f0039)`,
+                        borderColor: '#e1ff00',
+                      }}
                       >
                         Reset
                       </button>
                     </Col>
                     <Col>
                       <Link 
-                      className='btn btn-success float-end'
                       href="/addByFiles"
+                      className="btn btn-gradient-grn mx-4 px-4 btn-lg my-2 float-end"
+                      style={{
+                        background: `linear-gradient(180deg, #9d00ff, #5d005c39)`,
+                        borderColor: '#cc00ff',
+                      }}
                       >
                         Add Many Territories
                       </Link>
