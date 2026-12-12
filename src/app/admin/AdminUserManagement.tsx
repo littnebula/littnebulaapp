@@ -17,7 +17,6 @@ type AdminUser = {
 
 const privilegeOptions: { value: Privilege; label: string }[] = [
   { value: 'FULL', label: 'Full Access' },
-  { value: 'VIEWONLY', label: 'View Only' },
   { value: 'BANNED', label: 'Banned' },
 ];
 
